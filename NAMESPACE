@@ -1,0 +1,7 @@
+useDynLib(mantra, .registration = TRUE)
+export(mantra_model)
+export(mantra_simulate)
+export(mantra_evaluate_population)
+export(mantra_information)
+S3method(print,mantra_model)
+

@@ -1,0 +1,5 @@
+^src/rust/target($|/)
+^src/.*\.(o|so|dll)$
+^src/\.cargo$
+^\.git($|/)
+^\.github$

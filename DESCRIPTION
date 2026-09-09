@@ -6,7 +6,8 @@ Author: John Prybylski [aut, cre]
 Maintainer: John Prybylski <jprybylski@gmail.com>
 Description: Thin R bindings to the MANTRA Rust engine for portable one-compartment
     population pharmacokinetic models, simulation, Laplace objective evaluation,
-    expected information, and manifold-aware fitting.
+    expected information, geometry-first parameter uncertainty, and
+    manifold-aware fitting.
 License: Apache License (== 2.0)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

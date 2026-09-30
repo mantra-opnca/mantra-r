@@ -51,3 +51,36 @@ test_that("explicit uncertainty reports and their simulation consumer are typed"
   )
   expect_length(simulation$consumed_draws, 20L)
 })
+
+test_that("SIR returns candidate-level accounting and a resample simulation can consume", {
+  uncertainty_root <- file.path(root, "validation", "geometric_uncertainty")
+  uncertainty_model <- file.path(uncertainty_root, "fixtures", "positive_initial.model.json")
+  uncertainty_events <- file.path(uncertainty_root, "fixtures", "population.events.json")
+  uncertainty_fit <- file.path(uncertainty_root, "reports", "positive_fit.json")
+  skip_if_not(all(file.exists(c(
+    uncertainty_model, uncertainty_events, uncertainty_fit
+  ))))
+
+  request <- tempfile(fileext = ".json")
+  writeLines(paste0(
+    '{"schema_version":"mantra.sir-request/v1alpha1",',
+    '"schedule":[{"candidates":60,"resamples":20},{"candidates":60,"resamples":30}]}'
+  ), request)
+  on.exit(unlink(request), add = TRUE)
+  sir <- mantra_sir(mantra_model(uncertainty_model), uncertainty_events, uncertainty_fit, request)
+  expect_identical(sir$schema_version, "mantra.sir-report/v1alpha1")
+  expect_identical(sir$candidate_counts$requested, 120L)
+  expect_identical(sir$uncertainty$request$provider, "sir")
+  expect_length(sir$uncertainty$draws, 30L)
+
+  report_path <- tempfile(fileext = ".json")
+  config_path <- tempfile(fileext = ".json")
+  on.exit(unlink(c(report_path, config_path)), add = TRUE)
+  mantra_sir_uncertainty_report(sir, report_path)
+  writeLines('{"seed":20260901,"replicates":30}', config_path)
+  simulation <- mantra_simulate_uncertainty(
+    mantra_model(uncertainty_model), uncertainty_events, report_path, config_path,
+    allow_unqualified = TRUE
+  )
+  expect_length(simulation$consumed_draws, 30L)
+})

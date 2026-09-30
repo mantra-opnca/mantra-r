@@ -46,7 +46,7 @@ fn rust_simulate(model_path: &str, events_path: &str) -> extendr_api::Result<Str
     let mut rows = Vec::new();
     for subject in &population.subjects {
         rows.extend(
-            engine::simulate_subject(&plan, subject, &vec![0.0; plan.eta_dimension()])
+            engine::simulate_subject(&plan, subject, &vec![0.0; plan.eta_dimension()], model::GenericOdeSolverPolicy::default())
                 .map_err(|error| Error::Other(error.to_string()))?,
         );
     }
@@ -72,7 +72,7 @@ fn rust_information(model_path: &str, events_path: &str) -> extendr_api::Result<
         .compile()
         .map_err(|error| Error::Other(error.to_string()))?;
     let population = parse_events(events_path)?;
-    let result = information::expected_fim_eta_zero(&plan, &population, 1e-5)
+    let result = information::expected_fim_eta_zero(&plan, &population, 1e-5, model::GenericOdeSolverPolicy::default())
         .map_err(|error| Error::Other(error.to_string()))?;
     json(&result)
 }
@@ -89,6 +89,32 @@ fn rust_uncertainty(
     let fitted: fit::FitResult = read_json(fit_result_path)?;
     let request: fit::ParameterUncertaintyRequest = read_json(request_path)?;
     let result = fit::estimate_parameter_uncertainty(
+        &package,
+        &fitted,
+        &population,
+        &model::RuntimePolicy::default(),
+        &request,
+    )
+    .map_err(|error| Error::Other(error.to_string()))?;
+    json(&result)
+}
+
+#[extendr]
+fn rust_sir(
+    model_path: &str,
+    events_path: &str,
+    fit_result_path: &str,
+    request_path: &str,
+) -> extendr_api::Result<String> {
+    let package = parse_model(model_path)?;
+    let population = parse_events(events_path)?;
+    let fitted: fit::FitResult = read_json(fit_result_path)?;
+    let request: fit::SirRequest = if request_path.is_empty() {
+        fit::SirRequest::default()
+    } else {
+        read_json(request_path)?
+    };
+    let result = fit::estimate_sir_uncertainty(
         &package,
         &fitted,
         &population,
@@ -132,5 +158,6 @@ extendr_module! {
     fn rust_evaluate_population;
     fn rust_information;
     fn rust_uncertainty;
+    fn rust_sir;
     fn rust_simulate_uncertainty;
 }

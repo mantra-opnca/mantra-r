@@ -72,6 +72,44 @@ mantra_uncertainty <- function(model, events, fit_result, request = NULL) {
   )
 }
 
+#' Iterative sampling-importance-resampling (SIR) parameter uncertainty
+#'
+#' Frequentist SIR over the declared `LaplaceContinuous` objective, with every proposal source,
+#' resampling, adaptation and inflation policy explicit in the request. Returns the SIR report:
+#' per-iteration diagnostics (proposal and resample dOFV against chi-square, ESS, weights),
+#' candidate-level failure accounting, and `$uncertainty`, the final resample as a
+#' provider-neutral parameter-uncertainty report.
+#' @inheritParams mantra_simulate
+#' @param fit_result Path to a MANTRA fit-result JSON document.
+#' @param request Optional path to a versioned `mantra.sir-request/v1alpha1` JSON document.
+#'   The default is the conventional fitted block covariance proposal with resampling with
+#'   replacement, no adaptation and a (1000, 200), (1000, 400) schedule.
+#' @export
+mantra_sir <- function(model, events, fit_result, request = NULL) {
+  jsonlite::fromJSON(
+    rust_sir(
+      model_path(model),
+      normalizePath(events),
+      normalizePath(fit_result),
+      if (is.null(request)) "" else normalizePath(request)
+    ),
+    simplifyVector = FALSE
+  )
+}
+
+#' Write a SIR result's resample as a parameter-uncertainty report file
+#'
+#' The file can be passed to [mantra_simulate_uncertainty()], which consumes exactly one
+#' resampled draw per simulation replicate.
+#' @param sir The list returned by [mantra_sir()].
+#' @param path Output JSON path.
+#' @return `path`, invisibly.
+#' @export
+mantra_sir_uncertainty_report <- function(sir, path) {
+  writeLines(jsonlite::toJSON(sir$uncertainty, auto_unbox = TRUE, digits = NA), path)
+  invisible(path)
+}
+
 #' Simulate with one parameter-uncertainty draw per replicate
 #' @inheritParams mantra_simulate
 #' @param uncertainty_report Path to a versioned parameter-uncertainty report JSON document.

@@ -38,6 +38,33 @@ mantra_evaluate_population <- function(model, events) {
   jsonlite::fromJSON(rust_evaluate_population(model_path(model), normalizePath(events)), simplifyVector = FALSE)
 }
 
+#' Read declared model outputs at selected events and times
+#'
+#' Evaluates a `mantra.output-trace-request/v1alpha1` document (state amounts, endpoint
+#' predictions, parameters, latent values, record log-likelihoods and closed expressions at source
+#' records or arbitrary times, with explicit before/after sides) and returns the
+#' `mantra.output-trace-report/v1alpha1` report. The request is separate from the model, so changing
+#' it never changes the model hash or the event fingerprint.
+#' @inheritParams mantra_simulate
+#' @param request Path to an output-trace request JSON document.
+#' @param evaluation Optional path to an evaluation JSON written from [mantra_evaluate_population()]
+#'   (via `jsonlite::write_json(..., auto_unbox = TRUE)`); required by the `conditional_modes`
+#'   context and by subject/run objective quantities, and verified against the model and events.
+#' @param threads Number of threads; the report is identical for every value.
+#' @export
+mantra_outputs <- function(model, events, request, evaluation = NULL, threads = 1L) {
+  jsonlite::fromJSON(
+    rust_outputs(
+      model_path(model),
+      normalizePath(events),
+      normalizePath(request),
+      if (is.null(evaluation)) "" else normalizePath(evaluation),
+      as.integer(threads)
+    ),
+    simplifyVector = FALSE
+  )
+}
+
 #' Compute expected information at eta zero
 #' @inheritParams mantra_simulate
 #' @export

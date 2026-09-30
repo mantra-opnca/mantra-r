@@ -53,6 +53,13 @@ fn rust_simulate(model_path: &str, events_path: &str) -> extendr_api::Result<Str
     json(&rows)
 }
 
+fn events_document(path: &str) -> extendr_api::Result<data::CanonicalEventDocument> {
+    let bytes = fs::read(path).map_err(|error| Error::Other(error.to_string()))?;
+    data::load_event_document(&bytes)
+        .map(|loaded| loaded.document)
+        .map_err(|error| Error::Other(error.to_string()))
+}
+
 #[extendr]
 fn rust_evaluate_population(model_path: &str, events_path: &str) -> extendr_api::Result<String> {
     let package = parse_model(model_path)?;
@@ -60,9 +67,66 @@ fn rust_evaluate_population(model_path: &str, events_path: &str) -> extendr_api:
         .compile()
         .map_err(|error| Error::Other(error.to_string()))?;
     let population = parse_events(events_path)?;
-    let result = engine::evaluate_population(&plan, &population, &model::RuntimePolicy::default())
-        .map_err(|error| Error::Other(error.to_string()))?;
+    let mut result =
+        engine::evaluate_population(&plan, &population, &model::RuntimePolicy::default())
+            .map_err(|error| Error::Other(error.to_string()))?;
+    // Stamp the evaluation with the model/event identity so `rust_outputs` can verify it.
+    result.source = Some(engine::EvaluationSource {
+        model_hash: package
+            .semantic_hash()
+            .map_err(|error| Error::Other(error.to_string()))?,
+        event_fingerprint: data::semantic_fingerprint(&events_document(events_path)?)
+            .map_err(|error| Error::Other(error.to_string()))?,
+    });
     json(&result)
+}
+
+#[extendr]
+fn rust_outputs(
+    model_path: &str,
+    events_path: &str,
+    request_path: &str,
+    evaluation_path: &str,
+    threads: i32,
+) -> extendr_api::Result<String> {
+    let package = parse_model(model_path)?;
+    let document = events_document(events_path)?;
+    let population = data::compile_event_document(&document)
+        .map_err(|error| Error::Other(error.to_string()))?;
+    let plan = package
+        .compile()
+        .map_err(|error| Error::Other(error.to_string()))?;
+    let plan = engine::covariates::bind_series_backed_covariates(plan, &population.declarations)
+        .map_err(|error| Error::Other(error.to_string()))?;
+    let request: engine::output_trace::OutputTraceRequest = read_json(request_path)?;
+    let evaluation: Option<engine::PopulationEvaluation> = if evaluation_path.is_empty() {
+        None
+    } else {
+        Some(read_json(evaluation_path)?)
+    };
+    let inputs = engine::output_trace::OutputTraceInputs {
+        model_hash: package
+            .semantic_hash()
+            .map_err(|error| Error::Other(error.to_string()))?,
+        event_fingerprint: data::semantic_fingerprint(&document)
+            .map_err(|error| Error::Other(error.to_string()))?,
+        solver: model::GenericOdeSolverPolicy::default(),
+        threads: threads.max(1) as usize,
+        evaluation: evaluation.as_ref().map(|evaluation| {
+            engine::output_trace::EvaluationArtifact {
+                evaluation,
+                model_hash: evaluation.source.as_ref().map(|s| s.model_hash.clone()),
+                event_fingerprint: evaluation
+                    .source
+                    .as_ref()
+                    .map(|s| s.event_fingerprint.clone()),
+            }
+        }),
+    };
+    let report =
+        engine::output_trace::compute_output_traces(&plan, &population, &request, &inputs)
+            .map_err(|error| Error::Other(error.to_string()))?;
+    json(&report)
 }
 
 #[extendr]
@@ -156,6 +220,7 @@ extendr_module! {
     fn rust_inspect_model;
     fn rust_simulate;
     fn rust_evaluate_population;
+    fn rust_outputs;
     fn rust_information;
     fn rust_uncertainty;
     fn rust_sir;

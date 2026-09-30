@@ -84,3 +84,36 @@ test_that("SIR returns candidate-level accounting and a resample simulation can 
   )
   expect_length(simulation$consumed_draws, 30L)
 })
+
+test_that("output traces read declared quantities at requested times", {
+  request <- tempfile(fileext = ".json")
+  on.exit(unlink(request), add = TRUE)
+  writeLines(
+    '{"schema_version":"mantra.output-trace-request/v1alpha1",
+      "context":{"kind":"typical_for_subject"},
+      "schedule":{"kind":"times","values":[2.0],"event_side":"after"},
+      "row_quantities":[{"id":"conc","source":{"kind":"endpoint_prediction","endpoint":"DV"}}]}',
+    request
+  )
+  report <- mantra_outputs(model, events, request, threads = 2L)
+  expect_identical(report$schema_version, "mantra.output-trace-report/v1alpha1")
+  expect_identical(report$failed_rows, 0L)
+  expect_identical(report$model_hash, mantra_model(model)$semantic_hash)
+  single <- mantra_outputs(model, events, request, threads = 1L)
+  expect_identical(report$rows, single$rows)
+
+  # A fitted-mode context needs the evaluation, which is verified against model and events.
+  modes <- tempfile(fileext = ".json")
+  evaluation <- tempfile(fileext = ".json")
+  on.exit(unlink(c(modes, evaluation)), add = TRUE)
+  writeLines(
+    sub("{\"kind\":\"typical_for_subject\"}", "{\"kind\":\"conditional_modes\",\"source\":\"population_evaluation\"}", paste(readLines(request), collapse = " "), fixed = TRUE),
+    modes
+  )
+  expect_error(mantra_outputs(model, events, modes), "conditional_modes")
+  jsonlite::write_json(
+    mantra_evaluate_population(model, events), evaluation, auto_unbox = TRUE, null = "null"
+  )
+  fitted <- mantra_outputs(model, events, modes, evaluation = evaluation)
+  expect_identical(fitted$provenance$context, "conditional_modes")
+})

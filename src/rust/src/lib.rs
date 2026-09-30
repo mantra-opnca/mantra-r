@@ -99,10 +99,21 @@ fn rust_outputs(
     let plan = engine::covariates::bind_series_backed_covariates(plan, &population.declarations)
         .map_err(|error| Error::Other(error.to_string()))?;
     let request: engine::output_trace::OutputTraceRequest = read_json(request_path)?;
-    let evaluation: Option<engine::PopulationEvaluation> = if evaluation_path.is_empty() {
+    // A plain population evaluation, or the occasion-aware one written for an occasion-level model.
+    enum Loaded {
+        Population(engine::PopulationEvaluation),
+        Occasion(engine::occasion_population::OccasionPopulationEvaluation),
+    }
+    let loaded: Option<Loaded> = if evaluation_path.is_empty() {
         None
     } else {
-        Some(read_json(evaluation_path)?)
+        let value: serde_json::Value = read_json(evaluation_path)?;
+        let parsed = if value.get("objective_name").is_some() {
+            serde_json::from_value(value).map(Loaded::Population)
+        } else {
+            serde_json::from_value(value).map(Loaded::Occasion)
+        };
+        Some(parsed.map_err(|error| Error::Other(error.to_string()))?)
     };
     let inputs = engine::output_trace::OutputTraceInputs {
         model_hash: package
@@ -112,14 +123,15 @@ fn rust_outputs(
             .map_err(|error| Error::Other(error.to_string()))?,
         solver: model::GenericOdeSolverPolicy::default(),
         threads: threads.max(1) as usize,
-        evaluation: evaluation.as_ref().map(|evaluation| {
+        evaluation: loaded.as_ref().map(|loaded| {
+            let (data, source) = match loaded {
+                Loaded::Population(e) => (e.into(), e.source.as_ref()),
+                Loaded::Occasion(e) => (e.into(), e.source.as_ref()),
+            };
             engine::output_trace::EvaluationArtifact {
-                evaluation,
-                model_hash: evaluation.source.as_ref().map(|s| s.model_hash.clone()),
-                event_fingerprint: evaluation
-                    .source
-                    .as_ref()
-                    .map(|s| s.event_fingerprint.clone()),
+                evaluation: data,
+                model_hash: source.map(|s| s.model_hash.clone()),
+                event_fingerprint: source.map(|s| s.event_fingerprint.clone()),
             }
         }),
     };

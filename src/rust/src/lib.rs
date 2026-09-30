@@ -103,6 +103,7 @@ fn rust_outputs(
     enum Loaded {
         Population(engine::PopulationEvaluation),
         Occasion(engine::occasion_population::OccasionPopulationEvaluation),
+        Group(engine::group_occasion_population::GroupModesEvaluation),
     }
     let loaded: Option<Loaded> = if evaluation_path.is_empty() {
         None
@@ -110,6 +111,8 @@ fn rust_outputs(
         let value: serde_json::Value = read_json(evaluation_path)?;
         let parsed = if value.get("objective_name").is_some() {
             serde_json::from_value(value).map(Loaded::Population)
+        } else if value.get("groups").is_some() {
+            serde_json::from_value(value).map(Loaded::Group)
         } else {
             serde_json::from_value(value).map(Loaded::Occasion)
         };
@@ -127,6 +130,7 @@ fn rust_outputs(
             let (data, source) = match loaded {
                 Loaded::Population(e) => (e.into(), e.source.as_ref()),
                 Loaded::Occasion(e) => (e.into(), e.source.as_ref()),
+                Loaded::Group(e) => (e.into(), e.source.as_ref()),
             };
             engine::output_trace::EvaluationArtifact {
                 evaluation: data,

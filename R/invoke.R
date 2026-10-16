@@ -1,0 +1,382 @@
+# How every generated `mantra_*` function runs its command (issue #43): R arguments become the
+# argv of the `mantra` CLI, which runs in process through the same parser and command arms as the
+# binary. A report is read from the file the CLI writes for `--output`, so it is byte for byte
+# the report `mantra <command> --output` writes, and a run bundle is the one `--bundle` writes.
+
+# Arguments that name a file or directory the command writes; every other path argument is an
+# input and accepts an R object in place of a path.
+output_arguments <- c(
+  "output", "report_output", "record", "uncertainty_output", "bundle", "out_dir",
+  "output_dir", "solver_telemetry"
+)
+
+spec_cache <- new.env(parent = emptyenv())
+
+#' The `mantra` CLI's subcommands and flags
+#'
+#' Read from the CLI's own parser: the global flags, and per subcommand its positionals and flags
+#' with their action, arity, defaults, accepted values, value type and help. Every `mantra_*`
+#' command function is generated from it.
+#' @return A list with `version`, `global` and `commands`.
+#' @export
+mantra_command_spec <- function() {
+  if (is.null(spec_cache$spec)) {
+    spec_cache$spec <- jsonlite::fromJSON(rust_command_spec(), simplifyVector = FALSE)
+  }
+  spec_cache$spec
+}
+
+command_arguments <- function(command) {
+  for (entry in mantra_command_spec()$commands) {
+    if (identical(entry$name, command)) {
+      return(entry$arguments)
+    }
+  }
+  stop(sprintf("mantra has no command `%s`", command), call. = FALSE)
+}
+
+#' Print the `mantra` CLI's help for a command
+#'
+#' @param command A subcommand name such as `"fit"`, or `NULL` for the command list.
+#' @return The help text, invisibly.
+#' @export
+mantra_cli_help <- function(command = NULL) {
+  result <- jsonlite::fromJSON(
+    rust_run(c("mantra", command, "--help"), package_version(), "mantra_cli_help()"),
+    simplifyVector = FALSE
+  )
+  text <- if (is.null(result$error)) "" else result$error
+  cat(text)
+  invisible(text)
+}
+
+package_version <- function() as.character(utils::packageVersion("mantra"))
+
+# A number written as the CLI parses it: an integer flag takes an integer written without an
+# exponent, a real flag the shortest text that reads back to the same double.
+format_value <- function(value, type, id) {
+  if (type == "integer") {
+    if (!is.numeric(value) || value != round(value) || value < 0) {
+      stop(sprintf("`%s` must be a non-negative whole number", id), call. = FALSE)
+    }
+    return(sprintf("%.0f", value))
+  }
+  if (type == "number") {
+    if (!is.numeric(value)) stop(sprintf("`%s` must be a number", id), call. = FALSE)
+    return(sprintf("%.17g", value))
+  }
+  as.character(value)
+}
+
+# The bytes a MANTRA result was read from, unless the list was changed since.
+result_json <- function(x) {
+  text <- attr(x, "json", exact = TRUE)
+  if (is.null(text)) {
+    return(NULL)
+  }
+  stripped <- x
+  attributes(stripped) <- attributes(x)[intersect(names(attributes(x)), "names")]
+  if (identical(stripped, jsonlite::fromJSON(text, simplifyVector = FALSE))) text else NULL
+}
+
+# An input path argument: a path is passed through; a `mantra_model` is its file; a MANTRA result
+# is written back as the exact bytes it was read from; a data frame (a `bind_data` source) is
+# written as CSV; any other list is written as JSON.
+materialize <- function(value, id, scratch) {
+  if (is.character(value) && length(value) == 1L) {
+    return(value)
+  }
+  if (inherits(value, "mantra_model")) {
+    return(value$path)
+  }
+  if (is.data.frame(value)) {
+    path <- tempfile(fileext = ".csv")
+    utils::write.csv(value, path, row.names = FALSE, na = "")
+    scratch$paths <- c(scratch$paths, path)
+    return(path)
+  }
+  if (is.list(value)) {
+    text <- if (inherits(value, "mantra_result")) result_json(value) else NULL
+    if (is.null(text)) {
+      text <- jsonlite::toJSON(
+        unclass(value), auto_unbox = TRUE, digits = NA, null = "null", pretty = TRUE
+      )
+    }
+    path <- tempfile(fileext = ".json")
+    writeLines(text, path, useBytes = TRUE)
+    scratch$paths <- c(scratch$paths, path)
+    return(path)
+  }
+  stop(sprintf("`%s` must be a path or an R object", id), call. = FALSE)
+}
+
+flag_values <- function(arg, value, scratch) {
+  id <- arg$id
+  long <- paste0("--", arg$long)
+  type <- arg$value_type
+  if (identical(arg$action, "set_true")) {
+    if (!is.logical(value) || length(value) != 1L || is.na(value)) {
+      stop(sprintf("`%s` must be TRUE or FALSE", id), call. = FALSE)
+    }
+    return(if (value) long else character())
+  }
+  if (identical(type, "logical")) {
+    return(c(long, if (isTRUE(value)) "true" else "false"))
+  }
+  # A flag that may stand alone (`--draws`): TRUE is the bare flag, FALSE omits it.
+  if (identical(arg$min_values, 0L) && is.logical(value)) {
+    return(if (isTRUE(value)) long else character())
+  }
+  values <- if (is.list(value) && !is.data.frame(value) && identical(arg$action, "append")) {
+    value
+  } else if (identical(arg$action, "append")) {
+    as.list(value)
+  } else {
+    list(value)
+  }
+  keyed <- !is.null(arg$value_name) && grepl("=", arg$value_name, fixed = TRUE)
+  keys <- names(values)
+  out <- character()
+  for (index in seq_along(values)) {
+    item <- values[[index]]
+    key <- if (keyed && !is.null(keys) && nzchar(keys[[index]])) keys[[index]] else NULL
+    # A keyed value (`NAMESPACE=PATH`, `STATE=ATOL`) is a number or a document.
+    text <- if (!is.null(key) && is.numeric(item)) {
+      format_value(item, "number", id)
+    } else if (type == "path" || !is.null(key)) {
+      materialize(item, id, scratch)
+    } else {
+      format_value(item, type, id)
+    }
+    if (!is.null(key)) text <- paste0(key, "=", text)
+    out <- c(out, long, text)
+  }
+  out
+}
+
+command_argv <- function(command, arguments, values, scratch) {
+  positional <- Filter(function(arg) !is.null(arg$positional), arguments)
+  positional <- positional[order(vapply(positional, function(arg) arg$positional, numeric(1)))]
+  argv <- command
+  for (arg in positional) {
+    value <- values[[arg$id]]
+    if (is.null(value)) {
+      stop(sprintf("`%s` is required", arg$id), call. = FALSE)
+    }
+    argv <- c(argv, if (arg$value_type == "path") {
+      materialize(value, arg$id, scratch)
+    } else {
+      format_value(value, arg$value_type, arg$id)
+    })
+  }
+  for (arg in Filter(function(arg) is.null(arg$positional), arguments)) {
+    value <- values[[arg$id]]
+    if (is.null(value)) {
+      if (isTRUE(arg$required)) stop(sprintf("`%s` is required", arg$id), call. = FALSE)
+      next
+    }
+    argv <- c(argv, flag_values(arg, value, scratch))
+  }
+  argv
+}
+
+global_argv <- function(solver, telemetry, scratch) {
+  globals <- mantra_command_spec()$global
+  values <- if (is.null(solver)) list() else unclass(solver)
+  values$solver_telemetry <- telemetry
+  unknown <- setdiff(names(values), vapply(globals, function(arg) arg$id, ""))
+  if (length(unknown)) {
+    stop(sprintf("unknown solver setting `%s`", unknown[[1]]), call. = FALSE)
+  }
+  argv <- character()
+  for (arg in globals) {
+    value <- values[[arg$id]]
+    if (!is.null(value)) argv <- c(argv, flag_values(arg, value, scratch))
+  }
+  argv
+}
+
+# The file's exact bytes as one UTF-8 string.
+read_text <- function(path) {
+  text <- readChar(path, file.size(path), useBytes = TRUE)
+  Encoding(text) <- "UTF-8"
+  text
+}
+
+#' Run a `mantra` CLI command with R arguments
+#'
+#' The engine of every `mantra_*` command function, exported for scripting: `values` holds the
+#' command's arguments by their R names (see [mantra_command_spec()]); `NULL` leaves a flag at its
+#' CLI default.
+#' @param command The subcommand, such as `"fit"`.
+#' @param values A named list of argument values.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry Optional path for the CLI's `--solver-telemetry` output.
+#' @param call The R call recorded in a run bundle's environment.
+#' @return A `mantra_result`: the command's report read from the JSON the CLI writes, with
+#'   attributes `json` (the exact text), `command`, `argv` (the equivalent CLI arguments) and,
+#'   when a bundle was written, `bundle` (its manifest).
+#' @export
+mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry = NULL,
+                       call = sys.call()) {
+  arguments <- command_arguments(command)
+  ids <- vapply(arguments, function(arg) arg$id, "")
+  values <- values[!vapply(values, is.null, logical(1))]
+  unknown <- setdiff(names(values), ids)
+  if (length(unknown)) {
+    stop(sprintf("`mantra %s` has no argument `%s`", command, unknown[[1]]), call. = FALSE)
+  }
+  scratch <- new.env(parent = emptyenv())
+  scratch$paths <- character()
+  on.exit(unlink(scratch$paths), add = TRUE)
+
+  # The report goes to `--output`, so it is the file the CLI writes. `compose` and
+  # `compose-stage` write to the places they are given.
+  report_path <- values$output
+  if ("output" %in% ids && is.null(report_path) && command != "compose") {
+    report_path <- tempfile(fileext = ".json")
+    scratch$paths <- c(scratch$paths, report_path)
+    values$output <- report_path
+  }
+  if (command == "compose-stage") report_path <- file.path(values$out_dir, "stage.json")
+
+  args <- c(
+    "mantra",
+    command_argv(command, arguments, values, scratch),
+    global_argv(solver, solver_telemetry, scratch)
+  )
+  call_text <- paste(deparse(call, width.cutoff = 500L), collapse = " ")
+  result <- jsonlite::fromJSON(
+    rust_run(args, package_version(), call_text),
+    simplifyVector = FALSE
+  )
+  for (message in result$warnings) warning(message, call. = FALSE)
+  if (identical(result$status, "error")) {
+    stop(structure(
+      class = c("mantra_error", "error", "condition"),
+      list(message = result$error, call = call, command = command)
+    ))
+  }
+  if (identical(result$status, "failure")) {
+    warning(sprintf("`mantra %s` reported failure (the CLI exits with status 1)", command),
+      call. = FALSE
+    )
+  }
+
+  text <- if (!is.null(report_path) && file.exists(report_path)) {
+    read_text(report_path)
+  } else if (length(result$stdout)) {
+    result$stdout[[length(result$stdout)]]
+  } else {
+    NULL
+  }
+  report <- if (is.null(text)) list() else jsonlite::fromJSON(text, simplifyVector = FALSE)
+  if (!is.list(report)) report <- list(report)
+  class_name <- paste0("mantra_", gsub("-", "_", command, fixed = TRUE))
+  report <- structure(
+    report,
+    class = c(class_name, "mantra_result"),
+    json = text,
+    command = command,
+    argv = args[-1]
+  )
+  if (!is.null(values$bundle)) {
+    manifest <- file.path(values$bundle, "manifest.json")
+    if (file.exists(manifest)) {
+      attr(report, "bundle") <- structure(
+        jsonlite::fromJSON(read_text(manifest), simplifyVector = FALSE),
+        class = "mantra_bundle_manifest",
+        dir = normalizePath(values$bundle)
+      )
+    }
+  }
+  report
+}
+
+#' Read a MANTRA JSON document as a result
+#'
+#' A report, fit result or evaluation a command wrote to a file, read so that passing it to
+#' another command passes its exact bytes, as passing the file's path would.
+#' @param path Path to a JSON document.
+#' @param command The command that wrote it, which names the result's class; `NULL` for a
+#'   plain `mantra_result`.
+#' @return A `mantra_result`.
+#' @export
+mantra_read_result <- function(path, command = NULL) {
+  text <- read_text(path)
+  report <- jsonlite::fromJSON(text, simplifyVector = FALSE)
+  if (!is.list(report)) report <- list(report)
+  classes <- c(if (!is.null(command)) paste0("mantra_", gsub("-", "_", command, fixed = TRUE)), "mantra_result")
+  structure(report, class = classes, json = text, command = command)
+}
+
+#' @export
+print.mantra_result <- function(x, ...) {
+  cat(sprintf("<mantra %s result>\n", attr(x, "command")))
+  if (!is.null(x$schema_version)) cat("  schema:", x$schema_version, "\n")
+  if (!is.null(names(x))) {
+    fields <- names(x)
+    shown <- utils::head(fields, 12L)
+    cat("  fields:", paste(shown, collapse = ", "))
+    if (length(fields) > length(shown)) cat(sprintf(", ... (%d more)", length(fields) - length(shown)))
+    cat("\n")
+  } else {
+    cat("  entries:", length(x), "\n")
+  }
+  bundle <- attr(x, "bundle")
+  if (!is.null(bundle)) cat("  bundle:", attr(bundle, "dir"), sprintf("(%s)", bundle$status), "\n")
+  invisible(x)
+}
+
+#' @export
+print.mantra_bundle_manifest <- function(x, ...) {
+  cat("<mantra run bundle>", attr(x, "dir"), "\n")
+  cat("  command:", x$command, " status:", x$status, "\n")
+  invisible(x)
+}
+
+#' The exact JSON a MANTRA result was read from
+#' @param x A `mantra_result`.
+#' @param ... Unused.
+#' @export
+as.character.mantra_result <- function(x, ...) {
+  attr(x, "json", exact = TRUE)
+}
+
+#' A MANTRA result that is a table, as a data frame
+#'
+#' For a report whose JSON is an array of records (such as `mantra_simulate()`'s eta-zero
+#' predictions), the rows simplified by `jsonlite`.
+#' @param x A `mantra_result`.
+#' @param ... Unused.
+#' @export
+as.data.frame.mantra_result <- function(x, ...) {
+  table <- jsonlite::fromJSON(attr(x, "json", exact = TRUE), simplifyVector = TRUE)
+  if (!is.data.frame(table)) {
+    stop("this result is not an array of records", call. = FALSE)
+  }
+  table
+}
+
+#' Read a MANTRA model package
+#'
+#' Runs `mantra inspect-model` and keeps the path, so the object can be passed as `model` to
+#' every command.
+#' @param path Path to a model-package JSON file.
+#' @return An object of class `mantra_model` retaining the source and semantic hash.
+#' @export
+mantra_model <- function(path) {
+  stopifnot(length(path) == 1L, file.exists(path))
+  result <- mantra_inspect_model(normalizePath(path))
+  result$path <- normalizePath(path)
+  class(result) <- c("mantra_model", class(result))
+  result
+}
+
+#' @export
+print.mantra_model <- function(x, ...) {
+  cat("<mantra_model>", x$scientific_model, "\n")
+  cat("  schema:", x$schema_version, "\n")
+  cat("  hash:  ", x$semantic_hash, "\n")
+  invisible(x)
+}

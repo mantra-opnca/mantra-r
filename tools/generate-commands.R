@@ -1,0 +1,236 @@
+# Generates R/commands.R, one exported function per `mantra` CLI subcommand, from the parser's
+# own spec (issue #43): `mantra_command_spec()` of the installed package. Run from the package
+# root after installing it; `--check` fails instead of writing when R/commands.R is out of date.
+#
+#   Rscript tools/generate-commands.R [--check]
+
+args <- commandArgs(trailingOnly = TRUE)
+check <- "--check" %in% args
+spec <- mantra::mantra_command_spec()
+
+# `schema` writes the repository's JSON schemas: a build tool, not an analysis.
+skipped <- "schema"
+
+titles <- c(
+  "bind-data" = "Bind a CSV dataset to canonical events",
+  "validate-data" = "Validate and segment a canonical event document",
+  "inspect-model" = "Inspect a model package",
+  "compose" = "Flatten a model composition",
+  "compose-stage" = "Build a sequential stage of a model composition",
+  "compose-rebind-events" = "Rebind events to a flattened composition's names",
+  "lower-model" = "Lower an analytical component to the generic_ode it solves",
+  "units" = "Parse and compare UCUM units",
+  "inspect-occasions" = "Resolve a model's occasion rule against events",
+  "simulate" = "Simulate a model",
+  "metrics" = "Compute derived exposure metrics",
+  "outputs" = "Read declared model outputs at selected events and times",
+  "design" = "Choose an intervention against declared criteria",
+  "design-sampling" = "Choose D-optimal observation times",
+  "explore" = "Explore the objective surface",
+  "explore-sensitivity" = "Local parametric sensitivity of an endpoint",
+  "evaluate-population" = "Evaluate the population objective",
+  "diagnostics" = "Population diagnostics",
+  "information" = "Compute an information operator",
+  "decode" = "Decode hidden Markov states",
+  "classify" = "Classify subjects of a population mixture",
+  "geometry" = "Geometry report",
+  "laplace-adequacy" = "Adequacy of the Laplace approximation per subject",
+  "identifiability" = "Local identifiability assessment",
+  "uncertainty" = "Geometry-first parameter uncertainty",
+  "sir" = "Sampling-importance-resampling parameter uncertainty",
+  "fit" = "Fit a population model",
+  "fit-occasion" = "Fit a model with occasion-level random effects",
+  "fit-group" = "Fit a model with group-level random effects",
+  "fit-group-occasion" = "Fit a model with group- and occasion-level random effects",
+  "verify-bundle" = "Verify a run bundle",
+  "optimizers" = "The population optimizer catalog"
+)
+
+# Roxygen markdown: escape what Rd or roxygen would read as markup (it escapes `%` itself),
+# outside code spans only, where markdown reads no escapes and roxygen quotes the text itself.
+escape_plain <- function(text) {
+  text <- gsub("\\", "\\\\", text, fixed = TRUE)
+  text <- gsub("{", "\\{", text, fixed = TRUE)
+  text <- gsub("}", "\\}", text, fixed = TRUE)
+  text <- gsub("[", "\\[", text, fixed = TRUE)
+  text <- gsub("]", "\\]", text, fixed = TRUE)
+  gsub("@", "@@", text, fixed = TRUE)
+}
+
+escape <- function(text) {
+  spans <- gregexpr("`[^`\n]*`", text)[[1]]
+  if (spans[[1]] == -1L) {
+    return(escape_plain(text))
+  }
+  lengths <- attr(spans, "match.length")
+  out <- character()
+  position <- 1L
+  for (index in seq_along(spans)) {
+    start <- spans[[index]]
+    out <- c(out, escape_plain(substr(text, position, start - 1L)),
+      substr(text, start, start + lengths[[index]] - 1L))
+    position <- start + lengths[[index]]
+  }
+  paste(c(out, escape_plain(substr(text, position, nchar(text)))), collapse = "")
+}
+
+roxygen_lines <- function(text) {
+  if (is.null(text) || !nzchar(text)) {
+    return(character())
+  }
+  lines <- unlist(strsplit(escape(text), "\n", fixed = TRUE))
+  paste0("#' ", lines)
+}
+
+output_arguments <- c(
+  "output", "report_output", "record", "uncertainty_output", "bundle", "out_dir",
+  "output_dir", "solver_telemetry"
+)
+
+describe <- function(arg) {
+  flag <- if (is.null(arg$positional)) sprintf("`--%s`", arg$long) else "positional"
+  kind <- if (identical(arg$action, "set_true")) {
+    "`TRUE` or `FALSE`"
+  } else if (identical(arg$value_type, "path") && arg$id %in% output_arguments) {
+    "A path the command writes"
+  } else if (identical(arg$value_type, "path") && identical(arg$id, "source")) {
+    "A path, or a data frame (written as CSV)"
+  } else if (identical(arg$value_type, "path")) {
+    "A path, or an R object (a MANTRA result, a list, a `mantra_model`)"
+  } else if (!is.null(arg$value_name) && grepl("=", arg$value_name, fixed = TRUE)) {
+    sprintf("`%s` strings, or a named vector", arg$value_name)
+  } else if (identical(arg$min_values, 0L)) {
+    sprintf("A %s, or `TRUE` for the bare flag", arg$value_type)
+  } else {
+    switch(arg$value_type,
+      integer = "A whole number",
+      number = "A number",
+      logical = "`TRUE` or `FALSE`",
+      "A string"
+    )
+  }
+  if (identical(arg$action, "append")) kind <- paste(kind, "(several allowed)")
+  default <- if (length(arg$default_values)) {
+    sprintf(" CLI default `%s`.", paste(unlist(arg$default_values), collapse = ", "))
+  } else {
+    ""
+  }
+  values <- if (length(arg$possible_values)) {
+    sprintf(" One of %s.", paste0("`", unlist(arg$possible_values), "`", collapse = ", "))
+  } else {
+    ""
+  }
+  required <- if (isTRUE(arg$required) || !is.null(arg$positional)) " Required." else ""
+  help <- if (is.null(arg$help)) "" else paste0(" ", arg$help)
+  paste0(kind, " (", flag, ").", required, default, values, help)
+}
+
+function_name <- function(command) paste0("mantra_", gsub("-", "_", command, fixed = TRUE))
+
+generate <- function(entry) {
+  arguments <- entry$arguments
+  positional <- Filter(function(arg) !is.null(arg$positional), arguments)
+  positional <- positional[order(vapply(positional, function(arg) arg$positional, numeric(1)))]
+  required <- Filter(function(arg) is.null(arg$positional) && isTRUE(arg$required), arguments)
+  optional <- Filter(function(arg) is.null(arg$positional) && !isTRUE(arg$required), arguments)
+  ordered <- c(positional, required, optional)
+  formal <- vapply(ordered, function(arg) {
+    if (!is.null(arg$positional) || isTRUE(arg$required)) {
+      arg$id
+    } else if (identical(arg$action, "set_true")) {
+      paste0(arg$id, " = FALSE")
+    } else {
+      paste0(arg$id, " = NULL")
+    }
+  }, "")
+  formal <- c(formal, "solver = NULL", "solver_telemetry = NULL")
+  title <- titles[[entry$name]]
+  docs <- c(
+    paste0("#' ", title),
+    "#'",
+    sprintf("#' Runs `mantra %s` in process: the CLI's own parser and command, so the report", entry$name),
+    "#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.",
+    "#' An argument left `NULL` keeps the CLI's default.",
+    if (!is.null(entry$about)) c("#'", roxygen_lines(entry$about)),
+    "#'",
+    unlist(lapply(ordered, function(arg) {
+      lines <- roxygen_lines(describe(arg))
+      lines[[1]] <- sub("^#' ", sprintf("#' @param %s ", arg$id), lines[[1]])
+      lines
+    })),
+    "#' @param solver Generic ODE solver settings from [mantra_solver()].",
+    "#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.",
+    sprintf(
+      "#' @return A `mantra_result` of class `%s`; see [mantra_run()].",
+      function_name(entry$name)
+    ),
+    sprintf("#' @seealso [mantra_cli_help()] with `\"%s\"`.", entry$name),
+    "#' @export"
+  )
+  values <- paste0(vapply(ordered, function(arg) sprintf("%s = %s", arg$id, arg$id), ""), collapse = ",\n    ")
+  body <- c(
+    sprintf("%s <- function(", function_name(entry$name)),
+    paste0("    ", formal, c(rep(",", length(formal) - 1L), ") {")),
+    sprintf("  mantra_run(\"%s\",", entry$name),
+    if (length(ordered)) sprintf("    list(\n    %s\n    ),", values) else "    list(),",
+    "    solver = solver,",
+    "    solver_telemetry = solver_telemetry,",
+    "    call = sys.call()",
+    "  )",
+    "}"
+  )
+  c(docs, body, "")
+}
+
+generate_solver <- function(globals) {
+  globals <- Filter(function(arg) arg$id != "solver_telemetry", globals)
+  docs <- c(
+    "#' Generic ODE solver settings",
+    "#'",
+    "#' The `mantra` CLI's global `--generic-ode-*` flags, for the `solver` argument of every",
+    "#' command function. An argument left `NULL` keeps the CLI's default.",
+    "#'",
+    unlist(lapply(globals, function(arg) {
+      lines <- roxygen_lines(describe(arg))
+      lines[[1]] <- sub("^#' ", sprintf("#' @param %s ", arg$id), lines[[1]])
+      lines
+    })),
+    "#' @return A `mantra_solver` list.",
+    "#' @export"
+  )
+  ids <- vapply(globals, function(arg) arg$id, "")
+  body <- c(
+    "mantra_solver <- function(",
+    paste0("    ", ids, " = NULL", c(rep(",", length(ids) - 1L), ") {")),
+    sprintf("  settings <- list(%s)", paste0(ids, " = ", ids, collapse = ", ")),
+    "  structure(settings[!vapply(settings, is.null, logical(1))], class = \"mantra_solver\")",
+    "}"
+  )
+  c(docs, body, "")
+}
+
+missing <- setdiff(
+  vapply(spec$commands, function(entry) entry$name, ""),
+  c(names(titles), skipped)
+)
+if (length(missing)) stop("no title for: ", paste(missing, collapse = ", "))
+
+lines <- c(
+  "# Generated by tools/generate-commands.R from mantra_command_spec(); do not edit.",
+  sprintf("# mantra CLI %s.", spec$version),
+  "",
+  generate_solver(spec$global),
+  unlist(lapply(Filter(function(entry) !(entry$name %in% skipped), spec$commands), generate))
+)
+text <- paste0(paste(lines, collapse = "\n"), "\n")
+target <- file.path("R", "commands.R")
+if (check) {
+  current <- if (file.exists(target)) paste0(paste(readLines(target), collapse = "\n"), "\n") else ""
+  if (!identical(current, text)) {
+    stop("R/commands.R is out of date; run Rscript tools/generate-commands.R")
+  }
+  cat("R/commands.R is current\n")
+} else {
+  writeLines(text, target, sep = "")
+  cat("wrote", target, "\n")
+}

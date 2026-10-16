@@ -12,5 +12,5 @@ crate-type = ["staticlib"]
 [dependencies]
 extendr-api = "0.9"
 mantra-api = { path = "../../../../crates/mantra-api" }
-serde = "1"
+mantra-cli = { path = "../../../../crates/mantra-cli" }
 serde_json = "1"

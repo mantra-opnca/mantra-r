@@ -4,15 +4,18 @@ Version: 0.1.0
 Authors@R: person("John", "Prybylski", email = "jprybylski@gmail.com", role = c("aut", "cre"))
 Author: John Prybylski [aut, cre]
 Maintainer: John Prybylski <jprybylski@gmail.com>
-Description: Thin R bindings to the MANTRA Rust engine for portable one-compartment
-    population pharmacokinetic models, simulation, Laplace objective evaluation,
-    expected information, geometry-first parameter uncertainty, and
-    manifold-aware fitting.
+Description: R bindings to MANTRA, a geometry-first population pharmacokinetic and
+    NLME runtime. Every function runs the 'mantra' command line's own parser and
+    commands in process, so its reports and run bundles are the ones the CLI writes:
+    simulation, derived metrics, output traces, population objective evaluation,
+    diagnostics, information, geometry, identifiability, decision and sampling
+    design, surface exploration, parameter uncertainty and SIR, fitting, model
+    composition and run-bundle verification.
 License: Apache License (== 2.0)
 Encoding: UTF-8
-Roxygen: list(markdown = TRUE)
+Roxygen: list(markdown = TRUE, load = "installed")
 Config/rextendr/version: 0.5.0
-SystemRequirements: Cargo (Rust's package manager), rustc >= 1.85.0
+SystemRequirements: Cargo (Rust's package manager), rustc >= 1.98.0
 Depends: R (>= 4.2)
 Imports: jsonlite
 Suggests: testthat (>= 3.0.0)

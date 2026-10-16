@@ -3,11 +3,14 @@ skip_if_not(file.exists(file.path(root, "fixtures", "one_compartment_oral.model.
 model <- file.path(root, "fixtures", "one_compartment_oral.model.json")
 events <- file.path(root, "fixtures", "one_compartment_oral.events.json")
 
-test_that("model package and simulation are available", {
+test_that("model package and eta-zero simulation are available", {
   object <- mantra_model(model)
   expect_s3_class(object, "mantra_model")
+  expect_match(object$semantic_hash, "^[0-9a-f]{64}$")
   simulated <- mantra_simulate(object, events)
-  expect_equal(nrow(simulated), 12L)
+  expect_s3_class(simulated, "mantra_simulate")
+  expect_length(simulated, 12L)
+  expect_identical(nrow(as.data.frame(simulated)), 12L)
 })
 
 test_that("population objective and information are typed", {
@@ -16,34 +19,35 @@ test_that("population objective and information are typed", {
   expect_identical(objective$objective_name, "LaplaceContinuous")
   info <- mantra_information(object, events)
   expect_identical(info$kind, "individual_expected_fim_at_eta_zero")
+  # Every information kind the CLI computes is reachable, not only the eta-zero one.
+  hessian <- mantra_information(object, events, kind = "population_observed_hessian")
+  expect_identical(hessian$kind, "population_observed_hessian")
 })
 
-test_that("explicit uncertainty reports and their simulation consumer are typed", {
+test_that("uncertainty reports feed simulation through the CLI's own flag", {
   uncertainty_root <- file.path(root, "validation", "geometric_uncertainty")
   uncertainty_model <- file.path(uncertainty_root, "fixtures", "positive_initial.model.json")
   uncertainty_events <- file.path(uncertainty_root, "fixtures", "population.events.json")
   uncertainty_fit <- file.path(uncertainty_root, "reports", "positive_fit.json")
-  skip_if_not(all(file.exists(c(
-    uncertainty_model, uncertainty_events, uncertainty_fit
-  ))))
+  skip_if_not(all(file.exists(c(uncertainty_model, uncertainty_events, uncertainty_fit))))
 
   report <- mantra_uncertainty(
-    mantra_model(uncertainty_model), uncertainty_events, uncertainty_fit
+    mantra_model(uncertainty_model), uncertainty_events,
+    fit_result = uncertainty_fit
   )
   expect_identical(report$schema_version, "mantra.parameter-uncertainty-report/v1alpha1")
   expect_true(report$qualification$qualified)
   expect_identical(report$counts$requested, 0L)
   expect_null(report$qualification$d_ofv)
 
-  source_report <- file.path(
-    root, "validation", "simulation", "reports", "parameter_uncertainty_source.json"
+  # Issue #242: the simulation consumer reads the report the provider wrote.
+  drawn <- mantra_uncertainty(
+    uncertainty_model, uncertainty_events,
+    fit_result = uncertainty_fit, draws = 20
   )
-  simulation_config <- file.path(
-    root, "validation", "simulation", "fixtures",
-    "parameter_uncertainty.simulation-config.json"
-  )
-  simulation <- mantra_simulate_uncertainty(
-    mantra_model(uncertainty_model), events, source_report, simulation_config
+  simulation <- mantra_simulate(
+    uncertainty_model, events,
+    parameter_uncertainty_report = drawn, replicates = 20, seed = 20260901
   )
   expect_identical(
     simulation$schema_version,
@@ -57,43 +61,43 @@ test_that("SIR returns candidate-level accounting and a resample simulation can 
   uncertainty_model <- file.path(uncertainty_root, "fixtures", "positive_initial.model.json")
   uncertainty_events <- file.path(uncertainty_root, "fixtures", "population.events.json")
   uncertainty_fit <- file.path(uncertainty_root, "reports", "positive_fit.json")
-  skip_if_not(all(file.exists(c(
-    uncertainty_model, uncertainty_events, uncertainty_fit
-  ))))
+  skip_if_not(all(file.exists(c(uncertainty_model, uncertainty_events, uncertainty_fit))))
 
-  request <- tempfile(fileext = ".json")
-  writeLines(paste0(
-    '{"schema_version":"mantra.sir-request/v1alpha1",',
-    '"schedule":[{"candidates":60,"resamples":20},{"candidates":60,"resamples":30}]}'
-  ), request)
-  on.exit(unlink(request), add = TRUE)
-  sir <- mantra_sir(mantra_model(uncertainty_model), uncertainty_events, uncertainty_fit, request)
+  # A request written as an R list.
+  request <- list(
+    schema_version = "mantra.sir-request/v1alpha1",
+    schedule = list(
+      list(candidates = 60, resamples = 20),
+      list(candidates = 60, resamples = 30)
+    )
+  )
+  resample <- tempfile(fileext = ".json")
+  on.exit(unlink(resample), add = TRUE)
+  sir <- mantra_sir(
+    mantra_model(uncertainty_model), uncertainty_events,
+    fit_result = uncertainty_fit, request = request, uncertainty_output = resample
+  )
   expect_identical(sir$schema_version, "mantra.sir-report/v1alpha1")
   expect_identical(sir$candidate_counts$requested, 120L)
   expect_identical(sir$uncertainty$request$provider, "sir")
   expect_length(sir$uncertainty$draws, 30L)
 
-  report_path <- tempfile(fileext = ".json")
-  config_path <- tempfile(fileext = ".json")
-  on.exit(unlink(c(report_path, config_path)), add = TRUE)
-  mantra_sir_uncertainty_report(sir, report_path)
-  writeLines('{"seed":20260901,"replicates":30}', config_path)
-  simulation <- mantra_simulate_uncertainty(
-    mantra_model(uncertainty_model), uncertainty_events, report_path, config_path,
-    allow_unqualified = TRUE
+  simulation <- mantra_simulate(
+    uncertainty_model, uncertainty_events,
+    parameter_uncertainty_report = resample, replicates = 30, seed = 20260901,
+    allow_unqualified_parameter_uncertainty = TRUE
   )
   expect_length(simulation$consumed_draws, 30L)
 })
 
 test_that("output traces read declared quantities at requested times", {
-  request <- tempfile(fileext = ".json")
-  on.exit(unlink(request), add = TRUE)
-  writeLines(
-    '{"schema_version":"mantra.output-trace-request/v1alpha1",
-      "context":{"kind":"typical_for_subject"},
-      "schedule":{"kind":"times","values":[2.0],"event_side":"after"},
-      "row_quantities":[{"id":"conc","source":{"kind":"endpoint_prediction","endpoint":"DV"}}]}',
-    request
+  request <- list(
+    schema_version = "mantra.output-trace-request/v1alpha1",
+    context = list(kind = "typical_for_subject"),
+    schedule = list(kind = "times", values = list(2.0), event_side = "after"),
+    row_quantities = list(list(
+      id = "conc", source = list(kind = "endpoint_prediction", endpoint = "DV")
+    ))
   )
   report <- mantra_outputs(model, events, request, threads = 2L)
   expect_identical(report$schema_version, "mantra.output-trace-report/v1alpha1")
@@ -102,18 +106,14 @@ test_that("output traces read declared quantities at requested times", {
   single <- mantra_outputs(model, events, request, threads = 1L)
   expect_identical(report$rows, single$rows)
 
-  # A fitted-mode context needs the evaluation, which is verified against model and events.
-  modes <- tempfile(fileext = ".json")
-  evaluation <- tempfile(fileext = ".json")
-  on.exit(unlink(c(modes, evaluation)), add = TRUE)
-  writeLines(
-    sub("{\"kind\":\"typical_for_subject\"}", "{\"kind\":\"conditional_modes\",\"source\":\"population_evaluation\"}", paste(readLines(request), collapse = " "), fixed = TRUE),
-    modes
+  # A fitted-mode context needs the evaluation, which is verified against model and events; the
+  # evaluation result is passed back as the exact JSON it was read from.
+  modes <- request
+  modes$context <- list(kind = "conditional_modes", source = "population_evaluation")
+  expect_error(mantra_outputs(model, events, modes), "conditional_modes", class = "mantra_error")
+  fitted <- mantra_outputs(
+    model, events, modes,
+    evaluation = mantra_evaluate_population(model, events)
   )
-  expect_error(mantra_outputs(model, events, modes), "conditional_modes")
-  jsonlite::write_json(
-    mantra_evaluate_population(model, events), evaluation, auto_unbox = TRUE, null = "null"
-  )
-  fitted <- mantra_outputs(model, events, modes, evaluation = evaluation)
   expect_identical(fitted$provenance$context, "conditional_modes")
 })

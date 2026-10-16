@@ -12,7 +12,8 @@ mantra_compose_stage(
   out_dir,
   upstream_fit = NULL,
   solver = NULL,
-  solver_telemetry = NULL
+  solver_telemetry = NULL,
+  progress = NULL
 )
 }
 \arguments{
@@ -31,6 +32,8 @@ mantra_compose_stage(
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 
 \item{solver_telemetry}{A path for the CLI's \code{--solver-telemetry} output.}
+
+\item{progress}{Live status settings from \code{\link[=mantra_progress]{mantra_progress()}}; see \code{\link[=mantra_run]{mantra_run()}}.}
 }
 \value{
 A \code{mantra_result} of class \code{mantra_compose_stage}; see \code{\link[=mantra_run]{mantra_run()}}.

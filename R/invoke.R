@@ -7,7 +7,7 @@
 # input and accepts an R object in place of a path.
 output_arguments <- c(
   "output", "report_output", "record", "uncertainty_output", "bundle", "out_dir",
-  "output_dir", "solver_telemetry"
+  "output_dir", "solver_telemetry", "progress_file"
 )
 
 spec_cache <- new.env(parent = emptyenv())
@@ -180,14 +180,16 @@ command_argv <- function(command, arguments, values, scratch) {
   argv
 }
 
-global_argv <- function(solver, telemetry, scratch) {
+global_argv <- function(solver, telemetry, scratch, progress = list()) {
   globals <- mantra_command_spec()$global
   values <- if (is.null(solver)) list() else unclass(solver)
-  values$solver_telemetry <- telemetry
-  unknown <- setdiff(names(values), vapply(globals, function(arg) arg$id, ""))
+  solver_ids <- setdiff(vapply(globals, function(arg) arg$id, ""), progress_flags)
+  unknown <- setdiff(names(values), solver_ids)
   if (length(unknown)) {
     stop(sprintf("unknown solver setting `%s`", unknown[[1]]), call. = FALSE)
   }
+  values$solver_telemetry <- telemetry
+  values[names(progress)] <- progress
   argv <- character()
   for (arg in globals) {
     value <- values[[arg$id]]
@@ -212,13 +214,15 @@ read_text <- function(path) {
 #' @param values A named list of argument values.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry Optional path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()], `TRUE` or `FALSE`; `NULL`
+#'   (default) is `getOption("mantra.progress")`, else status drawn in an interactive session.
 #' @param call The R call recorded in a run bundle's environment.
 #' @return A `mantra_result`: the command's report read from the JSON the CLI writes, with
 #'   attributes `json` (the exact text), `command`, `argv` (the equivalent CLI arguments) and,
 #'   when a bundle was written, `bundle` (its manifest).
 #' @export
 mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry = NULL,
-                       call = sys.call()) {
+                       progress = NULL, call = sys.call()) {
   arguments <- command_arguments(command)
   ids <- vapply(arguments, function(arg) arg$id, "")
   values <- values[!vapply(values, is.null, logical(1))]
@@ -240,14 +244,15 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
   }
   if (command == "compose-stage") report_path <- file.path(values$out_dir, "stage.json")
 
+  status <- progress_plan(progress)
   args <- c(
     "mantra",
     command_argv(command, arguments, values, scratch),
-    global_argv(solver, solver_telemetry, scratch)
+    global_argv(solver, solver_telemetry, scratch, status$values)
   )
   call_text <- paste(deparse(call, width.cutoff = 500L), collapse = " ")
   result <- jsonlite::fromJSON(
-    rust_run(args, package_version(), call_text),
+    rust_run(args, package_version(), call_text, status$callback),
     simplifyVector = FALSE
   )
   for (message in result$warnings) warning(message, call. = FALSE)

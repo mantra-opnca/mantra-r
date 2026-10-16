@@ -143,7 +143,7 @@ generate <- function(entry) {
       paste0(arg$id, " = NULL")
     }
   }, "")
-  formal <- c(formal, "solver = NULL", "solver_telemetry = NULL")
+  formal <- c(formal, "solver = NULL", "solver_telemetry = NULL", "progress = NULL")
   title <- titles[[entry$name]]
   docs <- c(
     paste0("#' ", title),
@@ -160,6 +160,7 @@ generate <- function(entry) {
     })),
     "#' @param solver Generic ODE solver settings from [mantra_solver()].",
     "#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.",
+    "#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].",
     sprintf(
       "#' @return A `mantra_result` of class `%s`; see [mantra_run()].",
       function_name(entry$name)
@@ -175,6 +176,7 @@ generate <- function(entry) {
     if (length(ordered)) sprintf("    list(\n    %s\n    ),", values) else "    list(),",
     "    solver = solver,",
     "    solver_telemetry = solver_telemetry,",
+    "    progress = progress,",
     "    call = sys.call()",
     "  )",
     "}"
@@ -183,7 +185,9 @@ generate <- function(entry) {
 }
 
 generate_solver <- function(globals) {
-  globals <- Filter(function(arg) arg$id != "solver_telemetry", globals)
+  # Status presentation flags reach R through `mantra_progress()` (R/progress.R), not here.
+  status <- c("solver_telemetry", mantra:::progress_flags)
+  globals <- Filter(function(arg) !(arg$id %in% status), globals)
   docs <- c(
     "#' Generic ODE solver settings",
     "#'",

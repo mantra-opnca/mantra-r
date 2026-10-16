@@ -43,6 +43,7 @@ mantra_solver <- function(
 #' @param report_output A path the command writes (`--report-output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_bind_data`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"bind-data"`.
 #' @export
@@ -52,7 +53,8 @@ mantra_bind_data <- function(
     output = NULL,
     report_output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("bind-data",
     list(
     source = source,
@@ -62,6 +64,7 @@ mantra_bind_data <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -76,6 +79,7 @@ mantra_bind_data <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_validate_data`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"validate-data"`.
 #' @export
@@ -83,7 +87,8 @@ mantra_validate_data <- function(
     events,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("validate-data",
     list(
     events = events,
@@ -91,6 +96,7 @@ mantra_validate_data <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -105,6 +111,7 @@ mantra_validate_data <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_inspect_model`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"inspect-model"`.
 #' @export
@@ -112,7 +119,8 @@ mantra_inspect_model <- function(
     model,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("inspect-model",
     list(
     model = model,
@@ -120,6 +128,7 @@ mantra_inspect_model <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -139,6 +148,7 @@ mantra_inspect_model <- function(
 #' @param check `TRUE` or `FALSE` (`--check`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_compose`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"compose"`.
 #' @export
@@ -149,7 +159,8 @@ mantra_compose <- function(
     record = NULL,
     check = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("compose",
     list(
     composition = composition,
@@ -160,6 +171,7 @@ mantra_compose <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -180,6 +192,7 @@ mantra_compose <- function(
 #' @param upstream_fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--upstream-fit`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_compose_stage`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"compose-stage"`.
 #' @export
@@ -191,7 +204,8 @@ mantra_compose_stage <- function(
     out_dir,
     upstream_fit = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("compose-stage",
     list(
     request = request,
@@ -203,6 +217,7 @@ mantra_compose_stage <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -220,6 +235,7 @@ mantra_compose_stage <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_compose_rebind_events`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"compose-rebind-events"`.
 #' @export
@@ -228,7 +244,8 @@ mantra_compose_rebind_events <- function(
     model,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("compose-rebind-events",
     list(
     events = events,
@@ -237,6 +254,7 @@ mantra_compose_rebind_events <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -254,6 +272,7 @@ mantra_compose_rebind_events <- function(
 #' @param record A path the command writes (`--record`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_lower_model`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"lower-model"`.
 #' @export
@@ -262,7 +281,8 @@ mantra_lower_model <- function(
     output = NULL,
     record = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("lower-model",
     list(
     model = model,
@@ -271,6 +291,7 @@ mantra_lower_model <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -287,6 +308,7 @@ mantra_lower_model <- function(
 #' @param to A string (`--to`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_units`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"units"`.
 #' @export
@@ -294,7 +316,8 @@ mantra_units <- function(
     from,
     to = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("units",
     list(
     from = from,
@@ -302,6 +325,7 @@ mantra_units <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -319,6 +343,7 @@ mantra_units <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_inspect_occasions`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"inspect-occasions"`.
 #' @export
@@ -327,7 +352,8 @@ mantra_inspect_occasions <- function(
     events,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("inspect-occasions",
     list(
     model = model,
@@ -336,6 +362,7 @@ mantra_inspect_occasions <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -363,6 +390,7 @@ mantra_inspect_occasions <- function(
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_simulate`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"simulate"`.
 #' @export
@@ -383,7 +411,8 @@ mantra_simulate <- function(
     bundle = NULL,
     overwrite = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("simulate",
     list(
     model = model,
@@ -404,6 +433,7 @@ mantra_simulate <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -427,6 +457,7 @@ mantra_simulate <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_metrics`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"metrics"`.
 #' @export
@@ -441,7 +472,8 @@ mantra_metrics <- function(
     held_request = NULL,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("metrics",
     list(
     model = model,
@@ -456,6 +488,7 @@ mantra_metrics <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -477,6 +510,7 @@ mantra_metrics <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_outputs`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"outputs"`.
 #' @export
@@ -489,7 +523,8 @@ mantra_outputs <- function(
     held_request = NULL,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("outputs",
     list(
     model = model,
@@ -502,6 +537,7 @@ mantra_outputs <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -527,6 +563,7 @@ mantra_outputs <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_design`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"design"`.
 #' @export
@@ -543,7 +580,8 @@ mantra_design <- function(
     scenarios = NULL,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("design",
     list(
     model = model,
@@ -560,6 +598,7 @@ mantra_design <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -581,6 +620,7 @@ mantra_design <- function(
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_design_sampling`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"design-sampling"`.
 #' @export
@@ -593,7 +633,8 @@ mantra_design_sampling <- function(
     bundle = NULL,
     overwrite = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("design-sampling",
     list(
     model = model,
@@ -606,6 +647,7 @@ mantra_design_sampling <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -629,6 +671,7 @@ mantra_design_sampling <- function(
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_explore`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"explore"`.
 #' @export
@@ -643,7 +686,8 @@ mantra_explore <- function(
     bundle = NULL,
     overwrite = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("explore",
     list(
     model = model,
@@ -658,6 +702,7 @@ mantra_explore <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -678,6 +723,7 @@ mantra_explore <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_explore_sensitivity`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"explore-sensitivity"`.
 #' @export
@@ -689,7 +735,8 @@ mantra_explore_sensitivity <- function(
     threads = NULL,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("explore-sensitivity",
     list(
     model = model,
@@ -701,6 +748,7 @@ mantra_explore_sensitivity <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -720,6 +768,7 @@ mantra_explore_sensitivity <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_evaluate_population`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"evaluate-population"`.
 #' @export
@@ -732,7 +781,8 @@ mantra_evaluate_population <- function(
     held_request = NULL,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("evaluate-population",
     list(
     model = model,
@@ -745,6 +795,7 @@ mantra_evaluate_population <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -771,6 +822,7 @@ mantra_evaluate_population <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_diagnostics`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"diagnostics"`.
 #' @export
@@ -790,7 +842,8 @@ mantra_diagnostics <- function(
     overwrite = FALSE,
     capture_failures = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("diagnostics",
     list(
     model = model,
@@ -810,6 +863,7 @@ mantra_diagnostics <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -829,6 +883,7 @@ mantra_diagnostics <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_information`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"information"`.
 #' @export
@@ -841,7 +896,8 @@ mantra_information <- function(
     matrix_free_check = FALSE,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("information",
     list(
     model = model,
@@ -854,6 +910,7 @@ mantra_information <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -873,6 +930,7 @@ mantra_information <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_decode`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"decode"`.
 #' @export
@@ -883,7 +941,8 @@ mantra_decode <- function(
     seed = NULL,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("decode",
     list(
     model = model,
@@ -894,6 +953,7 @@ mantra_decode <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -914,6 +974,7 @@ mantra_decode <- function(
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_classify`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"classify"`.
 #' @export
@@ -925,7 +986,8 @@ mantra_classify <- function(
     bundle = NULL,
     overwrite = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("classify",
     list(
     model = model,
@@ -937,6 +999,7 @@ mantra_classify <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -953,6 +1016,7 @@ mantra_classify <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_geometry`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"geometry"`.
 #' @export
@@ -962,7 +1026,8 @@ mantra_geometry <- function(
     request = NULL,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("geometry",
     list(
     model = model,
@@ -972,6 +1037,7 @@ mantra_geometry <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -993,6 +1059,7 @@ mantra_geometry <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_laplace_adequacy`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"laplace-adequacy"`.
 #' @export
@@ -1005,7 +1072,8 @@ mantra_laplace_adequacy <- function(
     capture_failures = FALSE,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("laplace-adequacy",
     list(
     model = model,
@@ -1018,6 +1086,7 @@ mantra_laplace_adequacy <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -1038,6 +1107,7 @@ mantra_laplace_adequacy <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_identifiability`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"identifiability"`.
 #' @export
@@ -1049,7 +1119,8 @@ mantra_identifiability <- function(
     threads = NULL,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("identifiability",
     list(
     model = model,
@@ -1061,6 +1132,7 @@ mantra_identifiability <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -1084,6 +1156,7 @@ mantra_identifiability <- function(
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_uncertainty`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"uncertainty"`.
 #' @export
@@ -1100,7 +1173,8 @@ mantra_uncertainty <- function(
     bundle = NULL,
     overwrite = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("uncertainty",
     list(
     model = model,
@@ -1117,6 +1191,7 @@ mantra_uncertainty <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -1141,6 +1216,7 @@ mantra_uncertainty <- function(
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_sir`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"sir"`.
 #' @export
@@ -1156,7 +1232,8 @@ mantra_sir <- function(
     bundle = NULL,
     overwrite = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("sir",
     list(
     model = model,
@@ -1172,6 +1249,7 @@ mantra_sir <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -1225,6 +1303,7 @@ mantra_sir <- function(
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_fit`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"fit"`.
 #' @export
@@ -1271,7 +1350,8 @@ mantra_fit <- function(
     bundle = NULL,
     overwrite = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("fit",
     list(
     model = model,
@@ -1318,6 +1398,7 @@ mantra_fit <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -1357,6 +1438,7 @@ mantra_fit <- function(
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_fit_occasion`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"fit-occasion"`.
 #' @export
@@ -1387,7 +1469,8 @@ mantra_fit_occasion <- function(
     bundle = NULL,
     overwrite = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("fit-occasion",
     list(
     model = model,
@@ -1418,6 +1501,7 @@ mantra_fit_occasion <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -1457,6 +1541,7 @@ mantra_fit_occasion <- function(
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_fit_group`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"fit-group"`.
 #' @export
@@ -1485,7 +1570,8 @@ mantra_fit_group <- function(
     bundle = NULL,
     overwrite = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("fit-group",
     list(
     model = model,
@@ -1514,6 +1600,7 @@ mantra_fit_group <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -1551,6 +1638,7 @@ mantra_fit_group <- function(
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_fit_group_occasion`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"fit-group-occasion"`.
 #' @export
@@ -1579,7 +1667,8 @@ mantra_fit_group_occasion <- function(
     bundle = NULL,
     overwrite = FALSE,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("fit-group-occasion",
     list(
     model = model,
@@ -1608,6 +1697,7 @@ mantra_fit_group_occasion <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -1622,6 +1712,7 @@ mantra_fit_group_occasion <- function(
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_verify_bundle`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"verify-bundle"`.
 #' @export
@@ -1629,7 +1720,8 @@ mantra_verify_bundle <- function(
     bundle_dir,
     output = NULL,
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("verify-bundle",
     list(
     bundle_dir = bundle_dir,
@@ -1637,6 +1729,7 @@ mantra_verify_bundle <- function(
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }
@@ -1651,16 +1744,19 @@ mantra_verify_bundle <- function(
 #'
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_optimizers`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"optimizers"`.
 #' @export
 mantra_optimizers <- function(
     solver = NULL,
-    solver_telemetry = NULL) {
+    solver_telemetry = NULL,
+    progress = NULL) {
   mantra_run("optimizers",
     list(),
     solver = solver,
     solver_telemetry = solver_telemetry,
+    progress = progress,
     call = sys.call()
   )
 }

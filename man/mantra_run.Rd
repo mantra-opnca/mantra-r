@@ -9,6 +9,7 @@ mantra_run(
   values = list(),
   solver = NULL,
   solver_telemetry = NULL,
+  progress = NULL,
   call = sys.call()
 )
 }
@@ -20,6 +21,9 @@ mantra_run(
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 
 \item{solver_telemetry}{Optional path for the CLI's \code{--solver-telemetry} output.}
+
+\item{progress}{Live status settings from \code{\link[=mantra_progress]{mantra_progress()}}, \code{TRUE} or \code{FALSE}; \code{NULL}
+(default) is \code{getOption("mantra.progress")}, else status drawn in an interactive session.}
 
 \item{call}{The R call recorded in a run bundle's environment.}
 }

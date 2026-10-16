@@ -4,7 +4,13 @@
 \alias{mantra_units}
 \title{Parse and compare UCUM units}
 \usage{
-mantra_units(from, to = NULL, solver = NULL, solver_telemetry = NULL)
+mantra_units(
+  from,
+  to = NULL,
+  solver = NULL,
+  solver_telemetry = NULL,
+  progress = NULL
+)
 }
 \arguments{
 \item{from}{A string (positional). Required.}
@@ -14,6 +20,8 @@ mantra_units(from, to = NULL, solver = NULL, solver_telemetry = NULL)
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 
 \item{solver_telemetry}{A path for the CLI's \code{--solver-telemetry} output.}
+
+\item{progress}{Live status settings from \code{\link[=mantra_progress]{mantra_progress()}}; see \code{\link[=mantra_run]{mantra_run()}}.}
 }
 \value{
 A \code{mantra_result} of class \code{mantra_units}; see \code{\link[=mantra_run]{mantra_run()}}.

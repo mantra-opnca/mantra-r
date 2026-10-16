@@ -10,14 +10,15 @@ Description: R bindings to MANTRA, a geometry-first population pharmacokinetic a
     simulation, derived metrics, output traces, population objective evaluation,
     diagnostics, information, geometry, identifiability, decision and sampling
     design, surface exploration, parameter uncertainty and SIR, fitting, model
-    composition and run-bundle verification.
+    composition and run-bundle verification. Live status of a long command is
+    drawn with 'cli' in an interactive session.
 License: Apache License (== 2.0)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE, load = "installed")
 Config/rextendr/version: 0.5.0
 SystemRequirements: Cargo (Rust's package manager), rustc >= 1.98.0
 Depends: R (>= 4.2)
-Imports: jsonlite
+Imports: cli, jsonlite
 Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.0

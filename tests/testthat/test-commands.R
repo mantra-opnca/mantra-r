@@ -8,9 +8,12 @@ test_that("every CLI subcommand has an R function taking every one of its flags"
     expect_true(exists(name, envir = asNamespace("mantra")), info = name)
     formals <- names(formals(get(name, envir = asNamespace("mantra"))))
     ids <- vapply(entry$arguments, function(arg) arg$id, "")
-    expect_setequal(setdiff(formals, c("solver", "solver_telemetry")), ids)
+    expect_setequal(setdiff(formals, c("solver", "solver_telemetry", "progress")), ids)
   }
-  globals <- setdiff(vapply(spec$global, function(arg) arg$id, ""), "solver_telemetry")
+  globals <- setdiff(
+    vapply(spec$global, function(arg) arg$id, ""),
+    c("solver_telemetry", mantra:::progress_flags)
+  )
   expect_setequal(names(formals(mantra_solver)), globals)
 })
 

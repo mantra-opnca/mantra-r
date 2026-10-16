@@ -47,7 +47,8 @@ mantra_fit(
   bundle = NULL,
   overwrite = FALSE,
   solver = NULL,
-  solver_telemetry = NULL
+  solver_telemetry = NULL,
+  progress = NULL
 )
 }
 \arguments{
@@ -136,6 +137,8 @@ mantra_fit(
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 
 \item{solver_telemetry}{A path for the CLI's \code{--solver-telemetry} output.}
+
+\item{progress}{Live status settings from \code{\link[=mantra_progress]{mantra_progress()}}; see \code{\link[=mantra_run]{mantra_run()}}.}
 }
 \value{
 A \code{mantra_result} of class \code{mantra_fit}; see \code{\link[=mantra_run]{mantra_run()}}.

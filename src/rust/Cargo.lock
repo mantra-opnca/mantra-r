@@ -1135,6 +1135,7 @@ dependencies = [
  "mantra-data",
  "mantra-design",
  "mantra-engine",
+ "mantra-exec",
  "mantra-explore",
  "mantra-fit",
  "mantra-geometry",

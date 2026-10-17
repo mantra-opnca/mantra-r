@@ -1,5 +1,5 @@
 spec <- mantra_command_spec()
-commands <- Filter(function(entry) entry$name != "schema", spec$commands)
+commands <- Filter(function(entry) entry$name != "schema" && !isTRUE(entry$interactive), spec$commands)
 function_name <- function(command) paste0("mantra_", gsub("-", "_", command, fixed = TRUE))
 
 test_that("every CLI subcommand has an R function taking every one of its flags", {
@@ -50,4 +50,18 @@ test_that("stdout-only commands return their JSON", {
   expect_true(any(vapply(catalog, function(entry) identical(entry$name, "rtr"), logical(1))))
   utils::capture.output(help <- mantra_cli_help("fit"))
   expect_match(help, "--optimizer", fixed = TRUE)
+})
+
+test_that("the package exposes no interactive command and refuses one by name", {
+  interactive <- Filter(function(entry) isTRUE(entry$interactive), spec$commands)
+  expect_true(any(vapply(interactive, function(entry) entry$name == "ui", logical(1))))
+  for (entry in interactive) {
+    expect_false(exists(function_name(entry$name), envir = asNamespace("mantra")), info = entry$name)
+  }
+  result <- jsonlite::fromJSON(
+    mantra:::rust_run(c("mantra", "ui"), mantra:::package_version(), "test", NULL),
+    simplifyVector = FALSE
+  )
+  expect_identical(result$status, "error")
+  expect_match(result$error, "interactive")
 })

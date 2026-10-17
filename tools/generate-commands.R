@@ -8,8 +8,11 @@ args <- commandArgs(trailingOnly = TRUE)
 check <- "--check" %in% args
 spec <- mantra::mantra_command_spec()
 
-# `schema` writes the repository's JSON schemas: a build tool, not an analysis.
-skipped <- "schema"
+# `schema` writes the repository's JSON schemas: a build tool, not an analysis. An interactive
+# command (`ui`, issue #189) takes the terminal over and runs a separate executable: the spec
+# marks it, and no function is generated for it, so the package stays headless.
+interactive <- vapply(spec$commands, function(entry) isTRUE(entry$interactive), logical(1))
+skipped <- c("schema", vapply(spec$commands[interactive], function(entry) entry$name, ""))
 
 titles <- c(
   "bind-data" = "Bind a CSV dataset to canonical events",

@@ -1142,8 +1142,11 @@ dependencies = [
  "mantra-identifiability",
  "mantra-information",
  "mantra-interop",
+ "mantra-jobs",
  "mantra-manifolds",
  "mantra-model",
+ "mantra-plot",
+ "mantra-project",
  "mantra-types",
 ]
 
@@ -1313,6 +1316,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "mantra-jobs"
+version = "0.1.0"
+dependencies = [
+ "libc",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mantra-manifolds"
 version = "0.1.0"
 dependencies = [
@@ -1328,6 +1341,32 @@ version = "0.1.0"
 dependencies = [
  "mantra-types",
  "nalgebra 0.33.3",
+ "schemars",
+ "serde",
+ "serde_json",
+ "serde_json_canonicalizer",
+ "sha2",
+]
+
+[[package]]
+name = "mantra-plot"
+version = "0.1.0"
+dependencies = [
+ "mantra-data",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mantra-project"
+version = "0.1.0"
+dependencies = [
+ "mantra-data",
+ "mantra-interop",
+ "mantra-jobs",
+ "mantra-model",
+ "mantra-types",
  "schemars",
  "serde",
  "serde_json",

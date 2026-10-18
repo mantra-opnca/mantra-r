@@ -46,7 +46,17 @@ titles <- c(
   "fit-group" = "Fit a model with group-level random effects",
   "fit-group-occasion" = "Fit a model with group- and occasion-level random effects",
   "verify-bundle" = "Verify a run bundle",
-  "optimizers" = "The population optimizer catalog"
+  "optimizers" = "The population optimizer catalog",
+  "project init" = "Create a modeling project",
+  "project add-model" = "Register a model package as a project revision",
+  "project add-data" = "Register a canonical event document as project data and a view",
+  "project new-step" = "Create a copyable step directory in a project",
+  "project submit" = "Submit a step as a job whose result is a run record",
+  "project record-attempt" = "Record an attempt from a bundle or a job directory",
+  "project materialize" = "Write a project run record back as a standalone bundle",
+  "project verify" = "Verify a project's manifests, payloads and refs",
+  "project ls" = "List a project's manifests and refs",
+  "project show" = "Show one project manifest by id or name"
 )
 
 # Roxygen markdown: escape what Rd or roxygen would read as markup (it escapes `%` itself),
@@ -128,7 +138,9 @@ describe <- function(arg) {
   paste0(kind, " (", flag, ").", required, default, values, help)
 }
 
-function_name <- function(command) paste0("mantra_", gsub("-", "_", command, fixed = TRUE))
+# A command group's leaf is named by two words in the spec (`project init`); its function is
+# `mantra_project_init`, and `mantra_run()` splits the words back into argv.
+function_name <- function(command) paste0("mantra_", gsub("[- ]", "_", command))
 
 generate <- function(entry) {
   arguments <- entry$arguments

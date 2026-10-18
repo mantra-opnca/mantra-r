@@ -1,6 +1,6 @@
 spec <- mantra_command_spec()
 commands <- Filter(function(entry) entry$name != "schema" && !isTRUE(entry$interactive), spec$commands)
-function_name <- function(command) paste0("mantra_", gsub("-", "_", command, fixed = TRUE))
+function_name <- function(command) paste0("mantra_", gsub("[- ]", "_", command))
 
 test_that("every CLI subcommand has an R function taking every one of its flags", {
   for (entry in commands) {

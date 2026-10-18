@@ -26,6 +26,11 @@ mantra_command_spec <- function() {
   spec_cache$spec
 }
 
+# A command group's leaf (`project init`) is two argv words.
+command_words <- function(command) {
+  if (is.null(command)) NULL else strsplit(command, " ", fixed = TRUE)[[1]]
+}
+
 command_arguments <- function(command) {
   for (entry in mantra_command_spec()$commands) {
     if (identical(entry$name, command)) {
@@ -42,7 +47,7 @@ command_arguments <- function(command) {
 #' @export
 mantra_cli_help <- function(command = NULL) {
   result <- jsonlite::fromJSON(
-    rust_run(c("mantra", command, "--help"), package_version(), "mantra_cli_help()"),
+    rust_run(c("mantra", command_words(command), "--help"), package_version(), "mantra_cli_help()"),
     simplifyVector = FALSE
   )
   text <- if (is.null(result$error)) "" else result$error
@@ -157,17 +162,24 @@ flag_values <- function(arg, value, scratch) {
 command_argv <- function(command, arguments, values, scratch) {
   positional <- Filter(function(arg) !is.null(arg$positional), arguments)
   positional <- positional[order(vapply(positional, function(arg) arg$positional, numeric(1)))]
-  argv <- command
-  for (arg in positional) {
+  # A trailing positional that takes the rest of the line (`project new-step`'s ARGS, which may
+  # themselves start with `--`) goes after every flag, so the flags are read as this command's.
+  trailing <- vapply(positional, function(arg) is.null(arg$max_values) || arg$max_values > 1, logical(1))
+  positional_values <- function(arg) {
     value <- values[[arg$id]]
     if (is.null(value)) {
+      if (trailing[[match(arg$id, vapply(positional, function(a) a$id, ""))]]) return(character())
       stop(sprintf("`%s` is required", arg$id), call. = FALSE)
     }
-    argv <- c(argv, if (arg$value_type == "path") {
+    if (arg$value_type == "path") {
       materialize(value, arg$id, scratch)
     } else {
       format_value(value, arg$value_type, arg$id)
-    })
+    }
+  }
+  argv <- command_words(command)
+  for (arg in positional[!trailing]) {
+    argv <- c(argv, positional_values(arg))
   }
   for (arg in Filter(function(arg) is.null(arg$positional), arguments)) {
     value <- values[[arg$id]]
@@ -176,6 +188,9 @@ command_argv <- function(command, arguments, values, scratch) {
       next
     }
     argv <- c(argv, flag_values(arg, value, scratch))
+  }
+  for (arg in positional[trailing]) {
+    argv <- c(argv, positional_values(arg))
   }
   argv
 }
@@ -277,7 +292,7 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
   }
   report <- if (is.null(text)) list() else jsonlite::fromJSON(text, simplifyVector = FALSE)
   if (!is.list(report)) report <- list(report)
-  class_name <- paste0("mantra_", gsub("-", "_", command, fixed = TRUE))
+  class_name <- paste0("mantra_", gsub("[- ]", "_", command))
   report <- structure(
     report,
     class = c(class_name, "mantra_result"),
@@ -311,7 +326,7 @@ mantra_read_result <- function(path, command = NULL) {
   text <- read_text(path)
   report <- jsonlite::fromJSON(text, simplifyVector = FALSE)
   if (!is.list(report)) report <- list(report)
-  classes <- c(if (!is.null(command)) paste0("mantra_", gsub("-", "_", command, fixed = TRUE)), "mantra_result")
+  classes <- c(if (!is.null(command)) paste0("mantra_", gsub("[- ]", "_", command)), "mantra_result")
   structure(report, class = classes, json = text, command = command)
 }
 

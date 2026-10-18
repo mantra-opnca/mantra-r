@@ -1157,6 +1157,7 @@ dependencies = [
  "anyhow",
  "clap",
  "jsonschema",
+ "libc",
  "mantra-api",
  "schemars",
  "serde",
@@ -1353,6 +1354,7 @@ name = "mantra-plot"
 version = "0.1.0"
 dependencies = [
  "mantra-data",
+ "mantra-engine",
  "schemars",
  "serde",
  "serde_json",

@@ -56,7 +56,13 @@ titles <- c(
   "project materialize" = "Write a project run record back as a standalone bundle",
   "project verify" = "Verify a project's manifests, payloads and refs",
   "project ls" = "List a project's manifests and refs",
-  "project show" = "Show one project manifest by id or name"
+  "project show" = "Show one project manifest by id or name",
+  "job submit" = "Submit a mantra command as a detached job",
+  "job list" = "List the jobs under a jobs root",
+  "job status" = "Report one job's records and state",
+  "job attach" = "Reattach to a job until its command has ended",
+  "job cancel" = "Request a job's cancellation",
+  "job reconcile" = "Record a lost job's exit with its reason"
 )
 
 # Roxygen markdown: escape what Rd or roxygen would read as markup (it escapes `%` itself),

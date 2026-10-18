@@ -8,6 +8,7 @@ mantra_project_submit(
   step,
   project = NULL,
   jobs_root = NULL,
+  wait = FALSE,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -19,6 +20,8 @@ mantra_project_submit(
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Rebinds a copied step to its project when its own locator does not resolve}
 
 \item{jobs_root}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--jobs-root}).}
+
+\item{wait}{\code{TRUE} or \code{FALSE} (\code{--wait}). CLI default \code{false}. Wait for the command to end and print the recorded attempt; the exit status is then a failure unless the job completed or was partial}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 
@@ -35,7 +38,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Submits a step: hashes its model (the origin revision is reused, or a transform of unknown capture is recorded), records the analysis, runs the command as a job under \verb{<project>/jobs/<job id>/} whose result is a run record, and records the attempt. In this version the job runs in the foreground and this returns when it has ended; the detached supervisor is issue #289
+Submits a step: hashes its model (the origin revision is reused, or a transform of unknown capture is recorded), records the analysis, starts the command as a detached job under \verb{<project>/jobs/<job id>/} whose result is a run record, and prints the step receipt. The job's supervisor records the attempt when the command has ended (\code{docs/job-contract.md}); \code{--wait} waits for that and prints the attempt instead
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"project submit"}.

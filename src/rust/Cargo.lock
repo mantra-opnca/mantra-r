@@ -1365,6 +1365,8 @@ name = "mantra-project"
 version = "0.1.0"
 dependencies = [
  "mantra-data",
+ "mantra-engine",
+ "mantra-fit",
  "mantra-interop",
  "mantra-jobs",
  "mantra-model",

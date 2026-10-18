@@ -15,7 +15,7 @@ mantra_project_ls(
 \arguments{
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
 
-\item{kind}{A string (\code{--kind}). \code{revisions}, \code{data}, \code{views}, \code{analyses}, \code{attempts} or \code{runs}; all when absent}
+\item{kind}{A string (\code{--kind}). \code{revisions}, \code{data}, \code{views}, \code{analyses}, \code{attempts}, \code{runs}, \code{comparisons} or \code{decisions}; all when absent}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

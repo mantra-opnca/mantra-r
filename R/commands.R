@@ -2056,7 +2056,7 @@ mantra_project_materialize <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Parses and validates every manifest, resolves every payload they name to one of four states (present, missing, altered, inaccessible, withheld) and every ref. Exits 1 when anything is not as recorded
+#' Parses and validates every manifest, resolves every payload they name to one of five states (present, missing, altered, inaccessible, withheld, external) and every ref. Exits 1 when anything is not as recorded or not present
 #'
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -2090,7 +2090,7 @@ mantra_project_verify <- function(
 #' Lists the project: its identity, its refs and every manifest by kind
 #'
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
-#' @param kind A string (`--kind`). `revisions`, `data`, `views`, `analyses`, `attempts` or `runs`; all when absent
+#' @param kind A string (`--kind`). `revisions`, `data`, `views`, `analyses`, `attempts`, `runs`, `comparisons` or `decisions`; all when absent
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -2107,6 +2107,209 @@ mantra_project_ls <- function(
     list(
     project = project,
     kind = kind
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Compare candidate attempts with a reference attempt and record the comparison
+#'
+#' Runs `mantra project compare` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Compares candidate attempts with a reference attempt and records the comparison (`mantra.comparison/v1alpha1`): every eligibility check as the values it compared, whether the objectives may enter one ranking and whether the estimates are commensurate, each result's estimates with the uncertainty its report declares, its metric spectrum, its conditional-Hessian audit, and every subject's term with failed and observation-less subjects in the denominator. A candidate that cannot be compared stays listed and counted
+#'
+#' @param reference A string (positional). Required. The reference attempt (an id or ref name)
+#' @param candidates A string (several allowed) (positional). Required. The candidate attempts (ids or ref names), at least one
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param note A string (`--note`).
+#' @param name A string (`--name`). A name for the comparison in `refs.json`
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_compare`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project compare"`.
+#' @export
+mantra_project_compare <- function(
+    reference,
+    candidates,
+    project,
+    note = NULL,
+    name = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project compare",
+    list(
+    reference = reference,
+    candidates = candidates,
+    project = project,
+    note = note,
+    name = name
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Record a decision over a comparison
+#'
+#' Runs `mantra project decide` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Records a decision over a comparison (`mantra.decision/v1alpha1`): `--select ATTEMPT` or `--indeterminate`, with `--rationale`, the `--criterion`s, any `--exclude ATTEMPT=REASON`, and `--supersedes` an earlier decision, which stays. The decision freezes the comparison's candidate universe and deletes nothing; a selection outside the compared candidates, or an excluded one, is refused by name
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param comparison A string (`--comparison`). Required. A comparison id or ref name
+#' @param rationale A string (`--rationale`). Required.
+#' @param select A string (`--select`).
+#' @param indeterminate `TRUE` or `FALSE` (`--indeterminate`). CLI default `false`.
+#' @param exclusions `ATTEMPT=REASON` strings, or a named vector (several allowed) (`--exclude`).
+#' @param criteria A string (several allowed) (`--criterion`).
+#' @param supersedes A string (`--supersedes`).
+#' @param name A string (`--name`). A name for the decision in `refs.json`
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_decide`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project decide"`.
+#' @export
+mantra_project_decide <- function(
+    project,
+    comparison,
+    rationale,
+    select = NULL,
+    indeterminate = FALSE,
+    exclusions = NULL,
+    criteria = NULL,
+    supersedes = NULL,
+    name = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project decide",
+    list(
+    project = project,
+    comparison = comparison,
+    rationale = rationale,
+    select = select,
+    indeterminate = indeterminate,
+    exclusions = exclusions,
+    criteria = criteria,
+    supersedes = supersedes,
+    name = name
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' The run table of a project
+#'
+#' Runs `mantra project runs` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Prints the run table (`mantra.run-table/v1alpha1`): one row per attempt in id order with its analysis, revision and view (and their names), execution state, scientific status, run record and, for a fit, the objective by its name and whether it converged. The table carries no time of its own, so it is a function of the store
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_runs`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project runs"`.
+#' @export
+mantra_project_runs <- function(
+    project,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project runs",
+    list(
+    project = project
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Export a project as an archive directory
+#'
+#' Runs `mantra project export` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Exports the project as an archive directory (`mantra.project-archive/v1alpha1`): its manifests and refs, every retained payload once, and the payloads it does not hold declared by state. `--withhold-data` withholds every data payload; `--external HEX=LOCATOR` declares a payload kept at a locator outside the project. The operations the archive cannot support are listed by name
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param archive A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--archive`). Required.
+#' @param withhold_data `TRUE` or `FALSE` (`--withhold-data`). CLI default `false`.
+#' @param external `HEX=LOCATOR` strings, or a named vector (several allowed) (`--external`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_export`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project export"`.
+#' @export
+mantra_project_export <- function(
+    project,
+    archive,
+    withhold_data = FALSE,
+    external = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project export",
+    list(
+    project = project,
+    archive = archive,
+    withhold_data = withhold_data,
+    external = external
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Import a project archive into a store
+#'
+#' Runs `mantra project import` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Imports an archive into `--into DIR`: a new project, or a merge into the same project already there (a manifest with other bytes is a conflict). Objects first, then manifests, then the refs not already named; prints the verification, whose exit status is a failure when the project is not whole (a withheld or external payload is reported by its word)
+#'
+#' @param archive A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--archive`). Required.
+#' @param into A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--into`). Required.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_import`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project import"`.
+#' @export
+mantra_project_import <- function(
+    archive,
+    into,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project import",
+    list(
+    archive = archive,
+    into = into
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

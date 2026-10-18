@@ -29,7 +29,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Parses and validates every manifest, resolves every payload they name to one of four states (present, missing, altered, inaccessible, withheld) and every ref. Exits 1 when anything is not as recorded
+Parses and validates every manifest, resolves every payload they name to one of five states (present, missing, altered, inaccessible, withheld, external) and every ref. Exits 1 when anything is not as recorded or not present
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"project verify"}.

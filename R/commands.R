@@ -2141,7 +2141,7 @@ mantra_project_materialize <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Parses and validates every manifest, resolves every payload they name to one of five states (present, missing, altered, inaccessible, withheld, external) and every ref. Exits 1 when anything is not as recorded or not present
+#' Parses and validates every manifest, resolves every payload they name to one of its states (present, missing, altered, inaccessible, withheld, external, derivable, collected) and every ref. Exits 1 when anything is not as recorded or not present; a payload garbage collection removed is counted as collected and does not fail it
 #'
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
 #' @param rederive `TRUE` or `FALSE` (`--rederive`). CLI default `false`. Re-resolve every filtered view from its source and hold it to the dataset it pins
@@ -2641,6 +2641,120 @@ mantra_project_stale <- function(
   mantra_run("project stale",
     list(
     project = project
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Collect the outputs of runs no root reaches, as a dry run unless applied
+#'
+#' Runs `mantra project gc` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Garbage collection by reachability (`docs/project-contract.md` section 18). Prints what it keeps, each run with the roots that reach it, and what it removes: the outputs of runs no root reaches (refs, comparisons, decisions, warm starts, the project's steps; a run without an ended attempt is a lease), objects no manifest names, interrupted writes and the evictable caches. Manifests and every input payload are always kept. A dry run unless `--apply`; refused while a publication, export or materialization is in progress
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param apply `TRUE` or `FALSE` (`--apply`). CLI default `false`. Make the removals; a collected output is recorded as `collected`, never missing
+#' @param evict_jobs `TRUE` or `FALSE` (`--evict-jobs`). CLI default `false`. Also remove the job directories (logs) of attempts registered as ended
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_gc`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project gc"`.
+#' @export
+mantra_project_gc <- function(
+    project,
+    apply = FALSE,
+    evict_jobs = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project gc",
+    list(
+    project = project,
+    apply = apply,
+    evict_jobs = evict_jobs
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Point a project name at a manifest id
+#'
+#' Runs `mantra project set-ref` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Points NAME at a manifest id (its kind is the id's), moving it if it exists. A name is a pin: garbage collection keeps the run an attempt or run name reaches. With `--expect-generation` the write is refused if `refs.json` moved since that generation
+#'
+#' @param name A string (positional). Required.
+#' @param id A string (positional). Required.
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param expect_generation A whole number (`--expect-generation`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_set_ref`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project set-ref"`.
+#' @export
+mantra_project_set_ref <- function(
+    name,
+    id,
+    project,
+    expect_generation = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project set-ref",
+    list(
+    name = name,
+    id = id,
+    project = project,
+    expect_generation = expect_generation
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Remove a project name
+#'
+#' Runs `mantra project remove-ref` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Removes NAME from `refs.json`; what only it reached is released to garbage collection
+#'
+#' @param name A string (positional). Required.
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param expect_generation A whole number (`--expect-generation`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_remove_ref`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project remove-ref"`.
+#' @export
+mantra_project_remove_ref <- function(
+    name,
+    project,
+    expect_generation = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project remove-ref",
+    list(
+    name = name,
+    project = project,
+    expect_generation = expect_generation
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

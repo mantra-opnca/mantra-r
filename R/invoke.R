@@ -31,13 +31,23 @@ command_words <- function(command) {
   if (is.null(command)) NULL else strsplit(command, " ", fixed = TRUE)[[1]]
 }
 
-command_arguments <- function(command) {
+command_entry <- function(command) {
   for (entry in mantra_command_spec()$commands) {
     if (identical(entry$name, command)) {
-      return(entry$arguments)
+      return(entry)
     }
   }
   stop(sprintf("mantra has no command `%s`", command), call. = FALSE)
+}
+
+command_arguments <- function(command) command_entry(command)$arguments
+
+# What a command's stdout is (issue #59): `report`, one JSON document; `model`, the report of an
+# editing arm of `mantra model`, which names the package it wrote; `text`, `model show`'s
+# rendering unless `--format json` was asked for.
+command_result_kind <- function(command) {
+  kind <- command_entry(command)$result
+  if (is.null(kind)) "report" else kind
 }
 
 #' Print the `mantra` CLI's help for a command
@@ -250,9 +260,11 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
   on.exit(unlink(scratch$paths), add = TRUE)
 
   # The report goes to `--output`, so it is the file the CLI writes. `compose` and
-  # `compose-stage` write to the places they are given.
-  report_path <- values$output
-  if ("output" %in% ids && is.null(report_path) && command != "compose") {
+  # `compose-stage` write to the places they are given, and an editing arm of `mantra model`
+  # writes the package there (in place when absent) and prints its report.
+  kind <- command_result_kind(command)
+  report_path <- if (identical(kind, "report")) values$output else NULL
+  if ("output" %in% ids && is.null(report_path) && identical(kind, "report") && command != "compose") {
     report_path <- tempfile(fileext = ".json")
     scratch$paths <- c(scratch$paths, report_path)
     values$output <- report_path
@@ -283,6 +295,12 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
     )
   }
 
+  class_name <- paste0("mantra_", gsub("[- ]", "_", command))
+  if (identical(kind, "text") && !identical(values$format, "json")) {
+    text <- paste(result$stdout, collapse = "\n")
+    return(structure(text, class = c(class_name, "mantra_text"), json = text, command = command,
+      argv = args[-1]))
+  }
   text <- if (!is.null(report_path) && file.exists(report_path)) {
     read_text(report_path)
   } else if (length(result$stdout)) {
@@ -292,7 +310,6 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
   }
   report <- if (is.null(text)) list() else jsonlite::fromJSON(text, simplifyVector = FALSE)
   if (!is.list(report)) report <- list(report)
-  class_name <- paste0("mantra_", gsub("[- ]", "_", command))
   report <- structure(
     report,
     class = c(class_name, "mantra_result"),
@@ -300,6 +317,12 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
     command = command,
     argv = args[-1]
   )
+  # An edit that wrote a package is the package: it passes as `model` to every command and on
+  # to the next edit (`mantra_model_new(...) |> mantra_model_add_parameter(...)`).
+  if (identical(kind, "model") && !is.null(report$output)) {
+    report$path <- normalizePath(report$output)
+    class(report) <- c("mantra_model", class(report))
+  }
   if (!is.null(values$bundle)) {
     manifest <- file.path(values$bundle, "manifest.json")
     if (file.exists(manifest)) {
@@ -398,5 +421,14 @@ print.mantra_model <- function(x, ...) {
   cat("<mantra_model>", x$scientific_model, "\n")
   cat("  schema:", x$schema_version, "\n")
   cat("  hash:  ", x$semantic_hash, "\n")
+  if (!is.null(x$compiles) && !isTRUE(x$compiles)) {
+    cat("  compiles: no,", x$compile_error, "\n")
+  }
+  invisible(x)
+}
+
+#' @export
+print.mantra_text <- function(x, ...) {
+  cat(x, "\n")
   invisible(x)
 }

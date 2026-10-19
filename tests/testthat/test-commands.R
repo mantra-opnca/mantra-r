@@ -65,3 +65,40 @@ test_that("the package exposes no interactive command and refuses one by name", 
   expect_identical(result$status, "error")
   expect_match(result$error, "interactive")
 })
+
+test_that("an edit of a model package is a model that pipes to the next edit (issue #59)", {
+  path <- file.path(tempdir(), "piped.model.json")
+  unlink(path)
+  model <- mantra_model_new(path, id = "pk", template = "one_compartment_oral") |>
+    mantra_model_add_parameter("F", 0.9, unit = "1", domain = "bounded:0,1") |>
+    mantra_model_set_covariance("ETA_CL", "ETA_V", 0.02)
+  expect_s3_class(model, "mantra_model")
+  expect_s3_class(model, "mantra_model_set_covariance")
+  expect_identical(model$path, normalizePath(path))
+  expect_true(model$compiles)
+  expect_identical(model$operations[[1]]$kind, "set_covariance")
+  # The file at `path` is what was edited: no temporary `--output` was injected.
+  inspected <- mantra_inspect_model(path)
+  expect_identical(inspected$semantic_hash, model$semantic_hash)
+  package <- jsonlite::fromJSON(path, simplifyVector = FALSE)
+  expect_identical(package$scientific_model$parameters[[6]]$id, "F")
+  expect_equal(package$scientific_model$random_effects[[1]]$covariance[[1]][[2]], 0.02)
+  # A dry run reports and writes nothing, so it is not a model.
+  dry <- mantra_model_set_parameter(model, "CL", value = 9, dry_run = TRUE)
+  expect_false(inherits(dry, "mantra_model"))
+  expect_null(dry$output)
+  expect_identical(mantra_inspect_model(path)$semantic_hash, model$semantic_hash)
+  # `show` is text by default and a list with `format = "json"`.
+  shown <- mantra_model_show(model)
+  expect_s3_class(shown, "mantra_text")
+  expect_match(shown, "CL_i = CL * exp(ETA_CL)", fixed = TRUE)
+  described <- mantra_model_show(model, format = "json")
+  expect_true(is.list(described))
+  expect_identical(described$text[["/individual_parameters/0/expression"]], "CL * exp(ETA_CL)")
+  # A non-compiling edit is reported, not refused, and `check` reports failure.
+  broken <- mantra_model_remove_parameter(model, "CL")
+  expect_false(broken$compiles)
+  expect_warning(checked <- mantra_model_check(broken), "failure")
+  expect_false(checked$compiles)
+  unlink(path)
+})

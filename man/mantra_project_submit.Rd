@@ -9,6 +9,10 @@ mantra_project_submit(
   project = NULL,
   jobs_root = NULL,
   wait = FALSE,
+  manager = NULL,
+  manager_project = NULL,
+  manager_step = NULL,
+  manager_job = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -22,6 +26,14 @@ mantra_project_submit(
 \item{jobs_root}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--jobs-root}).}
 
 \item{wait}{\code{TRUE} or \code{FALSE} (\code{--wait}). CLI default \code{false}. Wait for the command to end and print the recorded attempt; the exit status is then a failure unless the job completed or was partial}
+
+\item{manager}{A string (\code{--manager}). The name of the external project manager submitting the step. Its ids below are kept namespaced on the receipt and the attempt, never used as identity}
+
+\item{manager_project}{A string (\code{--manager-project}). The manager's id for its project}
+
+\item{manager_step}{A string (\code{--manager-step}). The manager's id for the step being submitted (a copy's own id, not its source's)}
+
+\item{manager_job}{A string (\code{--manager-job}). The manager's id for this submission}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

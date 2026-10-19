@@ -147,3 +147,50 @@ test_that("R records transforms, transfers and corrections the CLI reads, and re
   relations <- vapply(lineage$descendants, function(e) e$relation, "")
   expect_true(all(c("transformed_from", "initialized_from_attempt") %in% relations))
 })
+
+sha256_of <- function(path) {
+  tool <- if (nzchar(Sys.which("sha256sum"))) c("sha256sum") else c("shasum", "-a", "256")
+  out <- system2(tool[1], c(tool[-1], shQuote(path)), stdout = TRUE)
+  strsplit(out[1], " ")[[1]][1]
+}
+
+test_that("R names, releases and collects what the CLI sees the same way (issue #274)", {
+  dir <- tempfile("mantra-project-gc-")
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  file.copy(file.path(root, "validation", "project", "fixtures", "store"), tempdir(), recursive = TRUE)
+  file.rename(file.path(tempdir(), "store"), dir)
+  bundle <- tempfile("mantra-gc-bundle-")
+  on.exit(unlink(bundle, recursive = TRUE), add = TRUE)
+  file.copy(file.path(root, "validation", "run-bundle", "golden_bundle"), tempdir(), recursive = TRUE)
+  file.rename(file.path(tempdir(), "golden_bundle"), bundle)
+  # A second attempt of the golden fit, its estimates' objective shifted: an output of its own.
+  estimates_path <- file.path(bundle, "estimates.json")
+  estimates <- jsonlite::fromJSON(estimates_path, simplifyVector = FALSE)
+  estimates$objective <- estimates$objective + 0.5
+  writeLines(jsonlite::toJSON(estimates, auto_unbox = TRUE, digits = NA, null = "null", pretty = TRUE),
+             estimates_path)
+  manifest_path <- file.path(bundle, "manifest.json")
+  manifest <- jsonlite::fromJSON(manifest_path, simplifyVector = FALSE)
+  manifest$bundle_id <- "run-20261019120000"
+  for (i in seq_along(manifest$artifacts)) {
+    if (identical(manifest$artifacts[[i]]$path, "estimates.json")) {
+      manifest$artifacts[[i]]$sha256 <- sha256_of(estimates_path)
+      manifest$artifacts[[i]]$size_bytes <- file.size(estimates_path)
+    }
+  }
+  writeLines(jsonlite::toJSON(manifest, auto_unbox = TRUE, digits = NA, null = "null", pretty = TRUE),
+             manifest_path)
+  attempt <- run_cli("project", "record-attempt", "--project", dir, "--bundle", bundle)
+
+  plan <- mantra_project_gc(project = dir)
+  expect_false(plan$applied)
+  expect_identical(unlist(plan$unreached_runs), attempt$run_id)
+  mantra_project_set_ref(project = dir, name = "keep", id = attempt$attempt_id)
+  expect_length(run_cli("project", "gc", "--project", dir)$unreached_runs, 0L)
+  mantra_project_remove_ref(project = dir, name = "keep")
+  applied <- mantra_project_gc(project = dir, apply = TRUE)
+  expect_true(applied$applied)
+  verification <- run_cli("project", "verify", "--project", dir)
+  expect_true(verification$valid)
+  expect_identical(verification$counts$payloads_collected, 1L)
+})

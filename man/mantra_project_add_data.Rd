@@ -7,6 +7,8 @@
 mantra_project_add_data(
   events,
   project,
+  corrects = NULL,
+  reason = NULL,
   source = NULL,
   binding = NULL,
   report = NULL,
@@ -20,6 +22,10 @@ mantra_project_add_data(
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
+
+\item{corrects}{A string (\code{--corrects}).}
+
+\item{reason}{A string (\code{--reason}).}
 
 \item{source}{A path, or a data frame (written as CSV) (\code{--source}).}
 
@@ -44,7 +50,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Registers a canonical event document as a data artifact and the view that is the whole of it. With \verb{--source CSV --binding PROFILE --report REPORT} the three are registered too and the events name them as what they were bound from
+Registers a canonical event document as a data artifact and the view that is the whole of it. With \verb{--source CSV --binding PROFILE --report REPORT} the three are registered too and the events name them as what they were bound from. \verb{--corrects VIEW --reason TEXT} records a data correction (\code{mantra.data-correction/v1alpha1}): the new view supersedes VIEW for new work, and the evidence on VIEW stays as it was
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"project add-data"}.

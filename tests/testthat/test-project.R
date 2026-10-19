@@ -96,3 +96,54 @@ test_that("a project R built reopens in the CLI and records what the CLI records
   listing <- run_cli("project", "ls", "--project", r_dir, "--kind", "runs")
   expect_length(listing$runs, 2L)
 })
+
+test_that("R records transforms, transfers and corrections the CLI reads, and reads the CLI's", {
+  dir <- tempfile("mantra-project-authoring-")
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  run_cli("project", "init", dir, "--name", "authoring")
+  run_cli("project", "add-model", "--project", dir, model, "--name", "base")
+  run_cli("project", "add-data", "--project", dir, events, "--name", "trial")
+
+  # A recorded transform from R is the revision the CLI records for the same operation.
+  op <- '{"kind": "set_initial", "parameter": "CL", "value": 3.5}'
+  from_r <- mantra_project_transform(project = dir, revision = "base", operations = op, name = "cl-r")
+  from_cli <- run_cli("project", "transform", "--project", dir, "base", "--op", op, "--name", "cl-cli")
+  expect_identical(from_r$derivation$kind, "transformed_from")
+  expect_identical(from_r$capture, "recorded")
+  expect_identical(from_r$agent$frontend, "mantra-r")
+  expect_identical(from_r$model$digest, from_cli$model$digest)
+  expect_identical(from_r$derivation$operations, from_cli$derivation$operations)
+  expect_identical(from_r$derivation$diff, from_cli$derivation$diff)
+
+  # Extract writes the bytes the store holds.
+  path <- tempfile(fileext = ".json")
+  extracted <- mantra_project_extract(project = dir, revision = "cl-r", model_file = path)
+  hex <- extracted$model$digest$hex
+  object <- file.path(dir, "objects", "sha256", substr(hex, 1, 2), hex)
+  expect_identical(readBin(path, "raw", file.info(path)$size), readBin(object, "raw", file.info(object)$size))
+
+  # A fit from the CLI, a warm start of the transformed revision from R.
+  run_cli("project", "new-step", "--project", dir, "fit", "--revision", "base", "--view", "trial",
+    "--command", "fit", "--", "--max-iterations", "3")
+  attempt <- run_cli("project", "submit", "--step", file.path(dir, "steps", "fit"), "--wait")
+  warm <- mantra_project_transfer(project = dir, from_attempt = attempt$attempt_id, to = "cl-r",
+    allow_unconverged = TRUE, name = "warm")
+  expect_identical(warm$derivation$kind, "initialized_from")
+  expect_identical(warm$derivation$base, from_r$revision_id)
+  expect_identical(run_cli("project", "show", "--project", dir, "warm")$revision_id, warm$revision_id)
+
+  # A correction recorded by the CLI is the staleness R reads.
+  corrected <- jsonlite::fromJSON(events, simplifyVector = FALSE)
+  first <- which(vapply(corrected$records, function(r) identical(r$kind, "observation"), logical(1)))[[1]]
+  corrected$records[[first]]$value <- corrected$records[[first]]$value / 10
+  corrected_path <- tempfile(fileext = ".json")
+  writeLines(jsonlite::toJSON(corrected, auto_unbox = TRUE, digits = NA, null = "null", pretty = TRUE), corrected_path)
+  run_cli("project", "add-data", "--project", dir, corrected_path, "--corrects", "trial",
+    "--reason", "a decimal point", "--name", "trial-corrected")
+  stale <- mantra_project_stale(project = dir)
+  expect_identical(stale$counts$requires_recomputation, 1L)
+  expect_identical(stale, run_cli("project", "stale", "--project", dir), ignore_attr = TRUE)
+  lineage <- mantra_project_lineage(project = dir, revision = "base")
+  relations <- vapply(lineage$descendants, function(e) e$relation, "")
+  expect_true(all(c("transformed_from", "initialized_from_attempt") %in% relations))
+})

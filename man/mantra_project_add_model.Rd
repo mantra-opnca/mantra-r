@@ -8,6 +8,9 @@ mantra_project_add_model(
   model,
   project,
   from = NULL,
+  imported_from = NULL,
+  adapter = NULL,
+  certificate = NULL,
   note = NULL,
   name = NULL,
   solver = NULL,
@@ -21,6 +24,12 @@ mantra_project_add_model(
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
 
 \item{from}{A string (\code{--from}).}
+
+\item{imported_from}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--imported-from}).}
+
+\item{adapter}{A string (\code{--adapter}).}
+
+\item{certificate}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--certificate}).}
 
 \item{note}{A string (\code{--note}).}
 
@@ -41,7 +50,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Registers a model package as a revision: the bytes become an object, the revision names their digest and the two scientific hashes. \verb{--from REV} records a \code{transformed_from} that revision (capture \code{asserted}); without it the revision is a root (\code{created})
+Registers a model package as a revision: the bytes become an object, the revision names their digest and the two scientific hashes. \verb{--from REV} records a \code{transformed_from} that revision (capture \code{asserted}); \verb{--imported-from SOURCE} records an import of unknown history from that source artifact, which is kept, through \code{--adapter} (\code{unrecorded} when absent) with an optional \code{--certificate}; without either the revision is a root (\code{created})
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"project add-model"}.

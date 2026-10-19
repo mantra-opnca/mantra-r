@@ -1801,11 +1801,14 @@ mantra_project_init <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Registers a model package as a revision: the bytes become an object, the revision names their digest and the two scientific hashes. `--from REV` records a `transformed_from` that revision (capture `asserted`); without it the revision is a root (`created`)
+#' Registers a model package as a revision: the bytes become an object, the revision names their digest and the two scientific hashes. `--from REV` records a `transformed_from` that revision (capture `asserted`); `--imported-from SOURCE` records an import of unknown history from that source artifact, which is kept, through `--adapter` (`unrecorded` when absent) with an optional `--certificate`; without either the revision is a root (`created`)
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
 #' @param from A string (`--from`).
+#' @param imported_from A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--imported-from`).
+#' @param adapter A string (`--adapter`).
+#' @param certificate A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--certificate`).
 #' @param note A string (`--note`).
 #' @param name A string (`--name`). A name for the revision in `refs.json`, moved here if it exists
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -1818,6 +1821,9 @@ mantra_project_add_model <- function(
     model,
     project,
     from = NULL,
+    imported_from = NULL,
+    adapter = NULL,
+    certificate = NULL,
     note = NULL,
     name = NULL,
     solver = NULL,
@@ -1828,6 +1834,9 @@ mantra_project_add_model <- function(
     model = model,
     project = project,
     from = from,
+    imported_from = imported_from,
+    adapter = adapter,
+    certificate = certificate,
     note = note,
     name = name
     ),
@@ -1844,10 +1853,12 @@ mantra_project_add_model <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Registers a canonical event document as a data artifact and the view that is the whole of it. With `--source CSV --binding PROFILE --report REPORT` the three are registered too and the events name them as what they were bound from
+#' Registers a canonical event document as a data artifact and the view that is the whole of it. With `--source CSV --binding PROFILE --report REPORT` the three are registered too and the events name them as what they were bound from. `--corrects VIEW --reason TEXT` records a data correction (`mantra.data-correction/v1alpha1`): the new view supersedes VIEW for new work, and the evidence on VIEW stays as it was
 #'
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param corrects A string (`--corrects`).
+#' @param reason A string (`--reason`).
 #' @param source A path, or a data frame (written as CSV) (`--source`).
 #' @param binding A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--binding`).
 #' @param report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--report`).
@@ -1861,6 +1872,8 @@ mantra_project_add_model <- function(
 mantra_project_add_data <- function(
     events,
     project,
+    corrects = NULL,
+    reason = NULL,
     source = NULL,
     binding = NULL,
     report = NULL,
@@ -1872,6 +1885,8 @@ mantra_project_add_data <- function(
     list(
     events = events,
     project = project,
+    corrects = corrects,
+    reason = reason,
     source = source,
     binding = binding,
     report = report,
@@ -2310,6 +2325,249 @@ mantra_project_import <- function(
     list(
     archive = archive,
     into = into
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Record a transformation of a project revision
+#'
+#' Runs `mantra project transform` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Applies recorded transformations to a revision and registers the result as `transformed_from` it (capture `recorded`) with the operations and the structural diff. Each `--op` is a JSON operation, a JSON list of them, or `@FILE` holding either: `set_initial`, `set_covariance`, `add_peripheral`, `set_residual_error`, `add_covariate_effect`, or an RFC 6902 `json_patch` recorded as such. The result must load and compile; a no-op is refused
+#'
+#' @param revision A string (positional). Required. A revision id or ref name
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param operations A string (several allowed) (`--op`). Required.
+#' @param note A string (`--note`).
+#' @param name A string (`--name`). A name for the new revision in `refs.json`
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_transform`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project transform"`.
+#' @export
+mantra_project_transform <- function(
+    revision,
+    project,
+    operations,
+    note = NULL,
+    name = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project transform",
+    list(
+    revision = revision,
+    project = project,
+    operations = operations,
+    note = note,
+    name = name
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Record a composition of project revisions
+#'
+#' Runs `mantra project compose` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Flattens a composition document over child revisions (`--child NAMESPACE=REV`) and registers the flattened package as `composed_from` every child, each with its component and its map from its own ids to the composite's; the document and the flattening record are kept. A composition the flattener refuses is refused here
+#'
+#' @param composition A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param children `NAMESPACE=REV` strings, or a named vector (several allowed) (`--child`). Required.
+#' @param note A string (`--note`).
+#' @param name A string (`--name`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_compose`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project compose"`.
+#' @export
+mantra_project_compose <- function(
+    composition,
+    project,
+    children,
+    note = NULL,
+    name = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project compose",
+    list(
+    composition = composition,
+    project = project,
+    children = children,
+    note = note,
+    name = name
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Record a warm start from a fit attempt's estimates
+#'
+#' Runs `mantra project transfer` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Writes the estimates of a completed fit attempt into a revision's structure under a declared transfer and registers the result as `initialized_from` the attempt, with the target as its base: every value taken, renames (`--map SOURCE=TARGET`), what kept its declared value, what had no place, and the source's convergence and audit. `--only` restricts the transfer (parameter ids or `omega(ROW,COLUMN)`); `--unmatched refuse` refuses a target parameter the source lacks; an unconverged source is refused unless `--allow-unconverged`, which is recorded
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param from_attempt A string (`--from-attempt`). Required. The fit attempt (an id or ref name)
+#' @param to A string (`--to`). Required. The revision whose structure is kept (an id or ref name)
+#' @param mappings `SOURCE=TARGET` strings, or a named vector (several allowed) (`--map`).
+#' @param only A string (several allowed) (`--only`).
+#' @param unmatched A string (`--unmatched`). CLI default `keep_declared`.
+#' @param allow_unconverged `TRUE` or `FALSE` (`--allow-unconverged`). CLI default `false`.
+#' @param note A string (`--note`).
+#' @param name A string (`--name`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_transfer`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project transfer"`.
+#' @export
+mantra_project_transfer <- function(
+    project,
+    from_attempt,
+    to,
+    mappings = NULL,
+    only = NULL,
+    unmatched = NULL,
+    allow_unconverged = FALSE,
+    note = NULL,
+    name = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project transfer",
+    list(
+    project = project,
+    from_attempt = from_attempt,
+    to = to,
+    mappings = mappings,
+    only = only,
+    unmatched = unmatched,
+    allow_unconverged = allow_unconverged,
+    note = note,
+    name = name
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Write a project revision's model package to a file
+#'
+#' Runs `mantra project extract` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Writes a revision's model package, byte for byte, to `--model-file` and prints the revision
+#'
+#' @param revision A string (positional). Required. A revision id or ref name
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param model_file A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-file`). Required.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_extract`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project extract"`.
+#' @export
+mantra_project_extract <- function(
+    revision,
+    project,
+    model_file,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project extract",
+    list(
+    revision = revision,
+    project = project,
+    model_file = model_file
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' The lineage of a project revision
+#'
+#' Runs `mantra project lineage` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Prints a revision's lineage (`mantra.lineage/v1alpha1`): the derivation edges into and out of it with their capture, its analyses and attempts, corrected views, and the comparisons and decisions naming those attempts
+#'
+#' @param revision A string (positional). Required. A revision id or ref name
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_lineage`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project lineage"`.
+#' @export
+mantra_project_lineage <- function(
+    revision,
+    project,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project lineage",
+    list(
+    revision = revision,
+    project = project
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Analyses on corrected data and whether they were recomputed
+#'
+#' Runs `mantra project stale` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Prints the staleness report (`mantra.staleness-report/v1alpha1`): every analysis on a corrected view, the fingerprint the same analysis has on the latest view, and whether it requires recomputation, is pending, or was recomputed. The earlier attempts stay as they were
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_stale`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project stale"`.
+#' @export
+mantra_project_stale <- function(
+    project,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project stale",
+    list(
+    project = project
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

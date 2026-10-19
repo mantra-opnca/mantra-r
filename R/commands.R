@@ -2018,7 +2018,7 @@ mantra_project_new_step <- function(
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Rebinds a copied step to its project when its own locator does not resolve
 #' @param jobs_root A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--jobs-root`).
 #' @param wait `TRUE` or `FALSE` (`--wait`). CLI default `false`. Wait for the command to end and print the recorded attempt; the exit status is then a failure unless the job completed or was partial
-#' @param manager A string (`--manager`). The external project manager submitting the step (`improve`, `pirana`, ...). Its ids below are kept namespaced on the receipt and the attempt, never used as identity
+#' @param manager A string (`--manager`). The name of the external project manager submitting the step. Its ids below are kept namespaced on the receipt and the attempt, never used as identity
 #' @param manager_project A string (`--manager-project`). The manager's id for its project
 #' @param manager_step A string (`--manager-step`). The manager's id for the step being submitted (a copy's own id, not its source's)
 #' @param manager_job A string (`--manager-job`). The manager's id for this submission

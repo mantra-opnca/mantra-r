@@ -38,7 +38,7 @@ mantra_model_add_component(
 
 \item{derivatives}{\code{STATE=TEXT} strings, or a named vector (several allowed) (\code{--derivative}).}
 
-\item{dosing}{A string (\code{--dosing}). \code{direct}, \code{direct:STATE}, or \verb{transit:KEY=VALUE,...}}
+\item{dosing}{A string (\code{--dosing}). \code{direct}, \code{direct:STATE} (a \code{generic_ode}), \code{direct:route=iv_bolus} (a mammillary component), or \verb{MODE:KEY=VALUE,...} in general}
 
 \item{json}{A string (\code{--json}). The component as JSON or \verb{@FILE}; \code{--set} and the others apply on top of it}
 

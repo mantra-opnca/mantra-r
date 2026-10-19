@@ -3457,7 +3457,7 @@ mantra_model_remove_individual <- function(
 #' @param settings `KEY=VALUE` strings, or a named vector (several allowed) (`--set`).
 #' @param states A string (several allowed) (`--state`).
 #' @param derivatives `STATE=TEXT` strings, or a named vector (several allowed) (`--derivative`).
-#' @param dosing A string (`--dosing`). `direct`, `direct:STATE`, or `transit:KEY=VALUE,...`
+#' @param dosing A string (`--dosing`). `direct`, `direct:STATE` (a `generic_ode`), `direct:route=iv_bolus` (a mammillary component), or `MODE:KEY=VALUE,...` in general
 #' @param json A string (`--json`). The component as JSON or `@FILE`; `--set` and the others apply on top of it
 #' @param scaffold `ID=VALUE:UNIT[:DOMAIN]` strings, or a named vector (several allowed) (`--scaffold`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].

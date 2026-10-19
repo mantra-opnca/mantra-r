@@ -1,0 +1,5 @@
+# Text is LF in the repository and in every working tree, whatever core.autocrlf says (mantra#294):
+# R/commands.R is checked byte for byte against the generator, and the tests compare bytes with the CLI.
+* text=auto eol=lf
+*.rds binary
+*.png binary

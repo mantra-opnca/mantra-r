@@ -1,14 +1,16 @@
+TARGET = x86_64-pc-windows-gnu
 TARGET_DIR = ./rust/target
-LIBDIR = $(TARGET_DIR)/release
+LIBDIR = $(TARGET_DIR)/$(TARGET)/release
 STATLIB = $(LIBDIR)/libmantra_r.a
-PKG_LIBS = -L$(LIBDIR) -lmantra_r -lws2_32 -luserenv -lbcrypt -lntdll
+PKG_LIBS = -L$(LIBDIR) -lmantra_r -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -lsynchronization
 
 all: $(SHLIB)
 .PHONY: $(STATLIB)
 $(SHLIB): $(STATLIB)
+# R links with Rtools' GNU toolchain, so the static library is built for the GNU target
+# (`rustup target add x86_64-pc-windows-gnu`); cargo's default MSVC target writes a .lib it cannot read.
 $(STATLIB):
-	cargo build --release --lib --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR)
+	cargo build --release --lib --target=$(TARGET) --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR)
 
 clean:
 	rm -Rf $(SHLIB) $(STATLIB) $(OBJECTS) $(TARGET_DIR)
-

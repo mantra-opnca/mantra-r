@@ -2,7 +2,7 @@
 # the R authoring path records the same revisions the CLI records (the same model digests and
 # derivations; a content id also carries who recorded it and when).
 root <- normalizePath(Sys.getenv("MANTRA_ROOT", unset = file.path("..", "..", "..")), mustWork = FALSE)
-cli <- Sys.getenv("MANTRA_CLI", unset = file.path(root, "target", "release", "mantra"))
+cli <- normalizePath(Sys.getenv("MANTRA_CLI", unset = file.path(root, "target", "release", "mantra")), mustWork = FALSE)
 model <- file.path(root, "validation", "basic", "fixtures", "simple_initial.model.json")
 events <- file.path(root, "validation", "basic", "fixtures", "simple_population.events.json")
 skip_if_not(file.exists(cli) && file.exists(model), "needs MANTRA_ROOT and a built MANTRA_CLI")

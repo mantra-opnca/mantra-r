@@ -2,7 +2,7 @@
 # MANTRA_CLI as a supervisor and returns at once; the job's result is the bytes the CLI writes.
 
 root <- Sys.getenv("MANTRA_ROOT", unset = file.path("..", "..", "..", ".."))
-cli <- Sys.getenv("MANTRA_CLI", unset = file.path(root, "target", "release", "mantra"))
+cli <- normalizePath(Sys.getenv("MANTRA_CLI", unset = file.path(root, "target", "release", "mantra")), mustWork = FALSE)
 model <- file.path(root, "fixtures", "one_compartment_oral.model.json")
 events <- file.path(root, "fixtures", "one_compartment_oral.events.json")
 
@@ -22,9 +22,15 @@ test_that("a job submitted from R runs detached and its records say how it ended
   expect_identical(ended$state, "completed")
   expect_identical(ended$exit$outcome$kind, "exited")
   expect_true(ended$result_present)
-  # The same bytes as the command run directly.
+  # The same bytes as the command run directly. On Windows the package (Rtools' GNU toolchain) and
+  # the CLI (MSVC) take their math functions from different C runtimes (mantra#294), so there the
+  # direct run is the CLI's own; validation/r_cli_parity holds the package to the CLI.
   direct <- file.path(dirname(jobs), "direct.json")
-  mantra_simulate(model, events, output = direct, seed = 5)
+  if (.Platform$OS.type == "windows") {
+    system2(cli, shQuote(c("simulate", model, events, "--output", direct, "--seed", "5")))
+  } else {
+    mantra_simulate(model, events, output = direct, seed = 5)
+  }
   expect_identical(readBin(output, "raw", file.size(output)), readBin(direct, "raw", file.size(direct)))
   listed <- mantra_job_list(jobs_root = jobs)
   expect_length(listed$jobs, 1L)

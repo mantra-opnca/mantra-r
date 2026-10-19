@@ -2800,6 +2800,895 @@ mantra_project_show <- function(
   )
 }
 
+#' Write a new model package, from a template or empty
+#'
+#' Runs `mantra model new` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Writes a new model package at MODEL: a complete `--template`, or an empty model to build up (it compiles once it has a component and an endpoint)
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param id A string (`--id`). The scientific model's id; the file's stem when absent
+#' @param template A string (`--template`). A starting point from `mantra model templates`
+#' @param force `TRUE` or `FALSE` (`--force`). CLI default `false`. Overwrite an existing file
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_new`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model new"`.
+#' @export
+mantra_model_new <- function(
+    model,
+    id = NULL,
+    template = NULL,
+    force = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model new",
+    list(
+    model = model,
+    id = id,
+    template = template,
+    force = force
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Print a model package as a reader sees it
+#'
+#' Runs `mantra model show` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Prints the model: parameters, random-effect blocks, individual parameters with their expressions as text, the component, the endpoints, and whether it compiles
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param format A string (`--format`). CLI default `text`. One of `text`, `json`.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_show`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model show"`.
+#' @export
+mantra_model_show <- function(
+    model,
+    format = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model show",
+    list(
+    model = model,
+    format = format
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Compile a model package and report the outcome
+#'
+#' Runs `mantra model check` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Compiles the model and reports the outcome; fails when it does not compile
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_check`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model check"`.
+#' @export
+mantra_model_check <- function(
+    model,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model check",
+    list(
+    model = model
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' List the structural component kinds and their fields
+#'
+#' Runs `mantra model kinds` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Lists the structural component kinds with the fields each requires and may take
+#'
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_kinds`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model kinds"`.
+#' @export
+mantra_model_kinds <- function(
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model kinds",
+    list(),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' List the templates a new model can start from
+#'
+#' Runs `mantra model templates` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Lists the templates `new --template` starts from
+#'
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_templates`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model templates"`.
+#' @export
+mantra_model_templates <- function(
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model templates",
+    list(),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Apply typed operations to a model package
+#'
+#' Runs `mantra model apply` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Applies typed operations (`mantra project transform`'s vocabulary), each `--op` a JSON object, a JSON list of them, or `@FILE` holding either
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param operations A string (several allowed) (`--op`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_apply`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model apply"`.
+#' @export
+mantra_model_apply <- function(
+    model,
+    operations,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model apply",
+    list(
+    model = model,
+    operations = operations,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Apply an RFC 6902 patch to a model package
+#'
+#' Runs `mantra model patch` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Applies an RFC 6902 patch, JSON or `@FILE`, recorded as such
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param patch A string (`--patch`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_patch`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model patch"`.
+#' @export
+mantra_model_patch <- function(
+    model,
+    patch,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model patch",
+    list(
+    model = model,
+    patch = patch,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Declare a population parameter
+#'
+#' Runs `mantra model add-parameter` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Declares a population parameter
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param value A number (positional). Required.
+#' @param unit A string (`--unit`). Required. The unit symbol (`L/h`; `1` for a dimensionless parameter)
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param domain A string (`--domain`). CLI default `positive`. `positive`, `real`, `nonnegative`, `bounded:L,U`, `greater-than:L` or `less-than:U`
+#' @param role A string (`--role`). CLI default `structural`. One of `structural`, `residual`.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_parameter`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-parameter"`.
+#' @export
+mantra_model_add_parameter <- function(
+    model,
+    id,
+    value,
+    unit,
+    output = NULL,
+    dry_run = FALSE,
+    domain = NULL,
+    role = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-parameter",
+    list(
+    model = model,
+    id = id,
+    value = value,
+    unit = unit,
+    output = output,
+    dry_run = dry_run,
+    domain = domain,
+    role = role
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Change a population parameter's value, unit or domain
+#'
+#' Runs `mantra model set-parameter` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Changes a population parameter's value, unit or domain
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param value A number (`--value`).
+#' @param unit A string (`--unit`).
+#' @param domain A string (`--domain`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_set_parameter`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model set-parameter"`.
+#' @export
+mantra_model_set_parameter <- function(
+    model,
+    id,
+    output = NULL,
+    dry_run = FALSE,
+    value = NULL,
+    unit = NULL,
+    domain = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model set-parameter",
+    list(
+    model = model,
+    id = id,
+    output = output,
+    dry_run = dry_run,
+    value = value,
+    unit = unit,
+    domain = domain
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Remove a population parameter
+#'
+#' Runs `mantra model remove-parameter` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Removes a population parameter; a reference left behind shows in the compile status
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_remove_parameter`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model remove-parameter"`.
+#' @export
+mantra_model_remove_parameter <- function(
+    model,
+    id,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model remove-parameter",
+    list(
+    model = model,
+    id = id,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Add a random effect to a block
+#'
+#' Runs `mantra model add-effect` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Adds a random effect to a block (created when absent) with a variance; the block's covariance grows by a zero row and column
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param effect A string (positional). Required.
+#' @param block A string (`--block`). Required.
+#' @param variance A number (`--variance`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_effect`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-effect"`.
+#' @export
+mantra_model_add_effect <- function(
+    model,
+    effect,
+    block,
+    variance,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-effect",
+    list(
+    model = model,
+    effect = effect,
+    block = block,
+    variance = variance,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Remove a random effect
+#'
+#' Runs `mantra model remove-effect` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Removes a random effect and its row and column; an emptied block goes with it
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param effect A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_remove_effect`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model remove-effect"`.
+#' @export
+mantra_model_remove_effect <- function(
+    model,
+    effect,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model remove-effect",
+    list(
+    model = model,
+    effect = effect,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Set a covariance cell of a random-effect block
+#'
+#' Runs `mantra model set-covariance` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Sets a covariance cell, both triangles, of the block holding both effects
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param row A string (positional). Required.
+#' @param column A string (positional). Required.
+#' @param value A number (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_set_covariance`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model set-covariance"`.
+#' @export
+mantra_model_set_covariance <- function(
+    model,
+    row,
+    column,
+    value,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model set-covariance",
+    list(
+    model = model,
+    row = row,
+    column = column,
+    value = value,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Declare an individual parameter from an expression written as text
+#'
+#' Runs `mantra model add-individual` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Declares an individual parameter from an expression written as text
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param unit A string (`--unit`). Required.
+#' @param expression A string (`--expression`). Required. `CL * (WT / 70) ^ 0.75 * exp(ETA_CL)`: names are the model's declarations
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_individual`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-individual"`.
+#' @export
+mantra_model_add_individual <- function(
+    model,
+    id,
+    unit,
+    expression,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-individual",
+    list(
+    model = model,
+    id = id,
+    unit = unit,
+    expression = expression,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Replace an individual parameter's expression
+#'
+#' Runs `mantra model set-expression` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Replaces an individual parameter's expression
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param expression A string (`--expression`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_set_expression`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model set-expression"`.
+#' @export
+mantra_model_set_expression <- function(
+    model,
+    id,
+    expression,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model set-expression",
+    list(
+    model = model,
+    id = id,
+    expression = expression,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Remove an individual parameter
+#'
+#' Runs `mantra model remove-individual` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Removes an individual parameter
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_remove_individual`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model remove-individual"`.
+#' @export
+mantra_model_remove_individual <- function(
+    model,
+    id,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model remove-individual",
+    list(
+    model = model,
+    id = id,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Set the model's structural component
+#'
+#' Runs `mantra model add-component` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Sets the model's single structural component of KIND (see `kinds`): its fields by `--set KEY=VALUE` (a word, a number, or JSON), a `generic_ode`'s states by `--state` and their derivatives by `--derivative STATE=TEXT`, its dosing by `--dosing`, or the whole component by `--json`. `--scaffold` declares a slot's population parameter and its `ID_i = ID` individual parameter in the same edit
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param kind A string (positional). Required.
+#' @param id A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param settings `KEY=VALUE` strings, or a named vector (several allowed) (`--set`).
+#' @param states A string (several allowed) (`--state`).
+#' @param derivatives `STATE=TEXT` strings, or a named vector (several allowed) (`--derivative`).
+#' @param dosing A string (`--dosing`). `direct`, `direct:STATE`, or `transit:KEY=VALUE,...`
+#' @param json A string (`--json`). The component as JSON or `@FILE`; `--set` and the others apply on top of it
+#' @param scaffold `ID=VALUE:UNIT[:DOMAIN]` strings, or a named vector (several allowed) (`--scaffold`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_component`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-component"`.
+#' @export
+mantra_model_add_component <- function(
+    model,
+    kind,
+    id,
+    output = NULL,
+    dry_run = FALSE,
+    settings = NULL,
+    states = NULL,
+    derivatives = NULL,
+    dosing = NULL,
+    json = NULL,
+    scaffold = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-component",
+    list(
+    model = model,
+    kind = kind,
+    id = id,
+    output = output,
+    dry_run = dry_run,
+    settings = settings,
+    states = states,
+    derivatives = derivatives,
+    dosing = dosing,
+    json = json,
+    scaffold = scaffold
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Add an endpoint with its likelihood
+#'
+#' Runs `mantra model add-endpoint` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Adds an endpoint: its component, prediction (`central_concentration`, `compartment=ID` or `output=ID`) and likelihood (a kind with `--residual KEY=ID` per residual parameter, or `--likelihood-json` for any kind)
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param component A string (`--component`). Required.
+#' @param prediction A string (`--prediction`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param likelihood A string (`--likelihood`).
+#' @param residuals `KEY=ID` strings, or a named vector (several allowed) (`--residual`).
+#' @param likelihood_json A string (`--likelihood-json`).
+#' @param unit A string (`--unit`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_endpoint`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-endpoint"`.
+#' @export
+mantra_model_add_endpoint <- function(
+    model,
+    id,
+    component,
+    prediction,
+    output = NULL,
+    dry_run = FALSE,
+    likelihood = NULL,
+    residuals = NULL,
+    likelihood_json = NULL,
+    unit = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-endpoint",
+    list(
+    model = model,
+    id = id,
+    component = component,
+    prediction = prediction,
+    output = output,
+    dry_run = dry_run,
+    likelihood = likelihood,
+    residuals = residuals,
+    likelihood_json = likelihood_json,
+    unit = unit
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Remove an endpoint
+#'
+#' Runs `mantra model remove-endpoint` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Removes an endpoint; a residual parameter no likelihood reads afterwards goes with it
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_remove_endpoint`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model remove-endpoint"`.
+#' @export
+mantra_model_remove_endpoint <- function(
+    model,
+    id,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model remove-endpoint",
+    list(
+    model = model,
+    id = id,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Set a dose-value slot's source
+#'
+#' Runs `mantra model set-dose-value` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Sets a dose-value slot's source: `event`, `individual:ID` or `literal:X`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param slot A string (positional). Required. One of `amount`, `rate`, `duration`, `lag`, `bioavailability`.
+#' @param source A string (`--source`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_set_dose_value`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model set-dose-value"`.
+#' @export
+mantra_model_set_dose_value <- function(
+    model,
+    slot,
+    source,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model set-dose-value",
+    list(
+    model = model,
+    slot = slot,
+    source = source,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Rename an id of one class everywhere the package reads it
+#'
+#' Runs `mantra model rename` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Renames an id of one class everywhere the package reads it
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param from A string (positional). Required.
+#' @param to A string (positional). Required.
+#' @param class A string (`--class`). Required. One of `parameter`, `random_effect`, `individual`, `block`, `state`, `component`, `endpoint`, `covariate`.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_rename`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model rename"`.
+#' @export
+mantra_model_rename <- function(
+    model,
+    from,
+    to,
+    class,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model rename",
+    list(
+    model = model,
+    from = from,
+    to = to,
+    class = class,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Submit a mantra command as a detached job
 #'
 #' Runs `mantra job submit` in process: the CLI's own parser and command, so the report

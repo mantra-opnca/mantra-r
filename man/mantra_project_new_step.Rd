@@ -12,6 +12,8 @@ mantra_project_new_step(
   view,
   command,
   requests = NULL,
+  dir = NULL,
+  resolver = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -32,6 +34,10 @@ mantra_project_new_step(
 
 \item{requests}{\code{ROLE=PATH} strings, or a named vector (several allowed) (\code{--request}).}
 
+\item{dir}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--dir}). The directory to create the step in, in place of the project's \verb{steps/}: an external project manager's own folder}
+
+\item{resolver}{A string (\code{--resolver}). CLI default \code{relative}. How a copy of the step finds the project: \code{relative} (default; the path from the step's \verb{source/} to the project) or \code{env:VAR} (the variable VAR holds the root)}
+
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 
 \item{solver_telemetry}{A path for the CLI's \code{--solver-telemetry} output.}
@@ -47,7 +53,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Creates \verb{steps/NAME/source/}, the copyable step directory (section 9): the revision's model, the analysis request (\code{--command} and the flags after \verb{--}), its request documents (\verb{--request ROLE=PATH}, ROLE the flag that passes it, such as \code{held_request}) and the runtime policy the command resolves from those flags
+Creates \verb{steps/NAME/source/}, the copyable step directory (section 9): the revision's model, the analysis request (\code{--command} and the flags after \verb{--}), its request documents (\verb{--request ROLE=PATH}, ROLE the flag that passes it, such as \code{held_request}, or \code{request} for the positional \code{REQUEST} of \code{explore} and \code{design-sampling}) and the runtime policy the command resolves from those flags
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"project new-step"}.

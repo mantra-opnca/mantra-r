@@ -1132,6 +1132,7 @@ dependencies = [
 name = "mantra-api"
 version = "0.1.0"
 dependencies = [
+ "mantra-authoring",
  "mantra-data",
  "mantra-design",
  "mantra-engine",
@@ -1148,6 +1149,17 @@ dependencies = [
  "mantra-plot",
  "mantra-project",
  "mantra-types",
+]
+
+[[package]]
+name = "mantra-authoring"
+version = "0.1.0"
+dependencies = [
+ "mantra-model",
+ "mantra-types",
+ "schemars",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]
@@ -1364,6 +1376,7 @@ dependencies = [
 name = "mantra-project"
 version = "0.1.0"
 dependencies = [
+ "mantra-authoring",
  "mantra-data",
  "mantra-engine",
  "mantra-fit",

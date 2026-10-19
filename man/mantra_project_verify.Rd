@@ -6,6 +6,7 @@
 \usage{
 mantra_project_verify(
   project,
+  rederive = FALSE,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -13,6 +14,8 @@ mantra_project_verify(
 }
 \arguments{
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
+
+\item{rederive}{\code{TRUE} or \code{FALSE} (\code{--rederive}). CLI default \code{false}. Re-resolve every filtered view from its source and hold it to the dataset it pins}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 
@@ -29,7 +32,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Parses and validates every manifest, resolves every payload they name to one of five states (present, missing, altered, inaccessible, withheld, external) and every ref. Exits 1 when anything is not as recorded or not present
+Parses and validates every manifest, resolves every payload they name to one of its states (present, missing, altered, inaccessible, withheld, external, derivable, collected) and every ref. Exits 1 when anything is not as recorded or not present; a payload garbage collection removed is counted as collected and does not fail it
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"project verify"}.

@@ -1905,7 +1905,7 @@ mantra_project_add_data <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Creates `steps/NAME/source/`, the copyable step directory (section 9): the revision's model, the analysis request (`--command` and the flags after `--`), its request documents (`--request ROLE=PATH`, ROLE the flag that passes it, such as `held_request`) and the runtime policy the command resolves from those flags
+#' Creates `steps/NAME/source/`, the copyable step directory (section 9): the revision's model, the analysis request (`--command` and the flags after `--`), its request documents (`--request ROLE=PATH`, ROLE the flag that passes it, such as `held_request`, or `request` for the positional `REQUEST` of `explore` and `design-sampling`) and the runtime policy the command resolves from those flags
 #'
 #' @param name A string (positional). Required.
 #' @param args A string (several allowed) (positional). Required.
@@ -1914,6 +1914,8 @@ mantra_project_add_data <- function(
 #' @param view A string (`--view`). Required. A view id or ref name
 #' @param command A string (`--command`). Required. A bundle-writing subcommand: `fit`, `fit-occasion`, `fit-group`, `fit-group-occasion`, `simulate`, `design-sampling`, `explore`, `uncertainty`, `sir` or `classify`
 #' @param requests `ROLE=PATH` strings, or a named vector (several allowed) (`--request`).
+#' @param dir A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--dir`). The directory to create the step in, in place of the project's `steps/`: an external project manager's own folder
+#' @param resolver A string (`--resolver`). CLI default `relative`. How a copy of the step finds the project: `relative` (default; the path from the step's `source/` to the project) or `env:VAR` (the variable VAR holds the root)
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -1928,6 +1930,8 @@ mantra_project_new_step <- function(
     view,
     command,
     requests = NULL,
+    dir = NULL,
+    resolver = NULL,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -1939,7 +1943,9 @@ mantra_project_new_step <- function(
     revision = revision,
     view = view,
     command = command,
-    requests = requests
+    requests = requests,
+    dir = dir,
+    resolver = resolver
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -1960,6 +1966,10 @@ mantra_project_new_step <- function(
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Rebinds a copied step to its project when its own locator does not resolve
 #' @param jobs_root A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--jobs-root`).
 #' @param wait `TRUE` or `FALSE` (`--wait`). CLI default `false`. Wait for the command to end and print the recorded attempt; the exit status is then a failure unless the job completed or was partial
+#' @param manager A string (`--manager`). The external project manager submitting the step (`improve`, `pirana`, ...). Its ids below are kept namespaced on the receipt and the attempt, never used as identity
+#' @param manager_project A string (`--manager-project`). The manager's id for its project
+#' @param manager_step A string (`--manager-step`). The manager's id for the step being submitted (a copy's own id, not its source's)
+#' @param manager_job A string (`--manager-job`). The manager's id for this submission
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -1971,6 +1981,10 @@ mantra_project_submit <- function(
     project = NULL,
     jobs_root = NULL,
     wait = FALSE,
+    manager = NULL,
+    manager_project = NULL,
+    manager_step = NULL,
+    manager_job = NULL,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -1979,7 +1993,11 @@ mantra_project_submit <- function(
     step = step,
     project = project,
     jobs_root = jobs_root,
-    wait = wait
+    wait = wait,
+    manager = manager,
+    manager_project = manager_project,
+    manager_step = manager_step,
+    manager_job = manager_job
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

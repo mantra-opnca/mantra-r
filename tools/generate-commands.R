@@ -50,6 +50,7 @@ titles <- c(
   "project init" = "Create a modeling project",
   "project add-model" = "Register a model package as a project revision",
   "project add-data" = "Register a canonical event document as project data and a view",
+  "project add-view" = "Record a filtered view of project data, derived from its source on demand",
   "project new-step" = "Create a copyable step directory in a project",
   "project submit" = "Submit a step as a job whose result is a run record",
   "project record-attempt" = "Record an attempt from a bundle or a job directory",

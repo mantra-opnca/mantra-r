@@ -1899,6 +1899,58 @@ mantra_project_add_data <- function(
   )
 }
 
+#' Record a filtered view of project data, derived from its source on demand
+#'
+#' Runs `mantra project add-view` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Records a filtered view (`docs/project-contract.md` section 17): a canonical events artifact or an existing view (`--from`), and declared operations applied in order: those in `--selection FILE` (a JSON list of `keep_subjects`, `drop_subjects`, `exclude_records` and `resample` operations), then, with `--bootstrap-seed S`, a subject-level resample of what they leave, as many draws as subjects unless `--bootstrap-draws N`. The view pins its dataset's digest; the dataset itself is derived from the source when it is needed
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param from A string (`--from`). Required. A data id, a view id or a ref name
+#' @param selection A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--selection`).
+#' @param bootstrap_seed A whole number (`--bootstrap-seed`).
+#' @param bootstrap_draws A whole number (`--bootstrap-draws`).
+#' @param corrects A string (`--corrects`).
+#' @param reason A string (`--reason`).
+#' @param name A string (`--name`). A name for the view in `refs.json`
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_add_view`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project add-view"`.
+#' @export
+mantra_project_add_view <- function(
+    project,
+    from,
+    selection = NULL,
+    bootstrap_seed = NULL,
+    bootstrap_draws = NULL,
+    corrects = NULL,
+    reason = NULL,
+    name = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project add-view",
+    list(
+    project = project,
+    from = from,
+    selection = selection,
+    bootstrap_seed = bootstrap_seed,
+    bootstrap_draws = bootstrap_draws,
+    corrects = corrects,
+    reason = reason,
+    name = name
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Create a copyable step directory in a project
 #'
 #' Runs `mantra project new-step` in process: the CLI's own parser and command, so the report
@@ -2092,6 +2144,7 @@ mantra_project_materialize <- function(
 #' Parses and validates every manifest, resolves every payload they name to one of five states (present, missing, altered, inaccessible, withheld, external) and every ref. Exits 1 when anything is not as recorded or not present
 #'
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param rederive `TRUE` or `FALSE` (`--rederive`). CLI default `false`. Re-resolve every filtered view from its source and hold it to the dataset it pins
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -2100,12 +2153,14 @@ mantra_project_materialize <- function(
 #' @export
 mantra_project_verify <- function(
     project,
+    rederive = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
   mantra_run("project verify",
     list(
-    project = project
+    project = project,
+    rederive = rederive
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

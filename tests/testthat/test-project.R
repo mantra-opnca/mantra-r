@@ -151,7 +151,9 @@ test_that("R records transforms, transfers and corrections the CLI reads, and re
 sha256_of <- function(path) {
   tool <- if (nzchar(Sys.which("sha256sum"))) c("sha256sum") else c("shasum", "-a", "256")
   out <- system2(tool[1], c(tool[-1], shQuote(path)), stdout = TRUE)
-  strsplit(out[1], " ")[[1]][1]
+  # GNU sha256sum starts the line with a backslash when it escapes the file name, which a Windows
+  # path's separators make it do.
+  sub("^\\\\", "", strsplit(out[1], " ")[[1]][1])
 }
 
 test_that("R names, releases and collects what the CLI sees the same way (issue #274)", {

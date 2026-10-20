@@ -1,0 +1,19 @@
+#!/bin/sh
+# Writes src/Makevars from src/Makevars.in with the platform's link flags.
+#
+# The Rust library defines the C runtime's math symbols (exp, log, pow, hypot, ...) over the
+# pure-Rust libm, so a dependency that calls them through `std` (diffsol's step control, nalgebra's
+# SVD) computes what MANTRA computes on every platform (mantra issue #296). On macOS the linker binds
+# those calls to the definitions in this library. On an ELF platform (Linux) a shared library's
+# calls go to the first definition the dynamic linker finds, which is the libm R itself loaded, unless
+# the library is linked with -Bsymbolic, which binds its own references to its own definitions.
+case "$(uname -s)" in
+  Darwin)
+    PLATFORM_LIBS="-framework Security -framework CoreFoundation"
+    ;;
+  *)
+    PLATFORM_LIBS="-Wl,-Bsymbolic"
+    ;;
+esac
+sed -e "s|@PLATFORM_LIBS@|${PLATFORM_LIBS}|" src/Makevars.in > src/Makevars
+echo "configure: PKG_LIBS platform flags: ${PLATFORM_LIBS}"

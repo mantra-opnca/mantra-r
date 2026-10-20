@@ -132,8 +132,53 @@ fn rust_command_spec() -> String {
     mantra_cli::command_spec().to_string()
 }
 
+extern "C" {
+    fn pow(x: f64, y: f64) -> f64;
+    fn hypot(x: f64, y: f64) -> f64;
+    fn exp(x: f64) -> f64;
+    fn log(x: f64) -> f64;
+}
+
+/// How many of 20,000 inputs the C runtime's `pow`, `hypot`, `exp` and `log`, as this library
+/// resolves them once R has loaded it, give other bits than `mantra_types::math` (mantra issue
+/// #296). The library defines those symbols over `libm`, so a dependency computing through `std`
+/// follows MANTRA's functions; R loads its own libm first, and on Linux only `-Bsymbolic` keeps
+/// the library's references on its own definitions. The platforms' functions differ from `libm`'s
+/// on a share of these inputs, so a lost binding gives a count above zero.
+#[extendr]
+fn rust_c_runtime_math_mismatches() -> i32 {
+    use mantra_api::types::math;
+    let mut state: u64 = 296;
+    let mut next = || {
+        state = state
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
+        ((state >> 11) as f64) / ((1u64 << 53) as f64)
+    };
+    let mut mismatches = 0;
+    for _ in 0..20_000 {
+        let base = math::exp(-7.0 + 14.0 * next());
+        let exponent = -3.0 + 6.0 * next();
+        let x = -50.0 + 100.0 * next();
+        let pairs = unsafe {
+            [
+                (pow(base, exponent), math::powf(base, exponent)),
+                (hypot(base, exponent), math::hypot(base, exponent)),
+                (exp(x), math::exp(x)),
+                (log(base), math::ln(base)),
+            ]
+        };
+        mismatches += pairs
+            .iter()
+            .filter(|(c, libm)| c.to_bits() != libm.to_bits())
+            .count() as i32;
+    }
+    mismatches
+}
+
 extendr_module! {
     mod mantra;
     fn rust_run;
     fn rust_command_spec;
+    fn rust_c_runtime_math_mismatches;
 }

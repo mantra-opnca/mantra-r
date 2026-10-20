@@ -3,6 +3,13 @@ skip_if_not(file.exists(file.path(root, "fixtures", "one_compartment_oral.model.
 model <- file.path(root, "fixtures", "one_compartment_oral.model.json")
 events <- file.path(root, "fixtures", "one_compartment_oral.events.json")
 
+test_that("the C runtime's math symbols are libm's inside the loaded package (mantra#296)", {
+  # The library defines exp, log, pow, hypot, ... over libm, so a dependency that calls them
+  # through Rust's std (diffsol's step control, nalgebra's SVD) computes what MANTRA computes.
+  # R has its own libm loaded first; on Linux only -Bsymbolic (configure) keeps the binding.
+  expect_identical(mantra:::rust_c_runtime_math_mismatches(), 0L)
+})
+
 test_that("model package and eta-zero simulation are available", {
   object <- mantra_model(model)
   expect_s3_class(object, "mantra_model")

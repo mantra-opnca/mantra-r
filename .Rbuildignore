@@ -3,3 +3,4 @@
 ^src/\.cargo$
 ^\.git($|/)
 ^\.github$
+^src/Makevars$

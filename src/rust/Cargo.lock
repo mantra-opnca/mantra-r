@@ -1148,6 +1148,7 @@ dependencies = [
  "mantra-model",
  "mantra-plot",
  "mantra-project",
+ "mantra-screening",
  "mantra-types",
 ]
 
@@ -1402,6 +1403,30 @@ dependencies = [
  "mantra-api",
  "mantra-cli",
  "serde_json",
+]
+
+[[package]]
+name = "mantra-screening"
+version = "0.1.0"
+dependencies = [
+ "mantra-authoring",
+ "mantra-data",
+ "mantra-engine",
+ "mantra-exec",
+ "mantra-explore",
+ "mantra-fit",
+ "mantra-geometry",
+ "mantra-identifiability",
+ "mantra-information",
+ "mantra-interop",
+ "mantra-jobs",
+ "mantra-model",
+ "mantra-project",
+ "mantra-types",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

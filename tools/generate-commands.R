@@ -42,6 +42,7 @@ titles <- c(
   "uncertainty" = "Geometry-first parameter uncertainty",
   "sir" = "Sampling-importance-resampling parameter uncertainty",
   "fit" = "Fit a population model",
+  "screen-models" = "Screen a bounded candidate model space",
   "fit-occasion" = "Fit a model with occasion-level random effects",
   "fit-group" = "Fit a model with group-level random effects",
   "fit-group-occasion" = "Fit a model with group- and occasion-level random effects",

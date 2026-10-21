@@ -1260,6 +1260,8 @@ mantra_sir <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
+#' The runtime-policy flags a population fit and a model screening share (issue #50): how a result is computed, never what is estimated. One struct, one `policy`, so `fit`, `screen-models` and `runtime_policy_of` resolve the same policy from the same flags
+#'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param max_iterations A whole number (`--max-iterations`). CLI default `30`.
@@ -1280,8 +1282,6 @@ mantra_sir <- function(
 #' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`. An explicit value is never overridden
-#' @param fixed_effect_metric A string (`--fixed-effect-metric`). CLI default `auto`. One of `auto`, `eta-zero`, `conditional-gauss-newton`. Issue #190: which operator supplies the fixed-effect block of the Fisher-type metric. Only meaningful for `optimizer` in \{natural-gradient, fisher, rbfgs, rtr\}; a non-default value is rejected, not silently ignored, for the others. The default `auto` is the historical `eta-zero` block, bit for bit, unless that block is numerically rank-deficient (e.g. a `random_effect_transforms` shape parameter, which the eta=0 linearization carries no information on), where it switches to `conditional-gauss-newton` and reports the switch. See `validation/random_effect_transforms/metric_degeneracy/README.md`
-#' @param latent_coordinates A string (`--latent-coordinates`). CLI default `centered`. One of `centered`, `non-centered`. Issue #282: the coordinates `optimizer = joint-simultaneous` carries each subject's random effects in. `centered` (the default) carries `eta` itself, the better state where the data inform each subject's effects. `non-centered` carries `w` with `eta = B(theta) w`, `B B^T = Omega`, so the effects move with Omega: the state for an optimum at or near a singular Omega, where the centered step can stall, and slower where Omega is well inside the cone. Either stops on the gradient over `(theta, w)`, and a non-default value is named in the result's `optimizer`. No other optimizer carries the random effects as a state; a non-default value is rejected for them, not silently ignored. See `validation/joint_simultaneous_step/README.md` section 3c
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -1292,6 +1292,8 @@ mantra_sir <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param fixed_effect_metric A string (`--fixed-effect-metric`). CLI default `auto`. One of `auto`, `eta-zero`, `conditional-gauss-newton`. Issue #190: which operator supplies the fixed-effect block of the Fisher-type metric. Only meaningful for `optimizer` in \{natural-gradient, fisher, rbfgs, rtr\}; a non-default value is rejected, not silently ignored, for the others. The default `auto` is the historical `eta-zero` block, bit for bit, unless that block is numerically rank-deficient (e.g. a `random_effect_transforms` shape parameter, which the eta=0 linearization carries no information on), where it switches to `conditional-gauss-newton` and reports the switch. See `validation/random_effect_transforms/metric_degeneracy/README.md`
+#' @param latent_coordinates A string (`--latent-coordinates`). CLI default `centered`. One of `centered`, `non-centered`. Issue #282: the coordinates `optimizer = joint-simultaneous` carries each subject's random effects in. `centered` (the default) carries `eta` itself, the better state where the data inform each subject's effects. `non-centered` carries `w` with `eta = B(theta) w`, `B B^T = Omega`, so the effects move with Omega: the state for an optimum at or near a singular Omega, where the centered step can stall, and slower where Omega is well inside the cone. Either stops on the gradient over `(theta, w)`, and a non-default value is named in the result's `optimizer`. No other optimizer carries the random effects as a state; a non-default value is rejected for them, not silently ignored. See `validation/joint_simultaneous_step/README.md` section 3c
 #' @param uncertainty_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--uncertainty-request`).
 #' @param uncertainty_draws A integer, or `TRUE` for the bare flag (`--uncertainty-draws`). Draw this many parameter samples; the flag alone draws 1000
 #' @param uncertainty_d_ofv `TRUE` or `FALSE` (`--uncertainty-d-ofv`). CLI default `false`.
@@ -1328,8 +1330,6 @@ mantra_fit <- function(
     optimizer = NULL,
     eta_optimizer = NULL,
     laplace_gradient_backend = NULL,
-    fixed_effect_metric = NULL,
-    latent_coordinates = NULL,
     eta_predictor = NULL,
     rtr_curvature = NULL,
     unidentifiable_eta_policy = NULL,
@@ -1340,6 +1340,8 @@ mantra_fit <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    fixed_effect_metric = NULL,
+    latent_coordinates = NULL,
     uncertainty_request = NULL,
     uncertainty_draws = NULL,
     uncertainty_d_ofv = FALSE,
@@ -1374,8 +1376,6 @@ mantra_fit <- function(
     optimizer = optimizer,
     eta_optimizer = eta_optimizer,
     laplace_gradient_backend = laplace_gradient_backend,
-    fixed_effect_metric = fixed_effect_metric,
-    latent_coordinates = latent_coordinates,
     eta_predictor = eta_predictor,
     rtr_curvature = rtr_curvature,
     unidentifiable_eta_policy = unidentifiable_eta_policy,
@@ -1386,12 +1386,105 @@ mantra_fit <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    fixed_effect_metric = fixed_effect_metric,
+    latent_coordinates = latent_coordinates,
     uncertainty_request = uncertainty_request,
     uncertainty_draws = uncertainty_draws,
     uncertainty_d_ofv = uncertainty_d_ofv,
     no_uncertainty = no_uncertainty,
     held_request = held_request,
     output_trace_request = output_trace_request,
+    output = output,
+    bundle = bundle,
+    overwrite = overwrite
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Screen a bounded candidate model space
+#'
+#' Runs `mantra screen-models` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Population-aware model screening (issue #50): enumerate the bounded candidate space a `mantra.screening-request/v1alpha1` document declares over the base package, evaluate every candidate through the named evidence stages and decide by the versioned policy. `--dry-run` writes the canonical candidate graph and fits nothing. The fit's own settings (objective, optimizer, iterations, uncertainty) are in the request; only the runtime policy is a flag. Maturity: `research_fixture`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Enumerate, compile and estimate the resources of every candidate; fit nothing
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
+#' @param threads A whole number (`--threads`).
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param resume A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--resume`). A checkpoint directory: a completed candidate is written there and a later run with the same request resumes from it, evaluating no completed candidate twice
+#' @param stop_after_candidates A whole number (`--stop-after-candidates`). Evaluate this many candidates (canonical order), checkpoint them under `--resume` and stop with an error naming the count; no report is written
+#' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`).
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_screen_models`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"screen-models"`.
+#' @export
+mantra_screen_models <- function(
+    model,
+    events,
+    request,
+    dry_run = FALSE,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    resume = NULL,
+    stop_after_candidates = NULL,
+    output = NULL,
+    bundle = NULL,
+    overwrite = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("screen-models",
+    list(
+    model = model,
+    events = events,
+    request = request,
+    dry_run = dry_run,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    resume = resume,
+    stop_after_candidates = stop_after_candidates,
     output = output,
     bundle = bundle,
     overwrite = overwrite

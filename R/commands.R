@@ -3870,6 +3870,153 @@ mantra_model_rename <- function(
   )
 }
 
+#' Construct a FREM package from a base model and declared covariates
+#'
+#' Runs `mantra frem construct` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Construct a FREM package from a base model and declared baseline covariates (`mantra.frem-construction-request/v1alpha1`): the base model's subject block becomes the joint block over its response effects and one Gaussian coordinate per covariate, and each covariate gets a `covariate_mean` parameter. Writes the package at `--package`, a held request at `--held-output` where the request holds anything, and the construction report at `--output` (stdout without): the record of what the data held (counts, missing states, patterns, pairwise co-observation, initial values, diagnostics) with the package's diff. Fit the package with `mantra fit`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The base model package (no `frem` section)
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
+#' @param package A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--package`). Required. Where the FREM package is written
+#' @param held_output A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-output`). Where the held-parameter request is written, when the request holds anything
+#' @param output A path the command writes (`--output`). Where the construction report is written; stdout without one
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`. Replace an existing package or held request
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_frem_construct`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"frem construct"`.
+#' @export
+mantra_frem_construct <- function(
+    model,
+    events,
+    request,
+    package,
+    held_output = NULL,
+    output = NULL,
+    overwrite = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("frem construct",
+    list(
+    model = model,
+    events = events,
+    request = request,
+    package = package,
+    held_output = held_output,
+    output = output,
+    overwrite = overwrite
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Report a fitted FREM model's covariate subsets
+#'
+#' Runs `mantra frem report` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Report a fitted FREM model: for no covariate, each covariate alone, all of them and any requested subset, the conditional coefficients `B_S`, the remaining variability `V_S` and reference-to-value contrasts, back-transformed only through a recognized log or identity link (median and mean apart), with the delta-method standard error from the fit's uncertainty report and draw quantiles where it has draws
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The FREM package the fit was made on
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required. The `mantra fit` result
+#' @param uncertainty A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--uncertainty`). A `mantra uncertainty` report of the fit, in place of the fit's own
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). A `mantra.frem-report-request/v1alpha1` document: more subsets, contrast values
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_frem_report`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"frem report"`.
+#' @export
+mantra_frem_report <- function(
+    model,
+    events,
+    fit_result,
+    uncertainty = NULL,
+    request = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("frem report",
+    list(
+    model = model,
+    events = events,
+    fit_result = fit_result,
+    uncertainty = uncertainty,
+    request = request,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Simulate a FREM model under a named experiment
+#'
+#' Runs `mantra frem simulate` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Simulate a FREM model under a named experiment: `joint` draws the response effects and covariates together (the covariates drawn are reported), `conditional` draws the response effects given each subject's recorded covariates. With `--fit-result` the fitted parameters are used
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param experiment A string (`--experiment`). Required. One of `joint`, `conditional`.
+#' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`).
+#' @param replicates A whole number (`--replicates`). CLI default `1`.
+#' @param seed A whole number (`--seed`).
+#' @param no_residual_noise `TRUE` or `FALSE` (`--no-residual-noise`). CLI default `false`. Simulate the predictions without residual noise
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_frem_simulate`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"frem simulate"`.
+#' @export
+mantra_frem_simulate <- function(
+    model,
+    events,
+    experiment,
+    fit_result = NULL,
+    replicates = NULL,
+    seed = NULL,
+    no_residual_noise = FALSE,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("frem simulate",
+    list(
+    model = model,
+    events = events,
+    experiment = experiment,
+    fit_result = fit_result,
+    replicates = replicates,
+    seed = seed,
+    no_residual_noise = no_residual_noise,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Submit a mantra command as a detached job
 #'
 #' Runs `mantra job submit` in process: the CLI's own parser and command, so the report

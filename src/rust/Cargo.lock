@@ -1139,6 +1139,7 @@ dependencies = [
  "mantra-exec",
  "mantra-explore",
  "mantra-fit",
+ "mantra-frem",
  "mantra-geometry",
  "mantra-identifiability",
  "mantra-information",
@@ -1267,6 +1268,23 @@ dependencies = [
  "mantra-information",
  "mantra-manifolds",
  "mantra-model",
+ "mantra-types",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mantra-frem"
+version = "0.1.0"
+dependencies = [
+ "mantra-authoring",
+ "mantra-data",
+ "mantra-engine",
+ "mantra-fit",
+ "mantra-manifolds",
+ "mantra-model",
+ "mantra-plot",
  "mantra-types",
  "schemars",
  "serde",

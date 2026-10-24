@@ -1315,6 +1315,7 @@ dependencies = [
  "mantra-types",
  "schemars",
  "serde",
+ "serde_json",
 ]
 
 [[package]]

@@ -609,12 +609,13 @@ mantra_design <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' D-optimal observation times for one group under one model (issue #45): a versioned experimental-design request (`mantra.experimental-design-request/v1alpha1`) against the template EVENTS. It is a design artifact distinct from a `design` decision request. With `--bundle` the request, report and selected event document are written as a hash-verified run bundle
+#' Experimental design over observation times and subject allocation (issues #45, #49): a versioned request (`mantra.experimental-design-request/v1alpha2`) declaring the information operator, criterion, worlds, design space and search, against the template EVENTS. It is a design artifact distinct from a `design` decision request. With `--bundle` the request, report, the event document of every exact design the report evaluates (baseline, rounded, selected, references) and any `--certificate` are written as a hash-verified run bundle
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param threads A whole number (`--threads`).
+#' @param certificates A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--certificate`). A design-comparison certificate (`mantra.design-comparison-certificate/v1alpha1`, for example the PopED or PFIM comparison a reference design came from) to attach to the bundle; repeatable. It is checked against its type, never interpreted
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -629,6 +630,7 @@ mantra_design_sampling <- function(
     events,
     request,
     threads = NULL,
+    certificates = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -641,6 +643,7 @@ mantra_design_sampling <- function(
     events = events,
     request = request,
     threads = threads,
+    certificates = certificates,
     output = output,
     bundle = bundle,
     overwrite = overwrite

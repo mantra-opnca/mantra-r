@@ -1156,6 +1156,7 @@ dependencies = [
 name = "mantra-authoring"
 version = "0.1.0"
 dependencies = [
+ "mantra-manifolds",
  "mantra-model",
  "mantra-types",
  "schemars",

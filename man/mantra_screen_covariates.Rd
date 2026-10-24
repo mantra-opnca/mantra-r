@@ -34,7 +34,7 @@ mantra_screen_covariates(
 
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
-\item{fit_result}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit-result}). Required. The fitted null (\verb{mantra fit --output}): the point every candidate is scored at}
+\item{fit_result}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit-result}). Required. The fitted null: the result of \verb{mantra fit} (under \code{LaplaceContinuous} or \code{AdaptiveGaussHermiteContinuous}), \code{fit-occasion}, \code{fit-group} or \code{fit-group-occasion}, read as whichever it is. Every candidate is scored at it, under its own objective}
 
 \item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required.}
 
@@ -83,7 +83,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Covariate screening by a score test at a fitted null (issue #85): every candidate covariate term a \code{mantra.covariate-screening-request/v1alpha1} declares is added to the fitted null with its coefficients at zero and scored there, with no fit of any candidate: the efficient score and information of its coefficients against every free null coordinate (the exact observed \code{LaplaceContinuous} Hessian unless the request declares another information), the robust statistic beside it, a declared gate over the whole family, and an attribution of each parsimonious form to the spline's omnibus score. Refused, failed and unqualified candidates stay in the counts. \code{confirm} in the request fits selected candidates afterwards, labelled post-selection. The reference distribution is the first-order asymptotic chi-square
+Covariate screening by a score test at a fitted null (issue #85): every candidate covariate term a \code{mantra.covariate-screening-request/v1alpha1} declares is added to the fitted null with its coefficients at zero and scored there, with no fit of any candidate: the efficient score and information of its coefficients against every free null coordinate (the \code{LaplaceContinuous} expected information's score outer product, by Monte Carlo over virtual subjects, unless the request declares another information), the robust statistic beside it, a declared gate over the whole family, and an attribution of each parsimonious form to the spline's omnibus score. Refused, failed and unqualified candidates stay in the counts. \code{confirm} in the request fits selected candidates afterwards, labelled post-selection. The reference distribution is the first-order asymptotic chi-square
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"screen-covariates"}.

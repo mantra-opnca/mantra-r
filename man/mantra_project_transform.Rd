@@ -41,7 +41,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Applies recorded transformations to a revision and registers the result as \code{transformed_from} it (capture \code{recorded}) with the operations and the structural diff. Each \code{--op} is a JSON operation, a JSON list of them, or \verb{@FILE} holding either: \code{set_initial}, \code{set_covariance}, \code{add_peripheral}, \code{set_residual_error}, \code{add_covariate_effect}, or an RFC 6902 \code{json_patch} recorded as such. The result must load and compile; a no-op is refused
+Applies recorded transformations to a revision and registers the result as \code{transformed_from} it (capture \code{recorded}) with the operations and the structural diff. Each \code{--op} is a JSON operation, a JSON list of them, or \verb{@FILE} holding either: \code{set_initial}, \code{set_covariance}, \code{add_peripheral}, \code{set_residual_error}, \code{add_covariate_effect}, \code{add_covariate_term}, any other operation of \verb{mantra model}'s vocabulary, or an RFC 6902 \code{json_patch} recorded as such. The result must load and compile; a no-op is refused
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"project transform"}.

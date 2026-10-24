@@ -25,8 +25,6 @@ mantra_fit(
   optimizer = NULL,
   eta_optimizer = NULL,
   laplace_gradient_backend = NULL,
-  fixed_effect_metric = NULL,
-  latent_coordinates = NULL,
   eta_predictor = NULL,
   rtr_curvature = NULL,
   unidentifiable_eta_policy = NULL,
@@ -37,6 +35,8 @@ mantra_fit(
   capture_failures = FALSE,
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
+  fixed_effect_metric = NULL,
+  latent_coordinates = NULL,
   uncertainty_request = NULL,
   uncertainty_draws = NULL,
   uncertainty_d_ofv = FALSE,
@@ -92,10 +92,6 @@ mantra_fit(
 
 \item{laplace_gradient_backend}{A string (\code{--laplace-gradient-backend}). CLI default \code{auto}. One of \code{auto}, \code{full-implicit-closure}, \code{implicit-adjoint}. \code{auto} (issue #253) picks \code{implicit-adjoint} for a \code{generic_ode} model under \code{bfgs}, \code{lbfgs} or \code{rbfgs} (2.5-6x faster there) and \code{full-implicit-closure} for every other model and optimizer, \code{rtr} included; the choice made is written to the fit result's \code{laplace_gradient_backend}. An explicit value is never overridden}
 
-\item{fixed_effect_metric}{A string (\code{--fixed-effect-metric}). CLI default \code{auto}. One of \code{auto}, \code{eta-zero}, \code{conditional-gauss-newton}. Issue #190: which operator supplies the fixed-effect block of the Fisher-type metric. Only meaningful for \code{optimizer} in \{natural-gradient, fisher, rbfgs, rtr\}; a non-default value is rejected, not silently ignored, for the others. The default \code{auto} is the historical \code{eta-zero} block, bit for bit, unless that block is numerically rank-deficient (e.g. a \code{random_effect_transforms} shape parameter, which the eta=0 linearization carries no information on), where it switches to \code{conditional-gauss-newton} and reports the switch. See \code{validation/random_effect_transforms/metric_degeneracy/README.md}}
-
-\item{latent_coordinates}{A string (\code{--latent-coordinates}). CLI default \code{centered}. One of \code{centered}, \code{non-centered}. Issue #282: the coordinates \code{optimizer = joint-simultaneous} carries each subject's random effects in. \code{centered} (the default) carries \code{eta} itself, the better state where the data inform each subject's effects. \code{non-centered} carries \code{w} with \verb{eta = B(theta) w}, \verb{B B^T = Omega}, so the effects move with Omega: the state for an optimum at or near a singular Omega, where the centered step can stall, and slower where Omega is well inside the cone. Either stops on the gradient over \verb{(theta, w)}, and a non-default value is named in the result's \code{optimizer}. No other optimizer carries the random effects as a state; a non-default value is rejected for them, not silently ignored. See \code{validation/joint_simultaneous_step/README.md} section 3c}
-
 \item{eta_predictor}{A string (\code{--eta-predictor}). CLI default \code{off}. One of \code{off}, \code{accepted-step}, \code{accepted-step-and-line-search}. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires \code{laplace_gradient_backend = full-implicit-closure}. Wired for every \code{optimizer} except \code{joint-simultaneous}, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)}
 
 \item{rtr_curvature}{A string (\code{--rtr-curvature}). CLI default \code{exact}. One of \code{exact}, \code{adaptive}. Issue #256: the curvature \code{rtr} builds its trust-region model from. \code{exact} (the default) is the historical exact Hessian. \code{adaptive} starts without the Hessian of \verb{0.5 log det H_i} (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10\%; measured at about -39\% wall time on the \code{generic_ode} benchmark cases, and one start of one analytic case that converges under \code{exact} errors under it (\code{validation/generic_ode_speed/README.md}, 5.13). Rejected, not ignored, for any other optimizer, for \code{implicit-adjoint} and with \code{population_mixture}; it composes with \code{eta_predictor}. Reported uncertainty always uses the exact Hessian}
@@ -115,6 +111,10 @@ mantra_fit(
 \item{retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--retry-captured-subjects}). CLI default \code{true}. One of \code{true}, \code{false}.}
 
 \item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}.}
+
+\item{fixed_effect_metric}{A string (\code{--fixed-effect-metric}). CLI default \code{auto}. One of \code{auto}, \code{eta-zero}, \code{conditional-gauss-newton}. Issue #190: which operator supplies the fixed-effect block of the Fisher-type metric. Only meaningful for \code{optimizer} in \{natural-gradient, fisher, rbfgs, rtr\}; a non-default value is rejected, not silently ignored, for the others. The default \code{auto} is the historical \code{eta-zero} block, bit for bit, unless that block is numerically rank-deficient (e.g. a \code{random_effect_transforms} shape parameter, which the eta=0 linearization carries no information on), where it switches to \code{conditional-gauss-newton} and reports the switch. See \code{validation/random_effect_transforms/metric_degeneracy/README.md}}
+
+\item{latent_coordinates}{A string (\code{--latent-coordinates}). CLI default \code{centered}. One of \code{centered}, \code{non-centered}. Issue #282: the coordinates \code{optimizer = joint-simultaneous} carries each subject's random effects in. \code{centered} (the default) carries \code{eta} itself, the better state where the data inform each subject's effects. \code{non-centered} carries \code{w} with \verb{eta = B(theta) w}, \verb{B B^T = Omega}, so the effects move with Omega: the state for an optimum at or near a singular Omega, where the centered step can stall, and slower where Omega is well inside the cone. Either stops on the gradient over \verb{(theta, w)}, and a non-default value is named in the result's \code{optimizer}. No other optimizer carries the random effects as a state; a non-default value is rejected for them, not silently ignored. See \code{validation/joint_simultaneous_step/README.md} section 3c}
 
 \item{uncertainty_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--uncertainty-request}).}
 
@@ -147,6 +147,9 @@ A \code{mantra_result} of class \code{mantra_fit}; see \code{\link[=mantra_run]{
 Runs \verb{mantra fit} in process: the CLI's own parser and command, so the report
 is the one the CLI writes for \code{--output}, and a bundle the one it writes for \code{--bundle}.
 An argument left \code{NULL} keeps the CLI's default.
+}
+\details{
+The runtime-policy flags a population fit and a model screening share (issue #50): how a result is computed, never what is estimated. One struct, one \code{policy}, so \code{fit}, \code{screen-models} and \code{runtime_policy_of} resolve the same policy from the same flags
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"fit"}.

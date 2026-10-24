@@ -43,6 +43,7 @@ titles <- c(
   "sir" = "Sampling-importance-resampling parameter uncertainty",
   "fit" = "Fit a population model",
   "screen-models" = "Screen a bounded candidate model space",
+  "screen-covariates" = "Screen covariate terms by a score test at a fitted null",
   "fit-occasion" = "Fit a model with occasion-level random effects",
   "fit-group" = "Fit a model with group-level random effects",
   "fit-group-occasion" = "Fit a model with group- and occasion-level random effects",

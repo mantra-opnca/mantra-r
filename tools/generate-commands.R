@@ -75,6 +75,7 @@ titles <- c(
   "frem construct" = "Construct a FREM package from a base model and declared covariates",
   "frem report" = "Report a fitted FREM model's covariate subsets",
   "frem simulate" = "Simulate a FREM model under a named experiment",
+  "frem predict" = "Predict a FREM model's subjects from their history up to a cutoff",
   "model new" = "Write a new model package, from a template or empty",
   "model show" = "Print a model package as a reader sees it",
   "model check" = "Compile a model package and report the outcome",

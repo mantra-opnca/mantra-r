@@ -4017,6 +4017,52 @@ mantra_frem_simulate <- function(
   )
 }
 
+#' Predict a FREM model's subjects from their history up to a cutoff
+#'
+#' Runs `mantra frem predict` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Predict each subject's trajectories and responses from its history (`mantra.frem-prediction-request/v1alpha1`): `prospective` reads only the records at or before the request's cutoff (every later measurement and response is kept, excluded and predicted, never read), `retrospective` reads every record. The method is `laplace_posterior`: each replicate draws the random effects from their Laplace posterior at the conditional mode and propagates them through the model, at the fitted point or, with an uncertainty report that has draws, at each draw in turn
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
+#' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). The `mantra fit` result; the package's own values without one
+#' @param uncertainty A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--uncertainty`). A `mantra uncertainty` report of the fit, in place of the fit's own; its draws carry the parameters' uncertainty into the prediction
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_frem_predict`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"frem predict"`.
+#' @export
+mantra_frem_predict <- function(
+    model,
+    events,
+    request,
+    fit_result = NULL,
+    uncertainty = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("frem predict",
+    list(
+    model = model,
+    events = events,
+    request = request,
+    fit_result = fit_result,
+    uncertainty = uncertainty,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Submit a mantra command as a detached job
 #'
 #' Runs `mantra job submit` in process: the CLI's own parser and command, so the report

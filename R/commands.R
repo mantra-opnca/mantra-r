@@ -1291,7 +1291,7 @@ mantra_sir <- function(
 #' @param saddle_radius A number (`--saddle-radius`). The first escape trial's radius in the metric's units (default 1)
 #' @param saddle_min_radius A number (`--saddle-min-radius`). The radius below which no escape trial is made (default 1e-6)
 #' @param saddle_max_trials A whole number (`--saddle-max-trials`). Trial radii per escape attempt, each refusal quartering the radius (default 8)
-#' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12
+#' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`, `gage`, `cma-es`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
@@ -1312,6 +1312,8 @@ mantra_sir <- function(
 #' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`.
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Issue #199: holds selected structural/residual parameters or whole/diagonal-sub-block Omega/Pi covariance groups at their model-declared values while the rest of the population fit proceeds — a `mantra.held-parameter-request/v1alpha1` document (see `docs/model-ir.md`). Supported for every `optimizer` above, `joint-simultaneous` included (issue #210). A held-*zero* (exactly deterministic) Omega group is supported for evaluation/diagnostics/simulation but not yet for population-level fitting itself; `mantra fit` rejects it explicitly rather than silently misfitting
 #' @param output_trace_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--output-trace-request`). Issue #100: a `mantra.output-trace-request/v1alpha1` document evaluated at the fitted model (fitted estimates, conditional modes from this fit's own evaluation). The report is written into the run bundle beside the request, which it echoes by hash; it needs `--bundle`, and is computed only when asked for
+#' @param search_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-request`). Issue #306: a `mantra.global-search-request/v1alpha1` document, required by the population searches (`--optimizer gage` or `cma-es`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish. The search ranks candidates by the fit's own objective and tests no gradient; see `docs/global-start.md`. The bundle carries the request and every candidate (`search-archive.ndjson`)
+#' @param search_project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-project`). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -1369,6 +1371,8 @@ mantra_fit <- function(
     no_uncertainty = FALSE,
     held_request = NULL,
     output_trace_request = NULL,
+    search_request = NULL,
+    search_project = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -1424,6 +1428,8 @@ mantra_fit <- function(
     no_uncertainty = no_uncertainty,
     held_request = held_request,
     output_trace_request = output_trace_request,
+    search_request = search_request,
+    search_project = search_project,
     output = output,
     bundle = bundle,
     overwrite = overwrite

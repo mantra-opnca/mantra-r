@@ -22,6 +22,15 @@ mantra_fit(
   agq_nodes = NULL,
   agq_grid_factor = NULL,
   max_quadrature_points = NULL,
+  saddle_policy = NULL,
+  saddle_metric = NULL,
+  saddle_scale = NULL,
+  saddle_max_resets = NULL,
+  saddle_gradient_tolerance = NULL,
+  saddle_curvature_tolerance = NULL,
+  saddle_radius = NULL,
+  saddle_min_radius = NULL,
+  saddle_max_trials = NULL,
   optimizer = NULL,
   eta_optimizer = NULL,
   laplace_gradient_backend = NULL,
@@ -85,6 +94,24 @@ mantra_fit(
 \item{agq_grid_factor}{A string (\code{--agq-grid-factor}). One of \code{lower-cholesky-of-inverse}, \code{inverse-transpose-cholesky}. The factor \code{A} with \verb{A A^T = H^-1} that scales the adaptive grid (default \code{lower-cholesky-of-inverse}; \code{inverse-transpose-cholesky} is \code{L_H^-T}, the convention of FeRx). A tensor grid is not rotation-invariant, so the two give different finite-\code{n} objectives; compare objective values and likelihood-ratio statistics only at the same node count, factor and random-effect order. Requires \code{--agq-nodes} of at least 2}
 
 \item{max_quadrature_points}{A whole number (\code{--max-quadrature-points}). Refuse an adaptive grid larger than this many nodes per subject (default 100000). A refusal guard only: it never reduces the requested node count}
+
+\item{saddle_policy}{A string (\code{--saddle-policy}). One of \code{off}, \code{audit}, \code{escape}. Audit every exit the fit reports as converged for negative observed curvature: \code{audit} reports it; \code{escape} also takes a bounded eigenstep along it at a stationary point and resumes the optimizer, within the fit's one iteration budget. Needs \code{--saddle-metric}}
+
+\item{saddle_metric}{A string (\code{--saddle-metric}). One of \code{unit-reference}, \code{information}. The metric curvature and step lengths are measured in, never defaulted: \code{unit-reference} (the chart's own coordinate units, a length with no information; a real-domain or nonnegative fixed effect needs \code{--saddle-scale}) or \code{information} (the fit's Fisher-type metric with no ridge; singular at an exchange-symmetric saddle, which it then reports)}
+
+\item{saddle_scale}{\code{NAME=LENGTH} strings, or a named vector (several allowed) (\code{--saddle-scale}). A unit-reference length for a fixed effect whose chart coordinate has no unit of its own, \code{NAME=LENGTH}; repeatable}
+
+\item{saddle_max_resets}{A whole number (\code{--saddle-max-resets}). Resets an \code{escape} audit may attempt over the fit (default 1)}
+
+\item{saddle_gradient_tolerance}{A number (\code{--saddle-gradient-tolerance}). The stationarity gate on the metric gradient norm (default the plateau bound, gradient tolerance times the plateau multiplier)}
+
+\item{saddle_curvature_tolerance}{A number (\code{--saddle-curvature-tolerance}). The curvature below which a negative eigenvalue is not acted on (default four times what the objective resolves over the initial radius squared)}
+
+\item{saddle_radius}{A number (\code{--saddle-radius}). The first escape trial's radius in the metric's units (default 1)}
+
+\item{saddle_min_radius}{A number (\code{--saddle-min-radius}). The radius below which no escape trial is made (default 1e-6)}
+
+\item{saddle_max_trials}{A whole number (\code{--saddle-max-trials}). Trial radii per escape attempt, each refusal quartering the radius (default 8)}
 
 \item{optimizer}{A string (\code{--optimizer}). CLI default \code{rtr}. One of \code{natural-gradient}, \code{fisher}, \code{euclidean}, \code{bfgs}, \code{lbfgs}, \code{rbfgs}, \code{rtr}, \code{riemannian-trust-region}, \code{joint-simultaneous}. \code{joint-simultaneous} (issue #21) is opt-in only — \code{rtr} remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer \code{rtr} there. See \code{validation/joint_simultaneous_step/README.md} §§8-12}
 

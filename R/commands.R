@@ -1282,6 +1282,15 @@ mantra_sir <- function(
 #' @param agq_nodes A whole number (`--agq-nodes`). Adaptive Gauss-Hermite nodes per random-effect dimension: fit `AdaptiveGaussHermiteContinuous` (`n^q` nodes per subject, centred at each subject's conditional mode and scaled by its exact conditional Hessian) instead of `LaplaceContinuous`. `1` is the Laplace objective itself. Plain single-level subject random effects only
 #' @param agq_grid_factor A string (`--agq-grid-factor`). One of `lower-cholesky-of-inverse`, `inverse-transpose-cholesky`. The factor `A` with `A A^T = H^-1` that scales the adaptive grid (default `lower-cholesky-of-inverse`; `inverse-transpose-cholesky` is `L_H^-T`, the convention of FeRx). A tensor grid is not rotation-invariant, so the two give different finite-`n` objectives; compare objective values and likelihood-ratio statistics only at the same node count, factor and random-effect order. Requires `--agq-nodes` of at least 2
 #' @param max_quadrature_points A whole number (`--max-quadrature-points`). Refuse an adaptive grid larger than this many nodes per subject (default 100000). A refusal guard only: it never reduces the requested node count
+#' @param saddle_policy A string (`--saddle-policy`). One of `off`, `audit`, `escape`. Audit every exit the fit reports as converged for negative observed curvature: `audit` reports it; `escape` also takes a bounded eigenstep along it at a stationary point and resumes the optimizer, within the fit's one iteration budget. Needs `--saddle-metric`
+#' @param saddle_metric A string (`--saddle-metric`). One of `unit-reference`, `information`. The metric curvature and step lengths are measured in, never defaulted: `unit-reference` (the chart's own coordinate units, a length with no information; a real-domain or nonnegative fixed effect needs `--saddle-scale`) or `information` (the fit's Fisher-type metric with no ridge; singular at an exchange-symmetric saddle, which it then reports)
+#' @param saddle_scale `NAME=LENGTH` strings, or a named vector (several allowed) (`--saddle-scale`). A unit-reference length for a fixed effect whose chart coordinate has no unit of its own, `NAME=LENGTH`; repeatable
+#' @param saddle_max_resets A whole number (`--saddle-max-resets`). Resets an `escape` audit may attempt over the fit (default 1)
+#' @param saddle_gradient_tolerance A number (`--saddle-gradient-tolerance`). The stationarity gate on the metric gradient norm (default the plateau bound, gradient tolerance times the plateau multiplier)
+#' @param saddle_curvature_tolerance A number (`--saddle-curvature-tolerance`). The curvature below which a negative eigenvalue is not acted on (default four times what the objective resolves over the initial radius squared)
+#' @param saddle_radius A number (`--saddle-radius`). The first escape trial's radius in the metric's units (default 1)
+#' @param saddle_min_radius A number (`--saddle-min-radius`). The radius below which no escape trial is made (default 1e-6)
+#' @param saddle_max_trials A whole number (`--saddle-max-trials`). Trial radii per escape attempt, each refusal quartering the radius (default 8)
 #' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`. An explicit value is never overridden
@@ -1330,6 +1339,15 @@ mantra_fit <- function(
     agq_nodes = NULL,
     agq_grid_factor = NULL,
     max_quadrature_points = NULL,
+    saddle_policy = NULL,
+    saddle_metric = NULL,
+    saddle_scale = NULL,
+    saddle_max_resets = NULL,
+    saddle_gradient_tolerance = NULL,
+    saddle_curvature_tolerance = NULL,
+    saddle_radius = NULL,
+    saddle_min_radius = NULL,
+    saddle_max_trials = NULL,
     optimizer = NULL,
     eta_optimizer = NULL,
     laplace_gradient_backend = NULL,
@@ -1376,6 +1394,15 @@ mantra_fit <- function(
     agq_nodes = agq_nodes,
     agq_grid_factor = agq_grid_factor,
     max_quadrature_points = max_quadrature_points,
+    saddle_policy = saddle_policy,
+    saddle_metric = saddle_metric,
+    saddle_scale = saddle_scale,
+    saddle_max_resets = saddle_max_resets,
+    saddle_gradient_tolerance = saddle_gradient_tolerance,
+    saddle_curvature_tolerance = saddle_curvature_tolerance,
+    saddle_radius = saddle_radius,
+    saddle_min_radius = saddle_min_radius,
+    saddle_max_trials = saddle_max_trials,
     optimizer = optimizer,
     eta_optimizer = eta_optimizer,
     laplace_gradient_backend = laplace_gradient_backend,

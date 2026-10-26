@@ -95,9 +95,9 @@ mantra_fit(
 
 \item{max_quadrature_points}{A whole number (\code{--max-quadrature-points}). Refuse an adaptive grid larger than this many nodes per subject (default 100000). A refusal guard only: it never reduces the requested node count}
 
-\item{saddle_policy}{A string (\code{--saddle-policy}). One of \code{off}, \code{audit}, \code{escape}. Audit every exit the fit reports as converged for negative observed curvature: \code{audit} reports it; \code{escape} also takes a bounded eigenstep along it at a stationary point and resumes the optimizer, within the fit's one iteration budget. Needs \code{--saddle-metric}}
+\item{saddle_policy}{A string (\code{--saddle-policy}). One of \code{off}, \code{audit}, \code{escape}. Audit every exit the fit reports as converged for negative observed curvature: \code{audit} reports it; \code{escape} also takes a bounded eigenstep along it at a stationary point and resumes the optimizer, within the fit's one iteration budget}
 
-\item{saddle_metric}{A string (\code{--saddle-metric}). One of \code{unit-reference}, \code{information}. The metric curvature and step lengths are measured in, never defaulted: \code{unit-reference} (the chart's own coordinate units, a length with no information; a real-domain or nonnegative fixed effect needs \code{--saddle-scale}) or \code{information} (the fit's Fisher-type metric with no ridge; singular at an exchange-symmetric saddle, which it then reports)}
+\item{saddle_metric}{A string (\code{--saddle-metric}). One of \code{unit-reference}, \code{information}. The metric curvature and step lengths are measured in: \code{unit-reference} (the default; the chart's own coordinate units, a length with no information; a real-domain or nonnegative fixed effect needs \code{--saddle-scale}) or \code{information} (the fit's Fisher-type metric with no ridge; singular at an exchange-symmetric saddle, which it then reports)}
 
 \item{saddle_scale}{\code{NAME=LENGTH} strings, or a named vector (several allowed) (\code{--saddle-scale}). A unit-reference length for a fixed effect whose chart coordinate has no unit of its own, \code{NAME=LENGTH}; repeatable}
 

@@ -42,6 +42,7 @@ titles <- c(
   "uncertainty" = "Geometry-first parameter uncertainty",
   "sir" = "Sampling-importance-resampling parameter uncertainty",
   "fit" = "Fit a population model",
+  "fit-pipeline" = "Fit ordered stages, each from the one before",
   "screen-models" = "Screen a bounded candidate model space",
   "screen-covariates" = "Screen covariate terms by a score test at a fitted null",
   "fit-occasion" = "Fit a model with occasion-level random effects",

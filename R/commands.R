@@ -768,6 +768,8 @@ mantra_explore_sensitivity <- function(
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
 #' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Issue #199: see `Command::Simulate`'s own doc comment
+#' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`. The population objective to evaluate (issue #305): `marginal-integral` (the conditional modes and `LaplaceContinuous` objective, the default) or `first-order-gaussian-continuous` (the first-order Gaussian marginal law's value, exact score and Fisher information, reported as `mantra.first-order-evaluation`)
+#' @param first_order_information A string (`--first-order-information`). One of `full`, `block-diagonal`. The first-order objective's Fisher information variant: `full` or the experimental `block-diagonal` comparator. Only with `--population-objective first-order-gaussian-continuous`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -782,6 +784,8 @@ mantra_evaluate_population <- function(
     unidentifiable_eta_policy = NULL,
     identifiability_threshold = NULL,
     held_request = NULL,
+    population_objective = NULL,
+    first_order_information = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -794,6 +798,8 @@ mantra_evaluate_population <- function(
     unidentifiable_eta_policy = unidentifiable_eta_policy,
     identifiability_threshold = identifiability_threshold,
     held_request = held_request,
+    population_objective = population_objective,
+    first_order_information = first_order_information,
     output = output
     ),
     solver = solver,
@@ -1291,7 +1297,7 @@ mantra_sir <- function(
 #' @param saddle_radius A number (`--saddle-radius`). The first escape trial's radius in the metric's units (default 1)
 #' @param saddle_min_radius A number (`--saddle-min-radius`). The radius below which no escape trial is made (default 1e-6)
 #' @param saddle_max_trials A whole number (`--saddle-max-trials`). Trial radii per escape attempt, each refusal quartering the radius (default 8)
-#' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`, `gage`, `cma-es`, `multistart`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12
+#' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`, `gage`, `cma-es`, `multistart`, `full-fisher-rao-trust-region`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
@@ -1314,6 +1320,10 @@ mantra_sir <- function(
 #' @param output_trace_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--output-trace-request`). Issue #100: a `mantra.output-trace-request/v1alpha1` document evaluated at the fitted model (fitted estimates, conditional modes from this fit's own evaluation). The report is written into the run bundle beside the request, which it echoes by hash; it needs `--bundle`, and is computed only when asked for
 #' @param search_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-request`). Issue #306: a `mantra.global-search-request/v1alpha1` document, required by the global searches (`--optimizer gage`, `cma-es` or `multistart`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and `gage` and `cma-es` test no gradient; see `docs/global-start.md`. The bundle carries the request and every candidate (`search-archive.ndjson`)
 #' @param search_project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-project`). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit
+#' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`. The population objective (issue #305): `marginal-integral` (the default; the `LaplaceContinuous` or adaptive Gauss-Hermite objective) or `first-order-gaussian-continuous`, the first-order Gaussian marginal law, optimized only by `--optimizer full-fisher-rao-trust-region`. A first-order fit is a recovery stage, not a final estimate: it computes no uncertainty and writes a `mantra.stage-result` (`docs/first-order-recovery.md`)
+#' @param first_order_information A string (`--first-order-information`). One of `full`, `block-diagonal`. The first-order objective's Fisher information: `full` (the default) or the experimental `block-diagonal` comparator
+#' @param fisher_rao_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fisher-rao-request`). The first-order recovery step's declared rules, a JSON `FisherRaoTrustRegionPolicy` (step control, radius rules, ratio thresholds, evaluation budget); omitted, the uncalibrated `provisional_v0` preset
+#' @param stage_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--stage-request`). A `mantra.fit-stage-request/v1alpha1` document: the optimizer and the whole fit configuration of one pipeline stage (issue #305), the form a project's stage attempt runs. It refuses every flag that sets the optimizer or the configuration; runtime policy, held parameters and uncertainty flags still apply
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -1373,6 +1383,10 @@ mantra_fit <- function(
     output_trace_request = NULL,
     search_request = NULL,
     search_project = NULL,
+    population_objective = NULL,
+    first_order_information = NULL,
+    fisher_rao_request = NULL,
+    stage_request = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -1430,6 +1444,101 @@ mantra_fit <- function(
     output_trace_request = output_trace_request,
     search_request = search_request,
     search_project = search_project,
+    population_objective = population_objective,
+    first_order_information = first_order_information,
+    fisher_rao_request = fisher_rao_request,
+    stage_request = stage_request,
+    output = output,
+    bundle = bundle,
+    overwrite = overwrite
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Fit ordered stages, each from the one before
+#'
+#' Runs `mantra fit-pipeline` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Ordered fit stages as one request (issue #305; #180's staged pipeline): a `mantra.fit-pipeline-request/v1alpha1` document lists each stage's optimizer and configuration, the stage it starts from, and its failure, continuation and transfer policies. A stage starts from exactly the population parameters and covariance cells the shared estimate transfer writes from its source stage's fitted model into the package, and fits afresh; nothing else crosses a hand-over. Every stage stays in the result, which names the authoritative fit only where a final marginal-integral stage met its own convergence rule; the default uncertainty is computed for that stage alone. `docs/fit-pipeline.md`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.fit-pipeline-request/v1alpha1` document
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
+#' @param threads A whole number (`--threads`).
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param max_quadrature_points A whole number (`--max-quadrature-points`). Refuse an adaptive grid larger than this many nodes per subject in any stage (default 100000)
+#' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). A `mantra.held-parameter-request/v1alpha1` document, applied to every stage
+#' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`.
+#' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`).
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_fit_pipeline`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"fit-pipeline"`.
+#' @export
+mantra_fit_pipeline <- function(
+    model,
+    events,
+    request,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    max_quadrature_points = NULL,
+    held_request = NULL,
+    no_uncertainty = FALSE,
+    output = NULL,
+    bundle = NULL,
+    overwrite = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("fit-pipeline",
+    list(
+    model = model,
+    events = events,
+    request = request,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    max_quadrature_points = max_quadrature_points,
+    held_request = held_request,
+    no_uncertainty = no_uncertainty,
     output = output,
     bundle = bundle,
     overwrite = overwrite

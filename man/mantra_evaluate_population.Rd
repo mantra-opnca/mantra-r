@@ -11,6 +11,8 @@ mantra_evaluate_population(
   unidentifiable_eta_policy = NULL,
   identifiability_threshold = NULL,
   held_request = NULL,
+  population_objective = NULL,
+  first_order_information = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -29,6 +31,10 @@ mantra_evaluate_population(
 \item{identifiability_threshold}{A number (\code{--identifiability-threshold}). CLI default \code{0.01}.}
 
 \item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Simulate}'s own doc comment}
+
+\item{population_objective}{A string (\code{--population-objective}). CLI default \code{marginal-integral}. One of \code{marginal-integral}, \code{first-order-gaussian-continuous}. The population objective to evaluate (issue #305): \code{marginal-integral} (the conditional modes and \code{LaplaceContinuous} objective, the default) or \code{first-order-gaussian-continuous} (the first-order Gaussian marginal law's value, exact score and Fisher information, reported as \code{mantra.first-order-evaluation})}
+
+\item{first_order_information}{A string (\code{--first-order-information}). One of \code{full}, \code{block-diagonal}. The first-order objective's Fisher information variant: \code{full} or the experimental \code{block-diagonal} comparator. Only with \verb{--population-objective first-order-gaussian-continuous}}
 
 \item{output}{A path the command writes (\code{--output}).}
 

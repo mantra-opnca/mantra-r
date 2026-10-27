@@ -57,6 +57,8 @@ mantra_fit(
   population_objective = NULL,
   first_order_information = NULL,
   fisher_rao_request = NULL,
+  its_request = NULL,
+  latent_seed = NULL,
   stage_request = NULL,
   output = NULL,
   bundle = NULL,
@@ -119,7 +121,7 @@ mantra_fit(
 
 \item{saddle_max_trials}{A whole number (\code{--saddle-max-trials}). Trial radii per escape attempt, each refusal quartering the radius (default 8)}
 
-\item{optimizer}{A string (\code{--optimizer}). CLI default \code{rtr}. One of \code{natural-gradient}, \code{fisher}, \code{euclidean}, \code{bfgs}, \code{lbfgs}, \code{rbfgs}, \code{rtr}, \code{riemannian-trust-region}, \code{joint-simultaneous}, \code{gage}, \code{cma-es}, \code{multistart}, \code{full-fisher-rao-trust-region}. \code{joint-simultaneous} (issue #21) is opt-in only — \code{rtr} remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer \code{rtr} there. See \code{validation/joint_simultaneous_step/README.md} §§8-12}
+\item{optimizer}{A string (\code{--optimizer}). CLI default \code{rtr}. One of \code{natural-gradient}, \code{fisher}, \code{euclidean}, \code{bfgs}, \code{lbfgs}, \code{rbfgs}, \code{rtr}, \code{riemannian-trust-region}, \code{joint-simultaneous}, \code{gage}, \code{cma-es}, \code{multistart}, \code{full-fisher-rao-trust-region}, \code{iterative-two-stage}. \code{joint-simultaneous} (issue #21) is opt-in only — \code{rtr} remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer \code{rtr} there. See \code{validation/joint_simultaneous_step/README.md} §§8-12}
 
 \item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}.}
 
@@ -165,11 +167,15 @@ mantra_fit(
 
 \item{search_project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--search-project}). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit}
 
-\item{population_objective}{A string (\code{--population-objective}). CLI default \code{marginal-integral}. One of \code{marginal-integral}, \code{first-order-gaussian-continuous}. The population objective (issue #305): \code{marginal-integral} (the default; the \code{LaplaceContinuous} or adaptive Gauss-Hermite objective) or \code{first-order-gaussian-continuous}, the first-order Gaussian marginal law, optimized only by \verb{--optimizer full-fisher-rao-trust-region}. A first-order fit is a recovery stage, not a final estimate: it computes no uncertainty and writes a \code{mantra.stage-result} (\code{docs/first-order-recovery.md})}
+\item{population_objective}{A string (\code{--population-objective}). CLI default \code{marginal-integral}. One of \code{marginal-integral}, \code{first-order-gaussian-continuous}, \code{iterative-two-stage-gaussian}. The population objective (issue #305): \code{marginal-integral} (the default; the \code{LaplaceContinuous} or adaptive Gauss-Hermite objective) or \code{first-order-gaussian-continuous}, the first-order Gaussian marginal law, optimized only by \verb{--optimizer full-fisher-rao-trust-region}. A first-order fit is a recovery stage, not a final estimate: it computes no uncertainty and writes a \code{mantra.stage-result} (\code{docs/first-order-recovery.md}). \code{iterative-two-stage-gaussian} is the iterative two-stage recovery stage, run only by \verb{--optimizer iterative-two-stage} (issue #307, \code{docs/iterative-two-stage.md}), whose iterates \code{LaplaceContinuous} evaluates; it too is a recovery stage with no uncertainty}
 
 \item{first_order_information}{A string (\code{--first-order-information}). One of \code{full}, \code{block-diagonal}. The first-order objective's Fisher information: \code{full} (the default) or the experimental \code{block-diagonal} comparator}
 
 \item{fisher_rao_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fisher-rao-request}). The first-order recovery step's declared rules, a JSON \code{FisherRaoTrustRegionPolicy} (step control, radius rules, ratio thresholds, evaluation budget); omitted, the uncalibrated \code{provisional_v0} preset}
+
+\item{its_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--its-request}). The iterative two-stage stage's declared rules, a JSON \code{IterativeTwoStagePolicy} (conditional-maximization steps, fixed-point tolerance, failed-subject policy); omitted, the defaults (issue #307)}
+
+\item{latent_seed}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--latent-seed}). A latent seed (\code{mantra.stage-result}'s \code{header.latent_seed}: whitened modes with the factor they are whitened by, by effect id) to start each subject's first mode search from (issue #307). Every search still runs. What a project's pipeline stage passes on from an iterative two-stage source}
 
 \item{stage_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--stage-request}). A \code{mantra.fit-stage-request/v1alpha1} document: the optimizer and the whole fit configuration of one pipeline stage (issue #305), the form a project's stage attempt runs. It refuses every flag that sets the optimizer or the configuration; runtime policy, held parameters and uncertainty flags still apply}
 

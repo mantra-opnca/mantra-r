@@ -666,6 +666,7 @@ mantra_design_sampling <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param fit_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-report`).
 #' @param threads A whole number (`--threads`).
 #' @param resume A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--resume`). A `points.ndjson` from an earlier run of the same request: its header must record this request, objective and anchor, and its points are verified against the design and reused; only the missing ones are evaluated
@@ -682,6 +683,7 @@ mantra_explore <- function(
     model,
     events,
     request,
+    exclude_zero_variance_records = FALSE,
     fit_report = NULL,
     threads = NULL,
     resume = NULL,
@@ -696,6 +698,7 @@ mantra_explore <- function(
     model = model,
     events = events,
     request = request,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     fit_report = fit_report,
     threads = threads,
     resume = resume,
@@ -721,6 +724,7 @@ mantra_explore <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param fit_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-report`).
 #' @param threads A whole number (`--threads`).
 #' @param output A path the command writes (`--output`).
@@ -734,6 +738,7 @@ mantra_explore_sensitivity <- function(
     model,
     events,
     request,
+    exclude_zero_variance_records = FALSE,
     fit_report = NULL,
     threads = NULL,
     output = NULL,
@@ -745,6 +750,7 @@ mantra_explore_sensitivity <- function(
     model = model,
     events = events,
     request = request,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     fit_report = fit_report,
     threads = threads,
     output = output
@@ -762,8 +768,11 @@ mantra_explore_sensitivity <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
+#' `--exclude-zero-variance-records` (issue #312), on every command that scores the likelihood of a population at the package's starting point
+#'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
 #' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
@@ -780,6 +789,7 @@ mantra_explore_sensitivity <- function(
 mantra_evaluate_population <- function(
     model,
     events,
+    exclude_zero_variance_records = FALSE,
     capture_failures = FALSE,
     unidentifiable_eta_policy = NULL,
     identifiability_threshold = NULL,
@@ -794,6 +804,7 @@ mantra_evaluate_population <- function(
     list(
     model = model,
     events = events,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     capture_failures = capture_failures,
     unidentifiable_eta_policy = unidentifiable_eta_policy,
     identifiability_threshold = identifiability_threshold,
@@ -815,8 +826,11 @@ mantra_evaluate_population <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
+#' `--exclude-zero-variance-records` (issue #312), on every command that scores the likelihood of a population at the package's starting point
+#'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param npde_replicates A whole number (`--npde-replicates`). CLI default `0`.
 #' @param seed A whole number (`--seed`).
 #' @param enable_shash `TRUE` or `FALSE` (`--enable-shash`). CLI default `false`.
@@ -838,6 +852,7 @@ mantra_evaluate_population <- function(
 mantra_diagnostics <- function(
     model,
     events,
+    exclude_zero_variance_records = FALSE,
     npde_replicates = NULL,
     seed = NULL,
     enable_shash = FALSE,
@@ -857,6 +872,7 @@ mantra_diagnostics <- function(
     list(
     model = model,
     events = events,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     npde_replicates = npde_replicates,
     seed = seed,
     enable_shash = enable_shash,
@@ -883,8 +899,11 @@ mantra_diagnostics <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
+#' `--exclude-zero-variance-records` (issue #312), on every command that scores the likelihood of a population at the package's starting point
+#'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param kind A string (`--kind`). CLI default `individual_expected_fim_at_eta_zero`.
 #' @param samples A whole number (`--samples`). CLI default `50`.
 #' @param seed A whole number (`--seed`). CLI default `20260904`.
@@ -899,6 +918,7 @@ mantra_diagnostics <- function(
 mantra_information <- function(
     model,
     events,
+    exclude_zero_variance_records = FALSE,
     kind = NULL,
     samples = NULL,
     seed = NULL,
@@ -911,6 +931,7 @@ mantra_information <- function(
     list(
     model = model,
     events = events,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     kind = kind,
     samples = samples,
     seed = seed,
@@ -1019,8 +1040,11 @@ mantra_classify <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
+#' `--exclude-zero-variance-records` (issue #312), on every command that scores the likelihood of a population at the package's starting point
+#'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -1032,6 +1056,7 @@ mantra_classify <- function(
 mantra_geometry <- function(
     model,
     events,
+    exclude_zero_variance_records = FALSE,
     request = NULL,
     output = NULL,
     solver = NULL,
@@ -1041,6 +1066,7 @@ mantra_geometry <- function(
     list(
     model = model,
     events = events,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     request = request,
     output = output
     ),
@@ -1061,6 +1087,7 @@ mantra_geometry <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param agq_nodes A whole number (`--agq-nodes`). Also evaluate an `N`-node adaptive Gauss-Hermite grid and report the measured `ln(L_N / L_1)` beside each prediction (`N >= 2`)
 #' @param agq_grid_factor A string (`--agq-grid-factor`). One of `lower-cholesky-of-inverse`, `inverse-transpose-cholesky`. The grid factor of the measured grid (see `fit --agq-grid-factor`); the prediction itself does not depend on it
 #' @param threads A whole number (`--threads`).
@@ -1075,6 +1102,7 @@ mantra_geometry <- function(
 mantra_laplace_adequacy <- function(
     model,
     events,
+    exclude_zero_variance_records = FALSE,
     agq_nodes = NULL,
     agq_grid_factor = NULL,
     threads = NULL,
@@ -1087,6 +1115,7 @@ mantra_laplace_adequacy <- function(
     list(
     model = model,
     events = events,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     agq_nodes = agq_nodes,
     agq_grid_factor = agq_grid_factor,
     threads = threads,
@@ -1111,6 +1140,7 @@ mantra_laplace_adequacy <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param fit_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-report`).
 #' @param threads A whole number (`--threads`).
 #' @param output A path the command writes (`--output`).
@@ -1124,6 +1154,7 @@ mantra_identifiability <- function(
     model,
     events,
     request,
+    exclude_zero_variance_records = FALSE,
     fit_report = NULL,
     threads = NULL,
     output = NULL,
@@ -1135,6 +1166,7 @@ mantra_identifiability <- function(
     model = model,
     events = events,
     request = request,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     fit_report = fit_report,
     threads = threads,
     output = output
@@ -1273,6 +1305,7 @@ mantra_sir <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param max_iterations A whole number (`--max-iterations`). CLI default `30`.
 #' @param plateau_objective A string (`--plateau-objective`). CLI default `historical`. One of `historical`, `absolute`, `relative`. Plateau stop's objective-change test: `historical` (the fitter's own: absolute for the trust-region fitters, relative for the others), `absolute` (change < `objective_tolerance`) or `relative` (change < `objective_tolerance * (1 + |objective|)`)
 #' @param plateau_step_gate A string (`--plateau-step-gate`). CLI default `historical`. Trust-region plateau's step-length condition: `historical` (step < 1e-5), `none`, or a bound. Trust-region fitters (`rtr`, `fit-occasion`, `fit-group`, `fit-group-occasion`) only
@@ -1339,6 +1372,7 @@ mantra_sir <- function(
 mantra_fit <- function(
     model,
     events,
+    exclude_zero_variance_records = FALSE,
     max_iterations = NULL,
     plateau_objective = NULL,
     plateau_step_gate = NULL,
@@ -1403,6 +1437,7 @@ mantra_fit <- function(
     list(
     model = model,
     events = events,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     max_iterations = max_iterations,
     plateau_objective = plateau_objective,
     plateau_step_gate = plateau_step_gate,
@@ -1479,6 +1514,7 @@ mantra_fit <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.fit-pipeline-request/v1alpha1` document
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
@@ -1507,6 +1543,7 @@ mantra_fit_pipeline <- function(
     model,
     events,
     request,
+    exclude_zero_variance_records = FALSE,
     eta_optimizer = NULL,
     laplace_gradient_backend = NULL,
     eta_predictor = NULL,
@@ -1533,6 +1570,7 @@ mantra_fit_pipeline <- function(
     model = model,
     events = events,
     request = request,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     eta_optimizer = eta_optimizer,
     laplace_gradient_backend = laplace_gradient_backend,
     eta_predictor = eta_predictor,
@@ -1745,6 +1783,7 @@ mantra_screen_covariates <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param max_iterations A whole number (`--max-iterations`). CLI default `30`.
 #' @param plateau_objective A string (`--plateau-objective`). CLI default `historical`. One of `historical`, `absolute`, `relative`. Plateau stop's objective-change test: `historical` (the fitter's own: absolute for the trust-region fitters, relative for the others), `absolute` (change < `objective_tolerance`) or `relative` (change < `objective_tolerance * (1 + |objective|)`)
 #' @param plateau_step_gate A string (`--plateau-step-gate`). CLI default `historical`. Trust-region plateau's step-length condition: `historical` (step < 1e-5), `none`, or a bound. Trust-region fitters (`rtr`, `fit-occasion`, `fit-group`, `fit-group-occasion`) only
@@ -1777,6 +1816,7 @@ mantra_screen_covariates <- function(
 mantra_fit_occasion <- function(
     model,
     events,
+    exclude_zero_variance_records = FALSE,
     max_iterations = NULL,
     plateau_objective = NULL,
     plateau_step_gate = NULL,
@@ -1807,6 +1847,7 @@ mantra_fit_occasion <- function(
     list(
     model = model,
     events = events,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     max_iterations = max_iterations,
     plateau_objective = plateau_objective,
     plateau_step_gate = plateau_step_gate,
@@ -1850,6 +1891,7 @@ mantra_fit_occasion <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param max_iterations A whole number (`--max-iterations`). CLI default `30`.
 #' @param plateau_objective A string (`--plateau-objective`). CLI default `historical`. One of `historical`, `absolute`, `relative`. Plateau stop's objective-change test: `historical` (the fitter's own: absolute for the trust-region fitters, relative for the others), `absolute` (change < `objective_tolerance`) or `relative` (change < `objective_tolerance * (1 + |objective|)`)
 #' @param plateau_step_gate A string (`--plateau-step-gate`). CLI default `historical`. Trust-region plateau's step-length condition: `historical` (step < 1e-5), `none`, or a bound. Trust-region fitters (`rtr`, `fit-occasion`, `fit-group`, `fit-group-occasion`) only
@@ -1880,6 +1922,7 @@ mantra_fit_occasion <- function(
 mantra_fit_group <- function(
     model,
     events,
+    exclude_zero_variance_records = FALSE,
     max_iterations = NULL,
     plateau_objective = NULL,
     plateau_step_gate = NULL,
@@ -1908,6 +1951,7 @@ mantra_fit_group <- function(
     list(
     model = model,
     events = events,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     max_iterations = max_iterations,
     plateau_objective = plateau_objective,
     plateau_step_gate = plateau_step_gate,
@@ -1947,6 +1991,7 @@ mantra_fit_group <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param max_iterations A whole number (`--max-iterations`). CLI default `30`.
 #' @param plateau_objective A string (`--plateau-objective`). CLI default `historical`. One of `historical`, `absolute`, `relative`. Plateau stop's objective-change test: `historical` (the fitter's own: absolute for the trust-region fitters, relative for the others), `absolute` (change < `objective_tolerance`) or `relative` (change < `objective_tolerance * (1 + |objective|)`)
 #' @param plateau_step_gate A string (`--plateau-step-gate`). CLI default `historical`. Trust-region plateau's step-length condition: `historical` (step < 1e-5), `none`, or a bound. Trust-region fitters (`rtr`, `fit-occasion`, `fit-group`, `fit-group-occasion`) only
@@ -1977,6 +2022,7 @@ mantra_fit_group <- function(
 mantra_fit_group_occasion <- function(
     model,
     events,
+    exclude_zero_variance_records = FALSE,
     max_iterations = NULL,
     plateau_objective = NULL,
     plateau_step_gate = NULL,
@@ -2005,6 +2051,7 @@ mantra_fit_group_occasion <- function(
     list(
     model = model,
     events = events,
+    exclude_zero_variance_records = exclude_zero_variance_records,
     max_iterations = max_iterations,
     plateau_objective = plateau_objective,
     plateau_step_gate = plateau_step_gate,

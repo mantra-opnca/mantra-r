@@ -777,8 +777,9 @@ mantra_explore_sensitivity <- function(
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
 #' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Issue #199: see `Command::Simulate`'s own doc comment
-#' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`, `first-order-conditional-gaussian-continuous`. The population objective to evaluate (issues #305, #222): `marginal-integral` (the conditional modes and `LaplaceContinuous` objective, the default), `first-order-gaussian-continuous` (the Gaussian law linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode): the law's value, exact score and Fisher information, reported as `mantra.first-order-evaluation`
+#' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`, `first-order-conditional-gaussian-continuous`, `prior-moment-gaussian-continuous`. The population objective to evaluate (issues #305, #222): `marginal-integral` (the conditional modes and `LaplaceContinuous` objective, the default), `first-order-gaussian-continuous` (the Gaussian law linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode) or `prior-moment-gaussian-continuous` (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; research pilot, issue #222): the law's value, exact score and Fisher information, reported as `mantra.first-order-evaluation`
 #' @param first_order_information A string (`--first-order-information`). One of `full`, `block-diagonal`. The first-order objective's Fisher information variant: `full` or the experimental `block-diagonal` comparator. Only with `--population-objective first-order-gaussian-continuous`
+#' @param prior_moment_nodes A string (`--prior-moment-nodes`). One of `3`, `5`. The points per dimension of `prior-moment-gaussian-continuous`'s fixed Gauss-Hermite rule (issue #222, research pilot): 3 (the default) or 5
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -796,6 +797,7 @@ mantra_evaluate_population <- function(
     held_request = NULL,
     population_objective = NULL,
     first_order_information = NULL,
+    prior_moment_nodes = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -811,6 +813,7 @@ mantra_evaluate_population <- function(
     held_request = held_request,
     population_objective = population_objective,
     first_order_information = first_order_information,
+    prior_moment_nodes = prior_moment_nodes,
     output = output
     ),
     solver = solver,
@@ -1354,8 +1357,9 @@ mantra_sir <- function(
 #' @param output_trace_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--output-trace-request`). Issue #100: a `mantra.output-trace-request/v1alpha1` document evaluated at the fitted model (fitted estimates, conditional modes from this fit's own evaluation). The report is written into the run bundle beside the request, which it echoes by hash; it needs `--bundle`, and is computed only when asked for
 #' @param search_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-request`). Issue #306: a `mantra.global-search-request/v1alpha1` document, required by the global searches (`--optimizer gage`, `cma-es` or `multistart`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and `gage` and `cma-es` test no gradient; see `docs/global-start.md`. The bundle carries the request and every candidate (`search-archive.ndjson`)
 #' @param search_project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-project`). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit
-#' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`, `first-order-conditional-gaussian-continuous`, `iterative-two-stage-gaussian`. The population objective (issues #305, #222): `marginal-integral` (the default; the `LaplaceContinuous`, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by `--optimizer full-fisher-rao-trust-region`: `first-order-gaussian-continuous` (linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a `mantra.stage-result` (`docs/lower-laplace.md`); it is never an estimate of a marginal objective. `iterative-two-stage-gaussian` is the iterative two-stage recovery stage, run only by `--optimizer iterative-two-stage` (issue #307, `docs/iterative-two-stage.md`), whose iterates `LaplaceContinuous` evaluates; it too is a recovery stage with no uncertainty
+#' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`, `first-order-conditional-gaussian-continuous`, `prior-moment-gaussian-continuous`, `iterative-two-stage-gaussian`. The population objective (issues #305, #222): `marginal-integral` (the default; the `LaplaceContinuous`, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by `--optimizer full-fisher-rao-trust-region`: `first-order-gaussian-continuous` (linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode), or `prior-moment-gaussian-continuous` (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; a research pilot, issue #222, `--prior-moment-nodes`). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a `mantra.stage-result` (`docs/lower-laplace.md`); it is never an estimate of a marginal objective. `iterative-two-stage-gaussian` is the iterative two-stage recovery stage, run only by `--optimizer iterative-two-stage` (issue #307, `docs/iterative-two-stage.md`), whose iterates `LaplaceContinuous` evaluates; it too is a recovery stage with no uncertainty
 #' @param first_order_information A string (`--first-order-information`). One of `full`, `block-diagonal`. The first-order objective's Fisher information: `full` (the default) or the experimental `block-diagonal` comparator
+#' @param prior_moment_nodes A string (`--prior-moment-nodes`). One of `3`, `5`. The points per dimension of `prior-moment-gaussian-continuous`'s fixed Gauss-Hermite rule (issue #222, research pilot): 3 (the default) or 5
 #' @param fisher_rao_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fisher-rao-request`). The first-order recovery step's declared rules, a JSON `FisherRaoTrustRegionPolicy` (step control, radius rules, ratio thresholds, evaluation budget); omitted, the uncalibrated `provisional_v0` preset
 #' @param its_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--its-request`). The iterative two-stage stage's declared rules, a JSON `IterativeTwoStagePolicy` (conditional-maximization steps, fixed-point tolerance, failed-subject policy); omitted, the defaults (issue #307)
 #' @param latent_seed A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--latent-seed`). A latent seed (`mantra.stage-result`'s `header.latent_seed`: whitened modes with the factor they are whitened by, by effect id) to start each subject's first mode search from (issue #307). Every search still runs. What a project's pipeline stage passes on from an iterative two-stage source
@@ -1423,6 +1427,7 @@ mantra_fit <- function(
     search_project = NULL,
     population_objective = NULL,
     first_order_information = NULL,
+    prior_moment_nodes = NULL,
     fisher_rao_request = NULL,
     its_request = NULL,
     latent_seed = NULL,
@@ -1488,6 +1493,7 @@ mantra_fit <- function(
     search_project = search_project,
     population_objective = population_objective,
     first_order_information = first_order_information,
+    prior_moment_nodes = prior_moment_nodes,
     fisher_rao_request = fisher_rao_request,
     its_request = its_request,
     latent_seed = latent_seed,

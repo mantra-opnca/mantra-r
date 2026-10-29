@@ -7,6 +7,7 @@
 mantra_fit(
   model,
   events,
+  exclude_zero_variance_records = FALSE,
   max_iterations = NULL,
   plateau_objective = NULL,
   plateau_step_gate = NULL,
@@ -22,6 +23,7 @@ mantra_fit(
   agq_nodes = NULL,
   agq_grid_factor = NULL,
   max_quadrature_points = NULL,
+  expected_curvature = FALSE,
   saddle_policy = NULL,
   saddle_metric = NULL,
   saddle_scale = NULL,
@@ -56,10 +58,12 @@ mantra_fit(
   search_project = NULL,
   population_objective = NULL,
   first_order_information = NULL,
+  prior_moment_nodes = NULL,
   fisher_rao_request = NULL,
   its_request = NULL,
   latent_seed = NULL,
   stage_request = NULL,
+  population_prior = NULL,
   output = NULL,
   bundle = NULL,
   overwrite = FALSE,
@@ -72,6 +76,8 @@ mantra_fit(
 \item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+
+\item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
 
 \item{max_iterations}{A whole number (\code{--max-iterations}). CLI default \code{30}.}
 
@@ -102,6 +108,8 @@ mantra_fit(
 \item{agq_grid_factor}{A string (\code{--agq-grid-factor}). One of \code{lower-cholesky-of-inverse}, \code{inverse-transpose-cholesky}. The factor \code{A} with \verb{A A^T = H^-1} that scales the adaptive grid (default \code{lower-cholesky-of-inverse}; \code{inverse-transpose-cholesky} is \code{L_H^-T}, the convention of FeRx). A tensor grid is not rotation-invariant, so the two give different finite-\code{n} objectives; compare objective values and likelihood-ratio statistics only at the same node count, factor and random-effect order. Requires \code{--agq-nodes} of at least 2}
 
 \item{max_quadrature_points}{A whole number (\code{--max-quadrature-points}). Refuse an adaptive grid larger than this many nodes per subject (default 100000). A refusal guard only: it never reduces the requested node count}
+
+\item{expected_curvature}{\code{TRUE} or \code{FALSE} (\code{--expected-curvature}). CLI default \code{false}. Fit \code{LaplaceExpectedCurvatureContinuous} (issue #222, \code{docs/lower-laplace.md}): the one-node Laplace term at each subject's exact conditional mode with the conditional Hessian replaced by the expected information \verb{Omega^-1 + sum_j w_j g_j g_j^T}. A separately named objective, not \code{LaplaceContinuous} and no claim of compatibility with any other tool's FOCE-I. Plain single-level subject random effects, the built-in normal family and the log-normal residual, observed records only}
 
 \item{saddle_policy}{A string (\code{--saddle-policy}). One of \code{off}, \code{audit}, \code{escape}. Audit every exit the fit reports as converged for negative observed curvature: \code{audit} reports it; \code{escape} also takes a bounded eigenstep along it at a stationary point and resumes the optimizer, within the fit's one iteration budget}
 
@@ -167,9 +175,11 @@ mantra_fit(
 
 \item{search_project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--search-project}). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit}
 
-\item{population_objective}{A string (\code{--population-objective}). CLI default \code{marginal-integral}. One of \code{marginal-integral}, \code{first-order-gaussian-continuous}, \code{iterative-two-stage-gaussian}. The population objective (issue #305): \code{marginal-integral} (the default; the \code{LaplaceContinuous} or adaptive Gauss-Hermite objective) or \code{first-order-gaussian-continuous}, the first-order Gaussian marginal law, optimized only by \verb{--optimizer full-fisher-rao-trust-region}. A first-order fit is a recovery stage, not a final estimate: it computes no uncertainty and writes a \code{mantra.stage-result} (\code{docs/first-order-recovery.md}). \code{iterative-two-stage-gaussian} is the iterative two-stage recovery stage, run only by \verb{--optimizer iterative-two-stage} (issue #307, \code{docs/iterative-two-stage.md}), whose iterates \code{LaplaceContinuous} evaluates; it too is a recovery stage with no uncertainty}
+\item{population_objective}{A string (\code{--population-objective}). CLI default \code{marginal-integral}. One of \code{marginal-integral}, \code{first-order-gaussian-continuous}, \code{first-order-conditional-gaussian-continuous}, \code{prior-moment-gaussian-continuous}, \code{iterative-two-stage-gaussian}. The population objective (issues #305, #222): \code{marginal-integral} (the default; the \code{LaplaceContinuous}, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by \verb{--optimizer full-fisher-rao-trust-region}: \code{first-order-gaussian-continuous} (linearized at eta = 0) or \code{first-order-conditional-gaussian-continuous} (linearized at each subject's conditional mode), or \code{prior-moment-gaussian-continuous} (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; a research pilot, issue #222, \code{--prior-moment-nodes}). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a \code{mantra.stage-result} (\code{docs/lower-laplace.md}); it is never an estimate of a marginal objective. \code{iterative-two-stage-gaussian} is the iterative two-stage recovery stage, run only by \verb{--optimizer iterative-two-stage} (issue #307, \code{docs/iterative-two-stage.md}), whose iterates \code{LaplaceContinuous} evaluates; it too is a recovery stage with no uncertainty}
 
 \item{first_order_information}{A string (\code{--first-order-information}). One of \code{full}, \code{block-diagonal}. The first-order objective's Fisher information: \code{full} (the default) or the experimental \code{block-diagonal} comparator}
+
+\item{prior_moment_nodes}{A string (\code{--prior-moment-nodes}). One of \code{3}, \code{5}. The points per dimension of \code{prior-moment-gaussian-continuous}'s fixed Gauss-Hermite rule (issue #222, research pilot): 3 (the default) or 5}
 
 \item{fisher_rao_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fisher-rao-request}). The first-order recovery step's declared rules, a JSON \code{FisherRaoTrustRegionPolicy} (step control, radius rules, ratio thresholds, evaluation budget); omitted, the uncalibrated \code{provisional_v0} preset}
 
@@ -178,6 +188,8 @@ mantra_fit(
 \item{latent_seed}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--latent-seed}). A latent seed (\code{mantra.stage-result}'s \code{header.latent_seed}: whitened modes with the factor they are whitened by, by effect id) to start each subject's first mode search from (issue #307). Every search still runs. What a project's pipeline stage passes on from an iterative two-stage source}
 
 \item{stage_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--stage-request}). A \code{mantra.fit-stage-request/v1alpha1} document: the optimizer and the whole fit configuration of one pipeline stage (issue #305), the form a project's stage attempt runs. It refuses every flag that sets the optimizer or the configuration; runtime policy, held parameters and uncertainty flags still apply}
+
+\item{population_prior}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--population-prior}). A \code{mantra.population-prior/v1alpha1} document (issue #202, \code{docs/population-priors.md}): the fit minimizes the objective's negative log-likelihood plus the prior's negative log density, a maximum a posteriori estimate, recorded with both parts. Every catalog optimizer reads it. Its uncertainty report adds \code{posterior_local}; draws, dOFV and SIR are refused. Check a prior first with \verb{mantra prior check}}
 
 \item{output}{A path the command writes (\code{--output}).}
 

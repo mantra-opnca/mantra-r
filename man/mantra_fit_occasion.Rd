@@ -7,6 +7,7 @@
 mantra_fit_occasion(
   model,
   events,
+  exclude_zero_variance_records = FALSE,
   max_iterations = NULL,
   plateau_objective = NULL,
   plateau_step_gate = NULL,
@@ -27,6 +28,7 @@ mantra_fit_occasion(
   uncertainty_draws = NULL,
   uncertainty_d_ofv = FALSE,
   no_uncertainty = FALSE,
+  population_prior = NULL,
   output = NULL,
   bundle = NULL,
   overwrite = FALSE,
@@ -39,6 +41,8 @@ mantra_fit_occasion(
 \item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+
+\item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
 
 \item{max_iterations}{A whole number (\code{--max-iterations}). CLI default \code{30}.}
 
@@ -79,6 +83,8 @@ mantra_fit_occasion(
 \item{uncertainty_d_ofv}{\code{TRUE} or \code{FALSE} (\code{--uncertainty-d-ofv}). CLI default \code{false}.}
 
 \item{no_uncertainty}{\code{TRUE} or \code{FALSE} (\code{--no-uncertainty}). CLI default \code{false}.}
+
+\item{population_prior}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--population-prior}). A \code{mantra.population-prior/v1alpha1} document (issue #202): the fit maximizes the posterior, recorded with the likelihood and prior parts; see \verb{mantra fit --population-prior}}
 
 \item{output}{A path the command writes (\code{--output}).}
 

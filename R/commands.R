@@ -1364,6 +1364,7 @@ mantra_sir <- function(
 #' @param its_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--its-request`). The iterative two-stage stage's declared rules, a JSON `IterativeTwoStagePolicy` (conditional-maximization steps, fixed-point tolerance, failed-subject policy); omitted, the defaults (issue #307)
 #' @param latent_seed A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--latent-seed`). A latent seed (`mantra.stage-result`'s `header.latent_seed`: whitened modes with the factor they are whitened by, by effect id) to start each subject's first mode search from (issue #307). Every search still runs. What a project's pipeline stage passes on from an iterative two-stage source
 #' @param stage_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--stage-request`). A `mantra.fit-stage-request/v1alpha1` document: the optimizer and the whole fit configuration of one pipeline stage (issue #305), the form a project's stage attempt runs. It refuses every flag that sets the optimizer or the configuration; runtime policy, held parameters and uncertainty flags still apply
+#' @param population_prior A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population-prior`). A `mantra.population-prior/v1alpha1` document (issue #202, `docs/population-priors.md`): the fit minimizes the objective's negative log-likelihood plus the prior's negative log density, a maximum a posteriori estimate, recorded with both parts. Every catalog optimizer reads it. Its uncertainty report adds `posterior_local`; draws, dOFV and SIR are refused. Check a prior first with `mantra prior check`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -1432,6 +1433,7 @@ mantra_fit <- function(
     its_request = NULL,
     latent_seed = NULL,
     stage_request = NULL,
+    population_prior = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -1498,6 +1500,7 @@ mantra_fit <- function(
     its_request = its_request,
     latent_seed = latent_seed,
     stage_request = stage_request,
+    population_prior = population_prior,
     output = output,
     bundle = bundle,
     overwrite = overwrite
@@ -1810,6 +1813,7 @@ mantra_screen_covariates <- function(
 #' @param uncertainty_draws A integer, or `TRUE` for the bare flag (`--uncertainty-draws`). Draw this many parameter samples; the flag alone draws 1000
 #' @param uncertainty_d_ofv `TRUE` or `FALSE` (`--uncertainty-d-ofv`). CLI default `false`.
 #' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`.
+#' @param population_prior A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population-prior`). A `mantra.population-prior/v1alpha1` document (issue #202): the fit maximizes the posterior, recorded with the likelihood and prior parts; see `mantra fit --population-prior`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -1843,6 +1847,7 @@ mantra_fit_occasion <- function(
     uncertainty_draws = NULL,
     uncertainty_d_ofv = FALSE,
     no_uncertainty = FALSE,
+    population_prior = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -1874,6 +1879,7 @@ mantra_fit_occasion <- function(
     uncertainty_draws = uncertainty_draws,
     uncertainty_d_ofv = uncertainty_d_ofv,
     no_uncertainty = no_uncertainty,
+    population_prior = population_prior,
     output = output,
     bundle = bundle,
     overwrite = overwrite
@@ -1916,6 +1922,7 @@ mantra_fit_occasion <- function(
 #' @param uncertainty_draws A integer, or `TRUE` for the bare flag (`--uncertainty-draws`). Draw this many parameter samples; the flag alone draws 1000
 #' @param uncertainty_d_ofv `TRUE` or `FALSE` (`--uncertainty-d-ofv`). CLI default `false`.
 #' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`.
+#' @param population_prior A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population-prior`). A `mantra.population-prior/v1alpha1` document (issue #202): the fit maximizes the posterior, recorded with the likelihood and prior parts; see `mantra fit --population-prior`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -1947,6 +1954,7 @@ mantra_fit_group <- function(
     uncertainty_draws = NULL,
     uncertainty_d_ofv = FALSE,
     no_uncertainty = FALSE,
+    population_prior = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -1976,6 +1984,7 @@ mantra_fit_group <- function(
     uncertainty_draws = uncertainty_draws,
     uncertainty_d_ofv = uncertainty_d_ofv,
     no_uncertainty = no_uncertainty,
+    population_prior = population_prior,
     output = output,
     bundle = bundle,
     overwrite = overwrite
@@ -2016,6 +2025,7 @@ mantra_fit_group <- function(
 #' @param uncertainty_draws A integer, or `TRUE` for the bare flag (`--uncertainty-draws`). Draw this many parameter samples; the flag alone draws 1000
 #' @param uncertainty_d_ofv `TRUE` or `FALSE` (`--uncertainty-d-ofv`). CLI default `false`.
 #' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`.
+#' @param population_prior A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population-prior`). A `mantra.population-prior/v1alpha1` document (issue #202): the fit maximizes the posterior, recorded with the likelihood and prior parts; see `mantra fit --population-prior`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -2047,6 +2057,7 @@ mantra_fit_group_occasion <- function(
     uncertainty_draws = NULL,
     uncertainty_d_ofv = FALSE,
     no_uncertainty = FALSE,
+    population_prior = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -2076,6 +2087,7 @@ mantra_fit_group_occasion <- function(
     uncertainty_draws = uncertainty_draws,
     uncertainty_d_ofv = uncertainty_d_ofv,
     no_uncertainty = no_uncertainty,
+    population_prior = population_prior,
     output = output,
     bundle = bundle,
     overwrite = overwrite
@@ -4258,6 +4270,171 @@ mantra_frem_predict <- function(
     request = request,
     fit_result = fit_result,
     uncertainty = uncertainty,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Resolve a population prior against a model and report each factor
+#'
+#' Runs `mantra prior check` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Resolve a `mantra.population-prior/v1alpha1` document against a model, every refusal applied, and report each factor: the chart coordinates it reads, its measure, its family's numbers with every dispersion converted, its value at the model's own point and, for an inverse-Wishart, the mode, mean (where it exists) and `E[Omega^-1]^-1` of its matrix under its declared convention (`nwpri`: `Psi = df * omega_p`; `mode`: `Psi = (df + q + 1) * matrix`)
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The prior document
+#' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). A held-parameter request, as the fit will declare it
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_prior_check`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"prior check"`.
+#' @export
+mantra_prior_check <- function(
+    model,
+    request,
+    held_request = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("prior check",
+    list(
+    model = model,
+    request = request,
+    held_request = held_request,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Simulate what a population prior implies for the data
+#'
+#' Runs `mantra prior predictive` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Prior-predictive simulation: `--replicates` draws of the prior's coordinates (every other population parameter at the model's value), each simulated as one stochastic replicate of the events' design. An improper (`flat`) prior has no draws and is refused
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
+#' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`).
+#' @param replicates A whole number (`--replicates`). CLI default `100`.
+#' @param seed A whole number (`--seed`). CLI default `20261028`.
+#' @param no_residual_noise `TRUE` or `FALSE` (`--no-residual-noise`). CLI default `false`. Simulate the predictions without residual noise
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_prior_predictive`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"prior predictive"`.
+#' @export
+mantra_prior_predictive <- function(
+    model,
+    events,
+    request,
+    held_request = NULL,
+    replicates = NULL,
+    seed = NULL,
+    no_residual_noise = FALSE,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("prior predictive",
+    list(
+    model = model,
+    events = events,
+    request = request,
+    held_request = held_request,
+    replicates = replicates,
+    seed = seed,
+    no_residual_noise = no_residual_noise,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Make a population prior from an earlier fit, by digest
+#'
+#' Runs `mantra prior from-fit` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Make a prior from an earlier fit (`docs/population-priors.md` section 9): a verified run bundle, or a project attempt read by the digests its run record names. The fit's estimate is the centre and its qualified uncertainty report's marginal covariance the spread, for the parameters `--map` declares (identical names still declared); a covariance unit takes the estimate as its centre and the caller's degrees of freedom. Every conversion choice is recorded in the document's provenance, and the document is checked against `--model`, the model the fit that reads it will be of
+#'
+#' @param bundle A path the command writes (positional). Required. A run bundle directory written by `mantra fit` with its uncertainty; or omit and give `--project` and `--attempt`
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model`). Required. The model package the prior will be read with
+#' @param transport A string (`--transport`). Required. One of `chart`, `natural`. `chart` (the report's coordinate covariance, a chart-measure Gaussian) or `natural` (the delta-method natural covariance, a lossy re-expression)
+#' @param data_overlap A string (`--data-overlap`). Required. One of `none`, `disjoint-subjects`, `unknown`. The caller's statement of how the source's subjects relate to the destination's
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`).
+#' @param attempt A string (`--attempt`).
+#' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). A held-parameter request, as the fit that reads the prior will declare it
+#' @param map A string (several allowed) (`--map`). `SOURCE=TARGET`, one per fixed-effect or residual parameter carried
+#' @param omega A string (several allowed) (`--omega`). `SOURCE_EFFECTS=TARGET_EFFECTS` (comma-separated effect ids), one per covariance unit, each with its `--omega-df`
+#' @param omega_df A number (several allowed) (`--omega-df`). The degrees of freedom of each `--omega`, in order: the caller's, never inferred
+#' @param omega_center A string (`--omega-center`). CLI default `nwpri`. One of `nwpri`, `mode`. How an estimated covariance is read as an inverse-Wishart's matrix
+#' @param precision_multiplier A number (`--precision-multiplier`). Multiplies the Gaussian's precision (`> 0`)
+#' @param allow_unqualified `TRUE` or `FALSE` (`--allow-unqualified`). CLI default `false`. Accept an unqualified or ridged uncertainty report (recorded)
+#' @param source_posterior_as_prior `TRUE` or `FALSE` (`--source-posterior-as-prior`). CLI default `false`. The source was itself prior-informed: take its local posterior as the new prior
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_prior_from_fit`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"prior from-fit"`.
+#' @export
+mantra_prior_from_fit <- function(
+    bundle,
+    model,
+    transport,
+    data_overlap,
+    project = NULL,
+    attempt = NULL,
+    held_request = NULL,
+    map = NULL,
+    omega = NULL,
+    omega_df = NULL,
+    omega_center = NULL,
+    precision_multiplier = NULL,
+    allow_unqualified = FALSE,
+    source_posterior_as_prior = FALSE,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("prior from-fit",
+    list(
+    bundle = bundle,
+    model = model,
+    transport = transport,
+    data_overlap = data_overlap,
+    project = project,
+    attempt = attempt,
+    held_request = held_request,
+    map = map,
+    omega = omega,
+    omega_df = omega_df,
+    omega_center = omega_center,
+    precision_multiplier = precision_multiplier,
+    allow_unqualified = allow_unqualified,
+    source_posterior_as_prior = source_posterior_as_prior,
     output = output
     ),
     solver = solver,

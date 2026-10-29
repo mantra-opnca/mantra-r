@@ -7,6 +7,7 @@
 mantra_diagnostics(
   model,
   events,
+  exclude_zero_variance_records = FALSE,
   npde_replicates = NULL,
   seed = NULL,
   enable_shash = FALSE,
@@ -28,6 +29,8 @@ mantra_diagnostics(
 \item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+
+\item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
 
 \item{npde_replicates}{A whole number (\code{--npde-replicates}). CLI default \code{0}.}
 
@@ -66,6 +69,9 @@ A \code{mantra_result} of class \code{mantra_diagnostics}; see \code{\link[=mant
 Runs \verb{mantra diagnostics} in process: the CLI's own parser and command, so the report
 is the one the CLI writes for \code{--output}, and a bundle the one it writes for \code{--bundle}.
 An argument left \code{NULL} keeps the CLI's default.
+}
+\details{
+\code{--exclude-zero-variance-records} (issue #312), on every command that scores the likelihood of a population at the package's starting point
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"diagnostics"}.

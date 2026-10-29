@@ -7,12 +7,14 @@
 mantra_evaluate_population(
   model,
   events,
+  exclude_zero_variance_records = FALSE,
   capture_failures = FALSE,
   unidentifiable_eta_policy = NULL,
   identifiability_threshold = NULL,
   held_request = NULL,
   population_objective = NULL,
   first_order_information = NULL,
+  prior_moment_nodes = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -24,6 +26,8 @@ mantra_evaluate_population(
 
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
+\item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
+
 \item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}.}
 
 \item{unidentifiable_eta_policy}{A string (\code{--unidentifiable-eta-policy}). CLI default \code{ignore}. One of \code{ignore}, \code{shrink-to-prior-mean}, \code{strict-error}.}
@@ -32,9 +36,11 @@ mantra_evaluate_population(
 
 \item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Simulate}'s own doc comment}
 
-\item{population_objective}{A string (\code{--population-objective}). CLI default \code{marginal-integral}. One of \code{marginal-integral}, \code{first-order-gaussian-continuous}. The population objective to evaluate (issue #305): \code{marginal-integral} (the conditional modes and \code{LaplaceContinuous} objective, the default) or \code{first-order-gaussian-continuous} (the first-order Gaussian marginal law's value, exact score and Fisher information, reported as \code{mantra.first-order-evaluation})}
+\item{population_objective}{A string (\code{--population-objective}). CLI default \code{marginal-integral}. One of \code{marginal-integral}, \code{first-order-gaussian-continuous}, \code{first-order-conditional-gaussian-continuous}, \code{prior-moment-gaussian-continuous}. The population objective to evaluate (issues #305, #222): \code{marginal-integral} (the conditional modes and \code{LaplaceContinuous} objective, the default), \code{first-order-gaussian-continuous} (the Gaussian law linearized at eta = 0) or \code{first-order-conditional-gaussian-continuous} (linearized at each subject's conditional mode) or \code{prior-moment-gaussian-continuous} (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; research pilot, issue #222): the law's value, exact score and Fisher information, reported as \code{mantra.first-order-evaluation}}
 
 \item{first_order_information}{A string (\code{--first-order-information}). One of \code{full}, \code{block-diagonal}. The first-order objective's Fisher information variant: \code{full} or the experimental \code{block-diagonal} comparator. Only with \verb{--population-objective first-order-gaussian-continuous}}
+
+\item{prior_moment_nodes}{A string (\code{--prior-moment-nodes}). One of \code{3}, \code{5}. The points per dimension of \code{prior-moment-gaussian-continuous}'s fixed Gauss-Hermite rule (issue #222, research pilot): 3 (the default) or 5}
 
 \item{output}{A path the command writes (\code{--output}).}
 
@@ -51,6 +57,9 @@ A \code{mantra_result} of class \code{mantra_evaluate_population}; see \code{\li
 Runs \verb{mantra evaluate-population} in process: the CLI's own parser and command, so the report
 is the one the CLI writes for \code{--output}, and a bundle the one it writes for \code{--bundle}.
 An argument left \code{NULL} keeps the CLI's default.
+}
+\details{
+\code{--exclude-zero-variance-records} (issue #312), on every command that scores the likelihood of a population at the package's starting point
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"evaluate-population"}.

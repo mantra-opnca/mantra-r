@@ -64,6 +64,9 @@ mantra_fit(
   latent_seed = NULL,
   stage_request = NULL,
   population_prior = NULL,
+  inner_treatment = NULL,
+  inexact_inner_max_iterations = NULL,
+  logdet_finite_difference_step = NULL,
   output = NULL,
   bundle = NULL,
   overwrite = FALSE,
@@ -83,7 +86,7 @@ mantra_fit(
 
 \item{plateau_objective}{A string (\code{--plateau-objective}). CLI default \code{historical}. One of \code{historical}, \code{absolute}, \code{relative}. Plateau stop's objective-change test: \code{historical} (the fitter's own: absolute for the trust-region fitters, relative for the others), \code{absolute} (change < \code{objective_tolerance}) or \code{relative} (change < \verb{objective_tolerance * (1 + |objective|)})}
 
-\item{plateau_step_gate}{A string (\code{--plateau-step-gate}). CLI default \code{historical}. Trust-region plateau's step-length condition: \code{historical} (step < 1e-5), \code{none}, or a bound. Trust-region fitters (\code{rtr}, \code{fit-occasion}, \code{fit-group}, \code{fit-group-occasion}) only}
+\item{plateau_step_gate}{A string (\code{--plateau-step-gate}). CLI default \code{historical}. Trust-region plateau's step-length condition: \code{historical} (step < 1e-5), \code{none}, or a bound. Trust-region fitters (\code{rtr}, on a plan of any latent structure) only}
 
 \item{acceptance_ratio}{A number (\code{--acceptance-ratio}). Trust-region step acceptance: a step is taken when the actual-to-predicted reduction exceeds this (default 1e-4). Must be in [0, 0.25)}
 
@@ -190,6 +193,12 @@ mantra_fit(
 \item{stage_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--stage-request}). A \code{mantra.fit-stage-request/v1alpha1} document: the optimizer and the whole fit configuration of one pipeline stage (issue #305), the form a project's stage attempt runs. It refuses every flag that sets the optimizer or the configuration; runtime policy, held parameters and uncertainty flags still apply}
 
 \item{population_prior}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--population-prior}). A \code{mantra.population-prior/v1alpha1} document (issue #202, \code{docs/population-priors.md}): the fit minimizes the objective's negative log-likelihood plus the prior's negative log density, a maximum a posteriori estimate, recorded with both parts. Every catalog optimizer reads it. Its uncertainty report adds \code{posterior_local}; draws, dOFV and SIR are refused. Check a prior first with \verb{mantra prior check}}
+
+\item{inner_treatment}{A string (\code{--inner-treatment}). One of \code{cold-start}, \code{warm-start}, \code{warm-start-with-predictor}, \code{inexact-inner}. Issue #185: how the occasion-level fit (a plan with an occasion-level block, fitted by \code{rtr}'s occasion trust-region fitter) searches each subject's \verb{[eta; kappa]} mode: \code{warm-start-with-predictor} (the default), \code{warm-start}, \code{cold-start}, or \code{inexact-inner} (a capped search, \code{--inexact-inner-max-iterations}, default 1). Refused for a plan without an occasion-level block. See \code{validation/iov_fitting/README.md}}
+
+\item{inexact_inner_max_iterations}{A whole number (\code{--inexact-inner-max-iterations}). The mode-search cap of \verb{--inner-treatment inexact-inner}; refused without it}
+
+\item{logdet_finite_difference_step}{A number (\code{--logdet-finite-difference-step}). Issue #185: the central finite-difference step of the Laplace log-determinant's gradient in the occasion- and group-level fits (default 1e-4; the occasion fit differences along the mode's linearized path, issue #257). Refused for a single-level plan}
 
 \item{output}{A path the command writes (\code{--output}).}
 

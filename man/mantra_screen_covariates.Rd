@@ -34,7 +34,7 @@ mantra_screen_covariates(
 
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
-\item{fit_result}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit-result}). Required. The fitted null: the result of \verb{mantra fit} (under \code{LaplaceContinuous} or \code{AdaptiveGaussHermiteContinuous}), \code{fit-occasion}, \code{fit-group} or \code{fit-group-occasion}, read as whichever it is. Every candidate is scored at it, under its own objective}
+\item{fit_result}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit-result}). Required. The fitted null: the result of \verb{mantra fit} on a plan of any latent structure (a single-level one under \code{LaplaceContinuous} or \code{AdaptiveGaussHermiteContinuous}), read by its \code{latent_structure} tag. Every candidate is scored at it, under its own objective}
 
 \item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required.}
 

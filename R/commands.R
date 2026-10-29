@@ -1311,7 +1311,7 @@ mantra_sir <- function(
 #' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param max_iterations A whole number (`--max-iterations`). CLI default `30`.
 #' @param plateau_objective A string (`--plateau-objective`). CLI default `historical`. One of `historical`, `absolute`, `relative`. Plateau stop's objective-change test: `historical` (the fitter's own: absolute for the trust-region fitters, relative for the others), `absolute` (change < `objective_tolerance`) or `relative` (change < `objective_tolerance * (1 + |objective|)`)
-#' @param plateau_step_gate A string (`--plateau-step-gate`). CLI default `historical`. Trust-region plateau's step-length condition: `historical` (step < 1e-5), `none`, or a bound. Trust-region fitters (`rtr`, `fit-occasion`, `fit-group`, `fit-group-occasion`) only
+#' @param plateau_step_gate A string (`--plateau-step-gate`). CLI default `historical`. Trust-region plateau's step-length condition: `historical` (step < 1e-5), `none`, or a bound. Trust-region fitters (`rtr`, on a plan of any latent structure) only
 #' @param acceptance_ratio A number (`--acceptance-ratio`). Trust-region step acceptance: a step is taken when the actual-to-predicted reduction exceeds this (default 1e-4). Must be in \[0, 0.25)
 #' @param radius_min A number (`--radius-min`). Smallest trust-region radius (default 1e-12)
 #' @param radius_max A number (`--radius-max`). Largest trust-region radius (default 100)
@@ -1365,6 +1365,9 @@ mantra_sir <- function(
 #' @param latent_seed A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--latent-seed`). A latent seed (`mantra.stage-result`'s `header.latent_seed`: whitened modes with the factor they are whitened by, by effect id) to start each subject's first mode search from (issue #307). Every search still runs. What a project's pipeline stage passes on from an iterative two-stage source
 #' @param stage_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--stage-request`). A `mantra.fit-stage-request/v1alpha1` document: the optimizer and the whole fit configuration of one pipeline stage (issue #305), the form a project's stage attempt runs. It refuses every flag that sets the optimizer or the configuration; runtime policy, held parameters and uncertainty flags still apply
 #' @param population_prior A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population-prior`). A `mantra.population-prior/v1alpha1` document (issue #202, `docs/population-priors.md`): the fit minimizes the objective's negative log-likelihood plus the prior's negative log density, a maximum a posteriori estimate, recorded with both parts. Every catalog optimizer reads it. Its uncertainty report adds `posterior_local`; draws, dOFV and SIR are refused. Check a prior first with `mantra prior check`
+#' @param inner_treatment A string (`--inner-treatment`). One of `cold-start`, `warm-start`, `warm-start-with-predictor`, `inexact-inner`. Issue #185: how the occasion-level fit (a plan with an occasion-level block, fitted by `rtr`'s occasion trust-region fitter) searches each subject's `[eta; kappa]` mode: `warm-start-with-predictor` (the default), `warm-start`, `cold-start`, or `inexact-inner` (a capped search, `--inexact-inner-max-iterations`, default 1). Refused for a plan without an occasion-level block. See `validation/iov_fitting/README.md`
+#' @param inexact_inner_max_iterations A whole number (`--inexact-inner-max-iterations`). The mode-search cap of `--inner-treatment inexact-inner`; refused without it
+#' @param logdet_finite_difference_step A number (`--logdet-finite-difference-step`). Issue #185: the central finite-difference step of the Laplace log-determinant's gradient in the occasion- and group-level fits (default 1e-4; the occasion fit differences along the mode's linearized path, issue #257). Refused for a single-level plan
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -1434,6 +1437,9 @@ mantra_fit <- function(
     latent_seed = NULL,
     stage_request = NULL,
     population_prior = NULL,
+    inner_treatment = NULL,
+    inexact_inner_max_iterations = NULL,
+    logdet_finite_difference_step = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -1501,6 +1507,9 @@ mantra_fit <- function(
     latent_seed = latent_seed,
     stage_request = stage_request,
     population_prior = population_prior,
+    inner_treatment = inner_treatment,
+    inexact_inner_max_iterations = inexact_inner_max_iterations,
+    logdet_finite_difference_step = logdet_finite_difference_step,
     output = output,
     bundle = bundle,
     overwrite = overwrite
@@ -1707,7 +1716,7 @@ mantra_screen_models <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
-#' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required. The fitted null: the result of `mantra fit` (under `LaplaceContinuous` or `AdaptiveGaussHermiteContinuous`), `fit-occasion`, `fit-group` or `fit-group-occasion`, read as whichever it is. Every candidate is scored at it, under its own objective
+#' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required. The fitted null: the result of `mantra fit` on a plan of any latent structure (a single-level one under `LaplaceContinuous` or `AdaptiveGaussHermiteContinuous`), read by its `latent_structure` tag. Every candidate is scored at it, under its own objective
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`. An explicit value is never overridden
@@ -1771,323 +1780,6 @@ mantra_screen_covariates <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
-    output = output,
-    bundle = bundle,
-    overwrite = overwrite
-    ),
-    solver = solver,
-    solver_telemetry = solver_telemetry,
-    progress = progress,
-    call = sys.call()
-  )
-}
-
-#' Fit a model with occasion-level random effects
-#'
-#' Runs `mantra fit-occasion` in process: the CLI's own parser and command, so the report
-#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
-#' An argument left `NULL` keeps the CLI's default.
-#'
-#' Fit a model with an occasion-level random-effect block (issue #52 Stage 4), via the experimental occasion-aware trust-region fitter. Not `mantra fit`'s `--optimizer` surface: `fit_trust_region_occasion_experimental`'s result is not `FitResult`-shaped, and its closure is fixed to the exact `joint_laplace` latent treatment (the only one its gradient is mathematically valid under). Parameter uncertainty is estimated via `estimate_occasion_parameter_uncertainty`/`OccasionMetricField` — an expected-information metric (not an observed-Hessian one; see `OccasionExperimentalMetricKind`'s doc comment for why), dense (cross-information included) among Omega, Pi, and residual. See `validation/iov_uncertainty/README.md`
-#'
-#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
-#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
-#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
-#' @param max_iterations A whole number (`--max-iterations`). CLI default `30`.
-#' @param plateau_objective A string (`--plateau-objective`). CLI default `historical`. One of `historical`, `absolute`, `relative`. Plateau stop's objective-change test: `historical` (the fitter's own: absolute for the trust-region fitters, relative for the others), `absolute` (change < `objective_tolerance`) or `relative` (change < `objective_tolerance * (1 + |objective|)`)
-#' @param plateau_step_gate A string (`--plateau-step-gate`). CLI default `historical`. Trust-region plateau's step-length condition: `historical` (step < 1e-5), `none`, or a bound. Trust-region fitters (`rtr`, `fit-occasion`, `fit-group`, `fit-group-occasion`) only
-#' @param acceptance_ratio A number (`--acceptance-ratio`). Trust-region step acceptance: a step is taken when the actual-to-predicted reduction exceeds this (default 1e-4). Must be in \[0, 0.25)
-#' @param radius_min A number (`--radius-min`). Smallest trust-region radius (default 1e-12)
-#' @param radius_max A number (`--radius-max`). Largest trust-region radius (default 100)
-#' @param armijo_c1 A number (`--armijo-c1`). Armijo sufficient-decrease constant of the line-search optimizers: a step is taken when it delivers at least this fraction of the decrease its gradient predicts (default 1e-2; the value before issue #278 was 1e-4, which accepts a step however long it is)
-#' @param armijo_backtrack A number (`--armijo-backtrack`). Factor a rejected line-search step is multiplied by (default 0.5)
-#' @param armijo_max_trials A whole number (`--armijo-max-trials`). Trials before a line search gives up (default 20 for natural-gradient, fisher and euclidean; 25 for bfgs, lbfgs and rbfgs)
-#' @param conditional_hessian_stop_below A number (`--conditional-hessian-stop-below`). End the fit, not converged, at the first point where a subject's (or group's) conditional Hessian has a prior-whitened eigenvalue under this (issue #271). Off by default: the fit's `conditional_hessian_audit` reports such a block either way, and stopping on it saves iterations without changing the estimates. Costs one exact Hessian per block per iteration
-#' @param conditional_hessian_flag_below A number (`--conditional-hessian-flag-below`). Report a Laplace block (a subject, or a group for the group fitters) as nearly singular when the smallest eigenvalue of its prior-whitened conditional Hessian is below this (1: the data say nothing about a direction; below 1: the data term is not concave at the mode; 0: the Hessian is singular). The fit's `conditional_hessian_audit` names the blocks. It changes what is reported, never the fit. A large value lists every block
-#' @param covariance_pivot_floor A number (`--covariance-pivot-floor`). How far the fit follows a random-effect covariance toward singular: a trial point is refused when a Cholesky pivot of Omega, Pi, Rho or a group covariance is at or below this fraction of its variance (default 1e-14, where the covariance stops being positive definite as a matrix; 0 follows a pivot until it is no longer a positive number). A fit that meets it says so in its trace and boundary diagnostics
-#' @param inner_treatment A string (`--inner-treatment`). CLI default `warm-start-with-predictor`. One of `cold-start`, `warm-start`, `warm-start-with-predictor`, `inexact-inner`.
-#' @param inexact_inner_max_iterations A whole number (`--inexact-inner-max-iterations`). CLI default `1`.
-#' @param logdet_finite_difference_step A number (`--logdet-finite-difference-step`). CLI default `0.0001`.
-#' @param threads A whole number (`--threads`).
-#' @param uncertainty_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--uncertainty-request`).
-#' @param uncertainty_draws A integer, or `TRUE` for the bare flag (`--uncertainty-draws`). Draw this many parameter samples; the flag alone draws 1000
-#' @param uncertainty_d_ofv `TRUE` or `FALSE` (`--uncertainty-d-ofv`). CLI default `false`.
-#' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`.
-#' @param population_prior A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population-prior`). A `mantra.population-prior/v1alpha1` document (issue #202): the fit maximizes the posterior, recorded with the likelihood and prior parts; see `mantra fit --population-prior`
-#' @param output A path the command writes (`--output`).
-#' @param bundle A path the command writes (`--bundle`).
-#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
-#' @param solver Generic ODE solver settings from [mantra_solver()].
-#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
-#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
-#' @return A `mantra_result` of class `mantra_fit_occasion`; see [mantra_run()].
-#' @seealso [mantra_cli_help()] with `"fit-occasion"`.
-#' @export
-mantra_fit_occasion <- function(
-    model,
-    events,
-    exclude_zero_variance_records = FALSE,
-    max_iterations = NULL,
-    plateau_objective = NULL,
-    plateau_step_gate = NULL,
-    acceptance_ratio = NULL,
-    radius_min = NULL,
-    radius_max = NULL,
-    armijo_c1 = NULL,
-    armijo_backtrack = NULL,
-    armijo_max_trials = NULL,
-    conditional_hessian_stop_below = NULL,
-    conditional_hessian_flag_below = NULL,
-    covariance_pivot_floor = NULL,
-    inner_treatment = NULL,
-    inexact_inner_max_iterations = NULL,
-    logdet_finite_difference_step = NULL,
-    threads = NULL,
-    uncertainty_request = NULL,
-    uncertainty_draws = NULL,
-    uncertainty_d_ofv = FALSE,
-    no_uncertainty = FALSE,
-    population_prior = NULL,
-    output = NULL,
-    bundle = NULL,
-    overwrite = FALSE,
-    solver = NULL,
-    solver_telemetry = NULL,
-    progress = NULL) {
-  mantra_run("fit-occasion",
-    list(
-    model = model,
-    events = events,
-    exclude_zero_variance_records = exclude_zero_variance_records,
-    max_iterations = max_iterations,
-    plateau_objective = plateau_objective,
-    plateau_step_gate = plateau_step_gate,
-    acceptance_ratio = acceptance_ratio,
-    radius_min = radius_min,
-    radius_max = radius_max,
-    armijo_c1 = armijo_c1,
-    armijo_backtrack = armijo_backtrack,
-    armijo_max_trials = armijo_max_trials,
-    conditional_hessian_stop_below = conditional_hessian_stop_below,
-    conditional_hessian_flag_below = conditional_hessian_flag_below,
-    covariance_pivot_floor = covariance_pivot_floor,
-    inner_treatment = inner_treatment,
-    inexact_inner_max_iterations = inexact_inner_max_iterations,
-    logdet_finite_difference_step = logdet_finite_difference_step,
-    threads = threads,
-    uncertainty_request = uncertainty_request,
-    uncertainty_draws = uncertainty_draws,
-    uncertainty_d_ofv = uncertainty_d_ofv,
-    no_uncertainty = no_uncertainty,
-    population_prior = population_prior,
-    output = output,
-    bundle = bundle,
-    overwrite = overwrite
-    ),
-    solver = solver,
-    solver_telemetry = solver_telemetry,
-    progress = progress,
-    call = sys.call()
-  )
-}
-
-#' Fit a model with group-level random effects
-#'
-#' Runs `mantra fit-group` in process: the CLI's own parser and command, so the report
-#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
-#' An argument left `NULL` keeps the CLI's default.
-#'
-#' Fits a model with a group-level random-effect block (issue #81 axis 1) — a random effect shared *above* subject (e.g. one draw per study/site in a meta-analysis), not the within-subject occasion/period nesting `fit-occasion` handles. Experimental, mirroring `fit-occasion`'s own status: its result is not `FitResult`-shaped and its closure is fixed to the exact group-hub joint-Laplace latent treatment.
-#' 
-#' A single, unparented tier (phase 4b-ii-E) estimates parameter uncertainty via `estimate_group_parameter_uncertainty`/`GroupMetricField` (phase 4b-ii-D) — an expected-information metric, dense (cross-information included) among Omega, Sigma_group, and residual — and supports `--bundle`. A genuine chain deeper than one tier (item D1 production support) fits and estimates uncertainty via the same command and flags, backed by `estimate_group_chain_parameter_uncertainty`/`GroupChainMetricField`, which now supports the same conditional-mode fixed-effect fallback, Monte Carlo score path, and `ConnectionAware` draws the single-tier module has (items A/B and the Riemannian connection, ported to the chain) — and carries item D1/RQ6's own decision-gate caveat: the middle tier's own variance estimate does not reliably shrink in bias with more studies the way the single-tier case's does (`validation/nested_random_effects/README.md`). A forest of unrelated root tiers is rejected by name — only a single tree is supported at any depth.
-#'
-#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
-#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
-#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
-#' @param max_iterations A whole number (`--max-iterations`). CLI default `30`.
-#' @param plateau_objective A string (`--plateau-objective`). CLI default `historical`. One of `historical`, `absolute`, `relative`. Plateau stop's objective-change test: `historical` (the fitter's own: absolute for the trust-region fitters, relative for the others), `absolute` (change < `objective_tolerance`) or `relative` (change < `objective_tolerance * (1 + |objective|)`)
-#' @param plateau_step_gate A string (`--plateau-step-gate`). CLI default `historical`. Trust-region plateau's step-length condition: `historical` (step < 1e-5), `none`, or a bound. Trust-region fitters (`rtr`, `fit-occasion`, `fit-group`, `fit-group-occasion`) only
-#' @param acceptance_ratio A number (`--acceptance-ratio`). Trust-region step acceptance: a step is taken when the actual-to-predicted reduction exceeds this (default 1e-4). Must be in \[0, 0.25)
-#' @param radius_min A number (`--radius-min`). Smallest trust-region radius (default 1e-12)
-#' @param radius_max A number (`--radius-max`). Largest trust-region radius (default 100)
-#' @param armijo_c1 A number (`--armijo-c1`). Armijo sufficient-decrease constant of the line-search optimizers: a step is taken when it delivers at least this fraction of the decrease its gradient predicts (default 1e-2; the value before issue #278 was 1e-4, which accepts a step however long it is)
-#' @param armijo_backtrack A number (`--armijo-backtrack`). Factor a rejected line-search step is multiplied by (default 0.5)
-#' @param armijo_max_trials A whole number (`--armijo-max-trials`). Trials before a line search gives up (default 20 for natural-gradient, fisher and euclidean; 25 for bfgs, lbfgs and rbfgs)
-#' @param conditional_hessian_stop_below A number (`--conditional-hessian-stop-below`). End the fit, not converged, at the first point where a subject's (or group's) conditional Hessian has a prior-whitened eigenvalue under this (issue #271). Off by default: the fit's `conditional_hessian_audit` reports such a block either way, and stopping on it saves iterations without changing the estimates. Costs one exact Hessian per block per iteration
-#' @param conditional_hessian_flag_below A number (`--conditional-hessian-flag-below`). Report a Laplace block (a subject, or a group for the group fitters) as nearly singular when the smallest eigenvalue of its prior-whitened conditional Hessian is below this (1: the data say nothing about a direction; below 1: the data term is not concave at the mode; 0: the Hessian is singular). The fit's `conditional_hessian_audit` names the blocks. It changes what is reported, never the fit. A large value lists every block
-#' @param covariance_pivot_floor A number (`--covariance-pivot-floor`). How far the fit follows a random-effect covariance toward singular: a trial point is refused when a Cholesky pivot of Omega, Pi, Rho or a group covariance is at or below this fraction of its variance (default 1e-14, where the covariance stops being positive definite as a matrix; 0 follows a pivot until it is no longer a positive number). A fit that meets it says so in its trace and boundary diagnostics
-#' @param logdet_finite_difference_step A number (`--logdet-finite-difference-step`). CLI default `0.0001`.
-#' @param threads A whole number (`--threads`).
-#' @param uncertainty_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--uncertainty-request`).
-#' @param uncertainty_draws A integer, or `TRUE` for the bare flag (`--uncertainty-draws`). Draw this many parameter samples; the flag alone draws 1000
-#' @param uncertainty_d_ofv `TRUE` or `FALSE` (`--uncertainty-d-ofv`). CLI default `false`.
-#' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`.
-#' @param population_prior A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population-prior`). A `mantra.population-prior/v1alpha1` document (issue #202): the fit maximizes the posterior, recorded with the likelihood and prior parts; see `mantra fit --population-prior`
-#' @param output A path the command writes (`--output`).
-#' @param bundle A path the command writes (`--bundle`).
-#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
-#' @param solver Generic ODE solver settings from [mantra_solver()].
-#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
-#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
-#' @return A `mantra_result` of class `mantra_fit_group`; see [mantra_run()].
-#' @seealso [mantra_cli_help()] with `"fit-group"`.
-#' @export
-mantra_fit_group <- function(
-    model,
-    events,
-    exclude_zero_variance_records = FALSE,
-    max_iterations = NULL,
-    plateau_objective = NULL,
-    plateau_step_gate = NULL,
-    acceptance_ratio = NULL,
-    radius_min = NULL,
-    radius_max = NULL,
-    armijo_c1 = NULL,
-    armijo_backtrack = NULL,
-    armijo_max_trials = NULL,
-    conditional_hessian_stop_below = NULL,
-    conditional_hessian_flag_below = NULL,
-    covariance_pivot_floor = NULL,
-    logdet_finite_difference_step = NULL,
-    threads = NULL,
-    uncertainty_request = NULL,
-    uncertainty_draws = NULL,
-    uncertainty_d_ofv = FALSE,
-    no_uncertainty = FALSE,
-    population_prior = NULL,
-    output = NULL,
-    bundle = NULL,
-    overwrite = FALSE,
-    solver = NULL,
-    solver_telemetry = NULL,
-    progress = NULL) {
-  mantra_run("fit-group",
-    list(
-    model = model,
-    events = events,
-    exclude_zero_variance_records = exclude_zero_variance_records,
-    max_iterations = max_iterations,
-    plateau_objective = plateau_objective,
-    plateau_step_gate = plateau_step_gate,
-    acceptance_ratio = acceptance_ratio,
-    radius_min = radius_min,
-    radius_max = radius_max,
-    armijo_c1 = armijo_c1,
-    armijo_backtrack = armijo_backtrack,
-    armijo_max_trials = armijo_max_trials,
-    conditional_hessian_stop_below = conditional_hessian_stop_below,
-    conditional_hessian_flag_below = conditional_hessian_flag_below,
-    covariance_pivot_floor = covariance_pivot_floor,
-    logdet_finite_difference_step = logdet_finite_difference_step,
-    threads = threads,
-    uncertainty_request = uncertainty_request,
-    uncertainty_draws = uncertainty_draws,
-    uncertainty_d_ofv = uncertainty_d_ofv,
-    no_uncertainty = no_uncertainty,
-    population_prior = population_prior,
-    output = output,
-    bundle = bundle,
-    overwrite = overwrite
-    ),
-    solver = solver,
-    solver_telemetry = solver_telemetry,
-    progress = progress,
-    call = sys.call()
-  )
-}
-
-#' Fit a model with group- and occasion-level random effects
-#'
-#' Runs `mantra fit-group-occasion` in process: the CLI's own parser and command, so the report
-#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
-#' An argument left `NULL` keeps the CLI's default.
-#'
-#' Fits a model combining a single, unparented group-level random-effect block with an occasion (and optionally period) block (issue #81 axis 1 item C) — the combination `fit-group`/`fit-occasion` each reject outright. Experimental, mirroring both siblings' own status. Identity metric for the fit itself (no expected-information preconditioner built for the trust-region step, see `group_occasion_fit.rs`'s own module doc — this does not affect the fitted point, only convergence path). Parameter uncertainty is estimated via `estimate_group_occasion_parameter_uncertainty`/`GroupOccasionMetricField` (phase C-x/C-xi) — an expected-information metric, dense (cross-information included) among Omega, Pi, Rho, Sigma_group, and residual
-#'
-#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
-#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
-#' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
-#' @param max_iterations A whole number (`--max-iterations`). CLI default `30`.
-#' @param plateau_objective A string (`--plateau-objective`). CLI default `historical`. One of `historical`, `absolute`, `relative`. Plateau stop's objective-change test: `historical` (the fitter's own: absolute for the trust-region fitters, relative for the others), `absolute` (change < `objective_tolerance`) or `relative` (change < `objective_tolerance * (1 + |objective|)`)
-#' @param plateau_step_gate A string (`--plateau-step-gate`). CLI default `historical`. Trust-region plateau's step-length condition: `historical` (step < 1e-5), `none`, or a bound. Trust-region fitters (`rtr`, `fit-occasion`, `fit-group`, `fit-group-occasion`) only
-#' @param acceptance_ratio A number (`--acceptance-ratio`). Trust-region step acceptance: a step is taken when the actual-to-predicted reduction exceeds this (default 1e-4). Must be in \[0, 0.25)
-#' @param radius_min A number (`--radius-min`). Smallest trust-region radius (default 1e-12)
-#' @param radius_max A number (`--radius-max`). Largest trust-region radius (default 100)
-#' @param armijo_c1 A number (`--armijo-c1`). Armijo sufficient-decrease constant of the line-search optimizers: a step is taken when it delivers at least this fraction of the decrease its gradient predicts (default 1e-2; the value before issue #278 was 1e-4, which accepts a step however long it is)
-#' @param armijo_backtrack A number (`--armijo-backtrack`). Factor a rejected line-search step is multiplied by (default 0.5)
-#' @param armijo_max_trials A whole number (`--armijo-max-trials`). Trials before a line search gives up (default 20 for natural-gradient, fisher and euclidean; 25 for bfgs, lbfgs and rbfgs)
-#' @param conditional_hessian_stop_below A number (`--conditional-hessian-stop-below`). End the fit, not converged, at the first point where a subject's (or group's) conditional Hessian has a prior-whitened eigenvalue under this (issue #271). Off by default: the fit's `conditional_hessian_audit` reports such a block either way, and stopping on it saves iterations without changing the estimates. Costs one exact Hessian per block per iteration
-#' @param conditional_hessian_flag_below A number (`--conditional-hessian-flag-below`). Report a Laplace block (a subject, or a group for the group fitters) as nearly singular when the smallest eigenvalue of its prior-whitened conditional Hessian is below this (1: the data say nothing about a direction; below 1: the data term is not concave at the mode; 0: the Hessian is singular). The fit's `conditional_hessian_audit` names the blocks. It changes what is reported, never the fit. A large value lists every block
-#' @param covariance_pivot_floor A number (`--covariance-pivot-floor`). How far the fit follows a random-effect covariance toward singular: a trial point is refused when a Cholesky pivot of Omega, Pi, Rho or a group covariance is at or below this fraction of its variance (default 1e-14, where the covariance stops being positive definite as a matrix; 0 follows a pivot until it is no longer a positive number). A fit that meets it says so in its trace and boundary diagnostics
-#' @param logdet_finite_difference_step A number (`--logdet-finite-difference-step`). CLI default `0.0001`.
-#' @param threads A whole number (`--threads`).
-#' @param uncertainty_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--uncertainty-request`).
-#' @param uncertainty_draws A integer, or `TRUE` for the bare flag (`--uncertainty-draws`). Draw this many parameter samples; the flag alone draws 1000
-#' @param uncertainty_d_ofv `TRUE` or `FALSE` (`--uncertainty-d-ofv`). CLI default `false`.
-#' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`.
-#' @param population_prior A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population-prior`). A `mantra.population-prior/v1alpha1` document (issue #202): the fit maximizes the posterior, recorded with the likelihood and prior parts; see `mantra fit --population-prior`
-#' @param output A path the command writes (`--output`).
-#' @param bundle A path the command writes (`--bundle`).
-#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
-#' @param solver Generic ODE solver settings from [mantra_solver()].
-#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
-#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
-#' @return A `mantra_result` of class `mantra_fit_group_occasion`; see [mantra_run()].
-#' @seealso [mantra_cli_help()] with `"fit-group-occasion"`.
-#' @export
-mantra_fit_group_occasion <- function(
-    model,
-    events,
-    exclude_zero_variance_records = FALSE,
-    max_iterations = NULL,
-    plateau_objective = NULL,
-    plateau_step_gate = NULL,
-    acceptance_ratio = NULL,
-    radius_min = NULL,
-    radius_max = NULL,
-    armijo_c1 = NULL,
-    armijo_backtrack = NULL,
-    armijo_max_trials = NULL,
-    conditional_hessian_stop_below = NULL,
-    conditional_hessian_flag_below = NULL,
-    covariance_pivot_floor = NULL,
-    logdet_finite_difference_step = NULL,
-    threads = NULL,
-    uncertainty_request = NULL,
-    uncertainty_draws = NULL,
-    uncertainty_d_ofv = FALSE,
-    no_uncertainty = FALSE,
-    population_prior = NULL,
-    output = NULL,
-    bundle = NULL,
-    overwrite = FALSE,
-    solver = NULL,
-    solver_telemetry = NULL,
-    progress = NULL) {
-  mantra_run("fit-group-occasion",
-    list(
-    model = model,
-    events = events,
-    exclude_zero_variance_records = exclude_zero_variance_records,
-    max_iterations = max_iterations,
-    plateau_objective = plateau_objective,
-    plateau_step_gate = plateau_step_gate,
-    acceptance_ratio = acceptance_ratio,
-    radius_min = radius_min,
-    radius_max = radius_max,
-    armijo_c1 = armijo_c1,
-    armijo_backtrack = armijo_backtrack,
-    armijo_max_trials = armijo_max_trials,
-    conditional_hessian_stop_below = conditional_hessian_stop_below,
-    conditional_hessian_flag_below = conditional_hessian_flag_below,
-    covariance_pivot_floor = covariance_pivot_floor,
-    logdet_finite_difference_step = logdet_finite_difference_step,
-    threads = threads,
-    uncertainty_request = uncertainty_request,
-    uncertainty_draws = uncertainty_draws,
-    uncertainty_d_ofv = uncertainty_d_ofv,
-    no_uncertainty = no_uncertainty,
-    population_prior = population_prior,
     output = output,
     bundle = bundle,
     overwrite = overwrite
@@ -2361,7 +2053,7 @@ mantra_project_add_view <- function(
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
 #' @param revision A string (`--revision`). Required. A revision id or ref name
 #' @param view A string (`--view`). Required. A view id or ref name
-#' @param command A string (`--command`). Required. A bundle-writing subcommand: `fit`, `fit-occasion`, `fit-group`, `fit-group-occasion`, `simulate`, `design-sampling`, `explore`, `uncertainty`, `sir` or `classify`
+#' @param command A string (`--command`). Required. A bundle-writing subcommand: `fit`, `fit-pipeline`, `screen-models`, `simulate`, `design-sampling`, `explore`, `uncertainty`, `sir` or `classify`
 #' @param requests `ROLE=PATH` strings, or a named vector (several allowed) (`--request`).
 #' @param dir A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--dir`). The directory to create the step in, in place of the project's `steps/`: an external project manager's own folder
 #' @param resolver A string (`--resolver`). CLI default `relative`. How a copy of the step finds the project: `relative` (default; the path from the step's `source/` to the project) or `env:VAR` (the variable VAR holds the root)

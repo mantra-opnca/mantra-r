@@ -66,6 +66,7 @@ mantra_fit(
   population_prior = NULL,
   inner_treatment = NULL,
   inexact_inner_max_iterations = NULL,
+  occasion_metric = NULL,
   logdet_finite_difference_step = NULL,
   output = NULL,
   bundle = NULL,
@@ -197,6 +198,8 @@ mantra_fit(
 \item{inner_treatment}{A string (\code{--inner-treatment}). One of \code{cold-start}, \code{warm-start}, \code{warm-start-with-predictor}, \code{inexact-inner}. Issue #185: how the occasion-level fit (a plan with an occasion-level block, fitted by \code{rtr}'s occasion trust-region fitter) searches each subject's \verb{[eta; kappa]} mode: \code{warm-start-with-predictor} (the default), \code{warm-start}, \code{cold-start}, or \code{inexact-inner} (a capped search, \code{--inexact-inner-max-iterations}, default 1). Refused for a plan without an occasion-level block. See \code{validation/iov_fitting/README.md}}
 
 \item{inexact_inner_max_iterations}{A whole number (\code{--inexact-inner-max-iterations}). The mode-search cap of \verb{--inner-treatment inexact-inner}; refused without it}
+
+\item{occasion_metric}{A string (\code{--occasion-metric}). One of \code{block-diagonal}, \code{dense}. Issue #185: the occasion-level fit's trust-region metric: \code{block-diagonal} (the default; every cross block dropped) or \code{dense} (the cross blocks among Omega, Pi, Rho and the residual kept). Refused for a plan without an occasion-level block, and \code{dense} for one whose metric is a Monte Carlo score outer product. See \code{validation/occasion_metric_density/README.md}}
 
 \item{logdet_finite_difference_step}{A number (\code{--logdet-finite-difference-step}). Issue #185: the central finite-difference step of the Laplace log-determinant's gradient in the occasion- and group-level fits (default 1e-4; the occasion fit differences along the mode's linearized path, issue #257). Refused for a single-level plan}
 

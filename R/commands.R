@@ -1367,6 +1367,7 @@ mantra_sir <- function(
 #' @param population_prior A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population-prior`). A `mantra.population-prior/v1alpha1` document (issue #202, `docs/population-priors.md`): the fit minimizes the objective's negative log-likelihood plus the prior's negative log density, a maximum a posteriori estimate, recorded with both parts. Every catalog optimizer reads it. Its uncertainty report adds `posterior_local`; draws, dOFV and SIR are refused. Check a prior first with `mantra prior check`
 #' @param inner_treatment A string (`--inner-treatment`). One of `cold-start`, `warm-start`, `warm-start-with-predictor`, `inexact-inner`. Issue #185: how the occasion-level fit (a plan with an occasion-level block, fitted by `rtr`'s occasion trust-region fitter) searches each subject's `[eta; kappa]` mode: `warm-start-with-predictor` (the default), `warm-start`, `cold-start`, or `inexact-inner` (a capped search, `--inexact-inner-max-iterations`, default 1). Refused for a plan without an occasion-level block. See `validation/iov_fitting/README.md`
 #' @param inexact_inner_max_iterations A whole number (`--inexact-inner-max-iterations`). The mode-search cap of `--inner-treatment inexact-inner`; refused without it
+#' @param occasion_metric A string (`--occasion-metric`). One of `block-diagonal`, `dense`. Issue #185: the occasion-level fit's trust-region metric: `block-diagonal` (the default; every cross block dropped) or `dense` (the cross blocks among Omega, Pi, Rho and the residual kept). Refused for a plan without an occasion-level block, and `dense` for one whose metric is a Monte Carlo score outer product. See `validation/occasion_metric_density/README.md`
 #' @param logdet_finite_difference_step A number (`--logdet-finite-difference-step`). Issue #185: the central finite-difference step of the Laplace log-determinant's gradient in the occasion- and group-level fits (default 1e-4; the occasion fit differences along the mode's linearized path, issue #257). Refused for a single-level plan
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
@@ -1439,6 +1440,7 @@ mantra_fit <- function(
     population_prior = NULL,
     inner_treatment = NULL,
     inexact_inner_max_iterations = NULL,
+    occasion_metric = NULL,
     logdet_finite_difference_step = NULL,
     output = NULL,
     bundle = NULL,
@@ -1509,6 +1511,7 @@ mantra_fit <- function(
     population_prior = population_prior,
     inner_treatment = inner_treatment,
     inexact_inner_max_iterations = inexact_inner_max_iterations,
+    occasion_metric = occasion_metric,
     logdet_finite_difference_step = logdet_finite_difference_step,
     output = output,
     bundle = bundle,

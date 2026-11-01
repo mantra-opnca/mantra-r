@@ -444,11 +444,13 @@ mantra_simulate <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Apply a derived-metric request (AUC, extrema and their times, threshold crossings and durations, ...) to the residual-free endpoint trajectory of every subject's scenario (issue #64). The request is a separate artifact from the model: it never changes the model hash. Observation records in EVENTS are ignored — only doses, resets and covariates define the scenario
+#' Apply a derived-metric request (AUC, extrema and their times, threshold crossings and durations, responders, censored times to a condition, crossing and episode counts, running averages, ...) to the endpoint trajectory of every subject's scenario (issues #64 and #255). The request is a separate artifact from the model: it never changes the model hash. Observation records in EVENTS are ignored — only doses, resets and covariates define the scenario. An `individual` population with an `ebe` source reads its artifact (a diagnostics report, a population evaluation or a fit's estimates) relative to REQUEST
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param bundle A path the command writes (`--bundle`). Write a hash-verified run bundle (the request, the report and the EBE artifact read, if any) to this directory
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param parameter_uncertainty_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--parameter-uncertainty-report`). The outer parameter-draw axis of a `parameter_uncertainty` request: a supported parameter-uncertainty report (`mantra uncertainty`), whose draws become the replicate plans (issue #24). Required by, and only valid with, that population layer
 #' @param allow_unqualified_parameter_uncertainty `TRUE` or `FALSE` (`--allow-unqualified-parameter-uncertainty`). CLI default `false`.
 #' @param threads A whole number (`--threads`).
@@ -465,6 +467,8 @@ mantra_metrics <- function(
     model,
     events,
     request,
+    bundle = NULL,
+    overwrite = FALSE,
     parameter_uncertainty_report = NULL,
     allow_unqualified_parameter_uncertainty = FALSE,
     threads = NULL,
@@ -479,6 +483,8 @@ mantra_metrics <- function(
     model = model,
     events = events,
     request = request,
+    bundle = bundle,
+    overwrite = overwrite,
     parameter_uncertainty_report = parameter_uncertainty_report,
     allow_unqualified_parameter_uncertainty = allow_unqualified_parameter_uncertainty,
     threads = threads,

@@ -4416,6 +4416,280 @@ mantra_plot_trace <- function(
   )
 }
 
+#' Build a residual distribution figure with the standard normal density
+#'
+#' Runs `mantra plot residual-histogram` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A residual's distribution over observed records: a density histogram (Freedman–Diaconis bins) with the standard normal density drawn over it
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one
+#' @param kind A string (`--kind`). CLI default `cwres`.
+#' @param subject A string (`--subject`).
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_residual_histogram`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot residual-histogram"`.
+#' @export
+mantra_plot_residual_histogram <- function(
+    source,
+    kind = NULL,
+    subject = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot residual-histogram",
+    list(
+    source = source,
+    kind = kind,
+    subject = subject,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a normal QQ figure of a residual
+#'
+#' Runs `mantra plot residual-qq` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A residual over observed records against standard-normal quantiles, with the line through the quartiles
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one
+#' @param kind A string (`--kind`). CLI default `cwres`.
+#' @param subject A string (`--subject`).
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_residual_qq`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot residual-qq"`.
+#' @export
+mantra_plot_residual_qq <- function(
+    source,
+    kind = NULL,
+    subject = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot residual-qq",
+    list(
+    source = source,
+    kind = kind,
+    subject = subject,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of estimates with qualified intervals from uncertainty reports
+#'
+#' Runs `mantra plot forest` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Estimates with Wald intervals from one or more parameter uncertainty reports (or fit bundles holding one), one panel per parameter, one row per run, each interval labelled with its definition and the report's qualification
+#'
+#' @param sources A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (positional). Required. Uncertainty reports or run bundles; a run is named by its file or bundle
+#' @param level A number (`--level`). CLI default `0.95`.
+#' @param scale A string (`--scale`). CLI default `natural`. One of `natural`, `chart`.
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_forest`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot forest"`.
+#' @export
+mantra_plot_forest <- function(
+    sources,
+    level = NULL,
+    scale = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot forest",
+    list(
+    sources = sources,
+    level = level,
+    scale = scale,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a correlation figure of the estimates
+#'
+#' Runs `mantra plot correlation` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' The correlation of the estimates (natural scale) as a ranked list of pairs, each once, from the highest r to the lowest; pairs with |r| below `--minimum-abs` are counted, not listed
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A parameter uncertainty report, or a run bundle holding one
+#' @param minimum_abs A number (`--minimum-abs`). CLI default `0.05`.
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_correlation`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot correlation"`.
+#' @export
+mantra_plot_correlation <- function(
+    source,
+    minimum_abs = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot correlation",
+    list(
+    source = source,
+    minimum_abs = minimum_abs,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of the metric's eigenvalue spectrum
+#'
+#' Runs `mantra plot spectrum` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' The metric's eigenvalues, sorted, with the null cutoff, under its operator and chart
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A parameter uncertainty report, or a run bundle holding one
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_spectrum`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot spectrum"`.
+#' @export
+mantra_plot_spectrum <- function(
+    source,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot spectrum",
+    list(
+    source = source,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of simulated trajectories
+#'
+#' Runs `mantra plot trajectories` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Every subject-replicate's prediction against time, the first `--limit` in replicate order
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A simulation report, or a run bundle holding one
+#' @param subject A string (`--subject`).
+#' @param limit A whole number (`--limit`). CLI default `200`.
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_trajectories`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot trajectories"`.
+#' @export
+mantra_plot_trajectories <- function(
+    source,
+    subject = NULL,
+    limit = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot trajectories",
+    list(
+    source = source,
+    subject = subject,
+    limit = limit,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of simulated quantiles by time
+#'
+#' Runs `mantra plot envelope` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Quantiles of the simulated observations pooled at each distinct time: a ribbon and the median (not a VPC: no binning and no observed statistic)
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A simulation report, or a run bundle holding one
+#' @param lower A number (`--lower`). CLI default `0.05`.
+#' @param upper A number (`--upper`). CLI default `0.95`.
+#' @param minimum A whole number (`--minimum`). CLI default `10`. Times with fewer simulated values have no envelope point and are named
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_envelope`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot envelope"`.
+#' @export
+mantra_plot_envelope <- function(
+    source,
+    lower = NULL,
+    upper = NULL,
+    minimum = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot envelope",
+    list(
+    source = source,
+    lower = lower,
+    upper = upper,
+    minimum = minimum,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Draw a figure as SVG or PNG under a theme
 #'
 #' Runs `mantra plot render` in process: the CLI's own parser and command, so the report

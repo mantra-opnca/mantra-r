@@ -1601,7 +1601,11 @@ version = "0.1.0"
 dependencies = [
  "mantra-data",
  "mantra-engine",
+ "mantra-fit",
  "mantra-plot-spec",
+ "mantra-types",
+ "rand 0.9.5",
+ "rand_chacha",
  "schemars",
  "serde",
  "serde_json",

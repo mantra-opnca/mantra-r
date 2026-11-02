@@ -384,6 +384,8 @@ mantra_inspect_occasions <- function(
 #' @param allow_unqualified_parameter_uncertainty `TRUE` or `FALSE` (`--allow-unqualified-parameter-uncertainty`). CLI default `false`.
 #' @param threads A whole number (`--threads`).
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
+#' @param sample_grid A string (`--sample-grid`). Sample every subject beyond the design's records on a time grid `START:END:STEP` (issue #87): each grid time a missing record of the design, simulated with residual noise on a stream of its own and marked `grid` in the report, which records the grid. The design's records draw exactly what they draw without it. A stochastic simulation only; for the typical individual's profile give `--no-random-effects --no-residual-noise --seed S`
+#' @param sample_grid_endpoint A string (`--sample-grid-endpoint`). The endpoint the grid samples, where the model has more than one
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Issue #199: see `Command::Fit`'s own doc comment. `simulate`/`evaluate-population`/ `diagnostics` are the entry points a held-*zero* (deterministic) Omega group actually reaches — unlike `fit`, which rejects it — so this is where that boundary case is exercised from the CLI
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
@@ -406,6 +408,8 @@ mantra_simulate <- function(
     allow_unqualified_parameter_uncertainty = FALSE,
     threads = NULL,
     capture_failures = FALSE,
+    sample_grid = NULL,
+    sample_grid_endpoint = NULL,
     held_request = NULL,
     output = NULL,
     bundle = NULL,
@@ -426,6 +430,8 @@ mantra_simulate <- function(
     allow_unqualified_parameter_uncertainty = allow_unqualified_parameter_uncertainty,
     threads = threads,
     capture_failures = capture_failures,
+    sample_grid = sample_grid,
+    sample_grid_endpoint = sample_grid_endpoint,
     held_request = held_request,
     output = output,
     bundle = bundle,
@@ -4502,11 +4508,14 @@ mantra_plot_residual_qq <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Estimates with Wald intervals from one or more parameter uncertainty reports (or fit bundles holding one), one panel per parameter, one row per run, each interval labelled with its definition and the report's qualification
+#' Estimates with Wald intervals from one or more parameter uncertainty reports (or fit bundles holding one): a panel per parameter with the runs as rows, or every run relative to one on a ratio axis; each interval labelled with its definition and the report's qualification, optionally with a half-eye of each estimate's distribution
 #'
 #' @param sources A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (positional). Required. Uncertainty reports or run bundles; a run is named by its file or bundle
 #' @param level A number (`--level`). CLI default `0.95`.
 #' @param scale A string (`--scale`). CLI default `natural`. One of `natural`, `chart`.
+#' @param relative_to A string (`--relative-to`). Every run's estimates divided by this run's, on one ratio axis (a run is named by its bundle id or file stem); otherwise a panel per parameter
+#' @param half_eye `TRUE` or `FALSE` (`--half-eye`). CLI default `false`. Each estimate's distribution above it: the report's parameter draws, else the normal its interval implies (labelled as such)
+#' @param panels `TRUE` or `FALSE` (`--panels`). CLI default `false`. With `--relative-to`: one panel per run instead of the runs side by side in a row
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -4518,6 +4527,9 @@ mantra_plot_forest <- function(
     sources,
     level = NULL,
     scale = NULL,
+    relative_to = NULL,
+    half_eye = FALSE,
+    panels = FALSE,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -4527,6 +4539,67 @@ mantra_plot_forest <- function(
     sources = sources,
     level = level,
     scale = scale,
+    relative_to = relative_to,
+    half_eye = half_eye,
+    panels = panels,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a forest of exposure ratios by scenario against a reference
+#'
+#' Runs `mantra plot exposure-forest` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Exposure ratios by scenario: each labelled derived-metric report's metrics over the reference scenario's (a covariate level, an interaction, a regimen), the median ratio with a central interval of the realisations' ratios, the metrics side by side in each row
+#'
+#' @param sources A string (several allowed) (`--source`). Required. `LABEL=PATH`: a derived metric report (`mantra metrics`) or a run bundle holding one
+#' @param reference A string (`--reference`). Required. The label of the scenario every ratio is formed against
+#' @param metrics A string (several allowed) (`--metric`). Metric ids to draw (default: every metric of the reference's request)
+#' @param level A number (`--level`). CLI default `0.9`.
+#' @param band A string (`--band`). `FROM:TO`: a declared band shaded across the panel (an equivalence range)
+#' @param band_label A string (`--band-label`). CLI default `equivalence band`.
+#' @param paired `TRUE` or `FALSE` (`--paired`). CLI default `false`. Ratio of each realisation to the reference's same realisation (same subjects, draws and seed; refused otherwise) instead of to the reference's median
+#' @param half_eye `TRUE` or `FALSE` (`--half-eye`). CLI default `false`.
+#' @param panels `TRUE` or `FALSE` (`--panels`). CLI default `false`. One panel per metric instead of the metrics side by side in a row
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_exposure_forest`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot exposure-forest"`.
+#' @export
+mantra_plot_exposure_forest <- function(
+    sources,
+    reference,
+    metrics = NULL,
+    level = NULL,
+    band = NULL,
+    band_label = NULL,
+    paired = FALSE,
+    half_eye = FALSE,
+    panels = FALSE,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot exposure-forest",
+    list(
+    sources = sources,
+    reference = reference,
+    metrics = metrics,
+    level = level,
+    band = band,
+    band_label = band_label,
+    paired = paired,
+    half_eye = half_eye,
+    panels = panels,
     output = output
     ),
     solver = solver,
@@ -4681,6 +4754,76 @@ mantra_plot_envelope <- function(
     lower = lower,
     upper = upper,
     minimum = minimum,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a time ridgeline of simulated distributions, time running down
+#'
+#' Runs `mantra plot ridgeline` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' The distribution of simulated values at each time as overlapping ridges, time running down the page: one or more labelled simulations (a dense `simulate --sample-grid`), each optionally within a window re-based to its start (a first dose against a steady state)
+#'
+#' @param sources A string (several allowed) (`--source`). Required. `LABEL=PATH`: a simulation report or a run bundle holding one; repeat for groups
+#' @param windows A string (several allowed) (`--window`). `LABEL=START:END`: that source's window, its times re-based to START
+#' @param values A string (`--values`). CLI default `observations`. One of `observations`, `predictions`. Draw simulated observations (with residual noise) or predictions (without)
+#' @param design_records `TRUE` or `FALSE` (`--design-records`). CLI default `false`. The design's records as well as the time grid's
+#' @param log `TRUE` or `FALSE` (`--log`). CLI default `false`. A log10 value axis (densities formed on log10 of the positive values)
+#' @param overlap A number (`--overlap`). CLI default `3`. The tallest ridge's height in time steps
+#' @param points A whole number (`--points`). CLI default `256`. Grid points of each ridge's density
+#' @param panels `TRUE` or `FALSE` (`--panels`). CLI default `false`. One panel per source instead of one panel told apart by fill
+#' @param shared_heights `TRUE` or `FALSE` (`--shared-heights`). CLI default `false`. Every ridge on one density scale (heights compare) instead of each scaled to its own peak (shapes compare)
+#' @param fill A string (`--fill`). One of `occlude`, `translucent`, `transparent`. How ridges are filled (default: occlude for one group or panels, transparent for overlaid groups)
+#' @param label A string (`--label`). CLI default `Concentration`. The value axis's label
+#' @param unit A string (`--unit`).
+#' @param time_unit A string (`--time-unit`).
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_ridgeline`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot ridgeline"`.
+#' @export
+mantra_plot_ridgeline <- function(
+    sources,
+    windows = NULL,
+    values = NULL,
+    design_records = FALSE,
+    log = FALSE,
+    overlap = NULL,
+    points = NULL,
+    panels = FALSE,
+    shared_heights = FALSE,
+    fill = NULL,
+    label = NULL,
+    unit = NULL,
+    time_unit = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot ridgeline",
+    list(
+    sources = sources,
+    windows = windows,
+    values = values,
+    design_records = design_records,
+    log = log,
+    overlap = overlap,
+    points = points,
+    panels = panels,
+    shared_heights = shared_heights,
+    fill = fill,
+    label = label,
+    unit = unit,
+    time_unit = time_unit,
     output = output
     ),
     solver = solver,

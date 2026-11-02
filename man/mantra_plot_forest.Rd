@@ -8,6 +8,9 @@ mantra_plot_forest(
   sources,
   level = NULL,
   scale = NULL,
+  relative_to = NULL,
+  half_eye = FALSE,
+  panels = FALSE,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -20,6 +23,12 @@ mantra_plot_forest(
 \item{level}{A number (\code{--level}). CLI default \code{0.95}.}
 
 \item{scale}{A string (\code{--scale}). CLI default \code{natural}. One of \code{natural}, \code{chart}.}
+
+\item{relative_to}{A string (\code{--relative-to}). Every run's estimates divided by this run's, on one ratio axis (a run is named by its bundle id or file stem); otherwise a panel per parameter}
+
+\item{half_eye}{\code{TRUE} or \code{FALSE} (\code{--half-eye}). CLI default \code{false}. Each estimate's distribution above it: the report's parameter draws, else the normal its interval implies (labelled as such)}
+
+\item{panels}{\code{TRUE} or \code{FALSE} (\code{--panels}). CLI default \code{false}. With \code{--relative-to}: one panel per run instead of the runs side by side in a row}
 
 \item{output}{A path the command writes (\code{--output}).}
 
@@ -38,7 +47,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Estimates with Wald intervals from one or more parameter uncertainty reports (or fit bundles holding one), one panel per parameter, one row per run, each interval labelled with its definition and the report's qualification
+Estimates with Wald intervals from one or more parameter uncertainty reports (or fit bundles holding one): a panel per parameter with the runs as rows, or every run relative to one on a ratio axis; each interval labelled with its definition and the report's qualification, optionally with a half-eye of each estimate's distribution
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"plot forest"}.

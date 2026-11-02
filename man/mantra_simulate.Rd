@@ -16,6 +16,8 @@ mantra_simulate(
   allow_unqualified_parameter_uncertainty = FALSE,
   threads = NULL,
   capture_failures = FALSE,
+  sample_grid = NULL,
+  sample_grid_endpoint = NULL,
   held_request = NULL,
   output = NULL,
   bundle = NULL,
@@ -47,6 +49,10 @@ mantra_simulate(
 \item{threads}{A whole number (\code{--threads}).}
 
 \item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}.}
+
+\item{sample_grid}{A string (\code{--sample-grid}). Sample every subject beyond the design's records on a time grid \code{START:END:STEP} (issue #87): each grid time a missing record of the design, simulated with residual noise on a stream of its own and marked \code{grid} in the report, which records the grid. The design's records draw exactly what they draw without it. A stochastic simulation only; for the typical individual's profile give \verb{--no-random-effects --no-residual-noise --seed S}}
+
+\item{sample_grid_endpoint}{A string (\code{--sample-grid-endpoint}). The endpoint the grid samples, where the model has more than one}
 
 \item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Fit}'s own doc comment. \code{simulate}/\code{evaluate-population}/ \code{diagnostics} are the entry points a held-\emph{zero} (deterministic) Omega group actually reaches — unlike \code{fit}, which rejects it — so this is where that boundary case is exercised from the CLI}
 

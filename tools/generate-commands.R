@@ -91,6 +91,8 @@ titles <- c(
   "plot spectrum" = "Build a figure of the metric's eigenvalue spectrum",
   "plot trajectories" = "Build a figure of simulated trajectories",
   "plot envelope" = "Build a figure of simulated quantiles by time",
+  "plot ridgeline" = "Build a time ridgeline of simulated distributions, time running down",
+  "plot exposure-forest" = "Build a forest of exposure ratios by scenario against a reference",
   "plot render" = "Draw a figure as SVG or PNG under a theme",
   "plot validate" = "Check a figure against the plot specification",
   "plot migrate" = "Read a figure of any known version and write it as v1alpha2",

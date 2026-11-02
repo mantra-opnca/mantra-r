@@ -1832,6 +1832,49 @@ mantra_verify_bundle <- function(
   )
 }
 
+#' An objective decomposed by endpoint and shared term
+#'
+#' Runs `mantra objective-decomposition` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Reports an objective decomposed into each endpoint's conditional data term at the joint mode and the shared terms (issue #225, `docs/objective-decomposition.md`): at population and unit level, and along a fit's accepted points. Reads a population evaluation, a fit result, a stage or pipeline result, or a run bundle. With `--against`, compares two inputs on the same data, aligning endpoints by their records and refusing different data or objectives; a different model is allowed and marked
+#'
+#' @param input A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param against A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--against`). A second input to compare with: deltas are the input minus this one
+#' @param format A string (`--format`). CLI default `text`. One of `text`, `json`.
+#' @param subjects A string (`--subjects`). CLI default `20`. How many units to list: a count, or `all`
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_objective_decomposition`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"objective-decomposition"`.
+#' @export
+mantra_objective_decomposition <- function(
+    input,
+    against = NULL,
+    format = NULL,
+    subjects = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("objective-decomposition",
+    list(
+    input = input,
+    against = against,
+    format = format,
+    subjects = subjects,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' The population optimizer catalog
 #'
 #' Runs `mantra optimizers` in process: the CLI's own parser and command, so the report

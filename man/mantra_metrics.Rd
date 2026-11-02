@@ -8,6 +8,8 @@ mantra_metrics(
   model,
   events,
   request,
+  bundle = NULL,
+  overwrite = FALSE,
   parameter_uncertainty_report = NULL,
   allow_unqualified_parameter_uncertainty = FALSE,
   threads = NULL,
@@ -25,6 +27,10 @@ mantra_metrics(
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
 \item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+
+\item{bundle}{A path the command writes (\code{--bundle}). Write a hash-verified run bundle (the request, the report and the EBE artifact read, if any) to this directory}
+
+\item{overwrite}{\code{TRUE} or \code{FALSE} (\code{--overwrite}). CLI default \code{false}.}
 
 \item{parameter_uncertainty_report}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--parameter-uncertainty-report}). The outer parameter-draw axis of a \code{parameter_uncertainty} request: a supported parameter-uncertainty report (\verb{mantra uncertainty}), whose draws become the replicate plans (issue #24). Required by, and only valid with, that population layer}
 
@@ -53,7 +59,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Apply a derived-metric request (AUC, extrema and their times, threshold crossings and durations, ...) to the residual-free endpoint trajectory of every subject's scenario (issue #64). The request is a separate artifact from the model: it never changes the model hash. Observation records in EVENTS are ignored — only doses, resets and covariates define the scenario
+Apply a derived-metric request (AUC, extrema and their times, threshold crossings and durations, responders, censored times to a condition, crossing and episode counts, running averages, ...) to the endpoint trajectory of every subject's scenario (issues #64 and #255). The request is a separate artifact from the model: it never changes the model hash. Observation records in EVENTS are ignored — only doses, resets and covariates define the scenario. An \code{individual} population with an \code{ebe} source reads its artifact (a diagnostics report, a population evaluation or a fit's estimates) relative to REQUEST
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"metrics"}.

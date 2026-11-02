@@ -46,6 +46,7 @@ titles <- c(
   "screen-models" = "Screen a bounded candidate model space",
   "screen-covariates" = "Screen covariate terms by a score test at a fitted null",
   "verify-bundle" = "Verify a run bundle",
+  "objective-decomposition" = "An objective decomposed by endpoint and shared term",
   "optimizers" = "The population optimizer catalog",
   "project init" = "Create a modeling project",
   "project add-model" = "Register a model package as a project revision",

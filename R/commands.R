@@ -384,6 +384,7 @@ mantra_inspect_occasions <- function(
 #' @param allow_unqualified_parameter_uncertainty `TRUE` or `FALSE` (`--allow-unqualified-parameter-uncertainty`). CLI default `false`.
 #' @param threads A whole number (`--threads`).
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Simulate the fitted model: a fit result (`estimates.json`) or a fit's run bundle, verified, whose estimates replace the package's values (issue #87). A bundle fitted from another package is refused; the report records the estimates' digest and bundle
 #' @param sample_grid A string (`--sample-grid`). Sample every subject beyond the design's records on a time grid `START:END:STEP` (issue #87): each grid time a missing record of the design, simulated with residual noise on a stream of its own and marked `grid` in the report, which records the grid. The design's records draw exactly what they draw without it. A stochastic simulation only; for the typical individual's profile give `--no-random-effects --no-residual-noise --seed S`
 #' @param sample_grid_endpoint A string (`--sample-grid-endpoint`). The endpoint the grid samples, where the model has more than one
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Issue #199: see `Command::Fit`'s own doc comment. `simulate`/`evaluate-population`/ `diagnostics` are the entry points a held-*zero* (deterministic) Omega group actually reaches — unlike `fit`, which rejects it — so this is where that boundary case is exercised from the CLI
@@ -408,6 +409,7 @@ mantra_simulate <- function(
     allow_unqualified_parameter_uncertainty = FALSE,
     threads = NULL,
     capture_failures = FALSE,
+    fit = NULL,
     sample_grid = NULL,
     sample_grid_endpoint = NULL,
     held_request = NULL,
@@ -430,6 +432,7 @@ mantra_simulate <- function(
     allow_unqualified_parameter_uncertainty = allow_unqualified_parameter_uncertainty,
     threads = threads,
     capture_failures = capture_failures,
+    fit = fit,
     sample_grid = sample_grid,
     sample_grid_endpoint = sample_grid_endpoint,
     held_request = held_request,
@@ -951,6 +954,58 @@ mantra_information <- function(
     samples = samples,
     seed = seed,
     matrix_free_check = matrix_free_check,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Compute a visual predictive check of a fitted model
+#'
+#' Runs `mantra vpc` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A visual predictive check (issue #87, `docs/vpc.md`): the observed records against a simulation of the fitted model on the same design, binned, stratified and corrected as a `mantra.vpc-request/v1alpha1` declares, every denominator kept. Reads artifacts only: make the simulation with `mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S`. Draw it with `mantra plot vpc`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required. The fit: a fit result (`estimates.json`) or a fit's run bundle
+#' @param simulation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--simulation`). Required. The simulation of the fitted model on these events: a report or a run bundle, with or without parameter uncertainty
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.vpc-request/v1alpha1`
+#' @param reference_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--reference-events`). A reference-corrected check's reference dataset, record-matched to the events
+#' @param reference_simulation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--reference-simulation`). A simulation of the fitted model on the reference dataset (the variability correction)
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_vpc`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"vpc"`.
+#' @export
+mantra_vpc <- function(
+    model,
+    events,
+    fit,
+    simulation,
+    request,
+    reference_events = NULL,
+    reference_simulation = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("vpc",
+    list(
+    model = model,
+    events = events,
+    fit = fit,
+    simulation = simulation,
+    request = request,
+    reference_events = reference_events,
+    reference_simulation = reference_simulation,
     output = output
     ),
     solver = solver,
@@ -4824,6 +4879,52 @@ mantra_plot_ridgeline <- function(
     label = label,
     unit = unit,
     time_unit = time_unit,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a visual predictive check figure from its summary
+#'
+#' Runs `mantra plot vpc` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A visual predictive check from its summary (`mantra vpc`): each percentile's simulated interval and median against the observed percentile, strata in panels or overlaid in colours; with `--censored-fraction` the fraction below the limit per bin instead
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A `mantra.vpc-summary/v1alpha1`
+#' @param points `TRUE` or `FALSE` (`--points`). CLI default `false`. The compared records themselves, beneath the statistics
+#' @param overlay `TRUE` or `FALSE` (`--overlay`). CLI default `false`. Strata in one panel told apart by colour instead of one panel each
+#' @param censored_fraction `TRUE` or `FALSE` (`--censored-fraction`). CLI default `false`. The fraction of records below the limit per bin, observed against simulated
+#' @param unit A string (`--unit`). The endpoint's unit (the time unit is the events')
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_vpc`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot vpc"`.
+#' @export
+mantra_plot_vpc <- function(
+    source,
+    points = FALSE,
+    overlay = FALSE,
+    censored_fraction = FALSE,
+    unit = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot vpc",
+    list(
+    source = source,
+    points = points,
+    overlay = overlay,
+    censored_fraction = censored_fraction,
+    unit = unit,
     output = output
     ),
     solver = solver,

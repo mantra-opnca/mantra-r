@@ -16,6 +16,7 @@ mantra_simulate(
   allow_unqualified_parameter_uncertainty = FALSE,
   threads = NULL,
   capture_failures = FALSE,
+  fit = NULL,
   sample_grid = NULL,
   sample_grid_endpoint = NULL,
   held_request = NULL,
@@ -49,6 +50,8 @@ mantra_simulate(
 \item{threads}{A whole number (\code{--threads}).}
 
 \item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}.}
+
+\item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). Simulate the fitted model: a fit result (\code{estimates.json}) or a fit's run bundle, verified, whose estimates replace the package's values (issue #87). A bundle fitted from another package is refused; the report records the estimates' digest and bundle}
 
 \item{sample_grid}{A string (\code{--sample-grid}). Sample every subject beyond the design's records on a time grid \code{START:END:STEP} (issue #87): each grid time a missing record of the design, simulated with residual noise on a stream of its own and marked \code{grid} in the report, which records the grid. The design's records draw exactly what they draw without it. A stochastic simulation only; for the typical individual's profile give \verb{--no-random-effects --no-residual-noise --seed S}}
 

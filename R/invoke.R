@@ -44,7 +44,8 @@ command_arguments <- function(command) command_entry(command)$arguments
 
 # What a command's stdout is (issue #59): `report`, one JSON document; `model`, the report of an
 # editing arm of `mantra model`, which names the package it wrote; `text`, `model show`'s
-# rendering unless `--format json` was asked for.
+# rendering unless `--format json` was asked for; `file`, a command that writes the file it is
+# given with `--output` (`plot render`'s image) and prints its record.
 command_result_kind <- function(command) {
   kind <- command_entry(command)$result
   if (is.null(kind)) "report" else kind

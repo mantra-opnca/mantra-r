@@ -4188,6 +4188,391 @@ mantra_prior_from_fit <- function(
   )
 }
 
+#' Build an event-timeline figure from an event document or run bundle
+#'
+#' Runs `mantra plot timeline` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Every record of an event document (or of a run bundle's events) as a marker on the time axis, one lane per record state
+#'
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. An event document or a run bundle directory
+#' @param subject A string (`--subject`).
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_timeline`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot timeline"`.
+#' @export
+mantra_plot_timeline <- function(
+    events,
+    subject = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot timeline",
+    list(
+    events = events,
+    subject = subject,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build an observations figure, with a fit's predictions drawn over it
+#'
+#' Runs `mantra plot observations` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Observation-class records against time by record state; with `--diagnostics`, the selected subject's individual and population predictions drawn over them
+#'
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. An event document or a run bundle directory
+#' @param subject A string (`--subject`).
+#' @param diagnostics A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--diagnostics`). A diagnostics report, or a run bundle holding one
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_observations`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot observations"`.
+#' @export
+mantra_plot_observations <- function(
+    events,
+    subject = NULL,
+    diagnostics = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot observations",
+    list(
+    events = events,
+    subject = subject,
+    diagnostics = diagnostics,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a residual figure from a diagnostics report or run bundle
+#'
+#' Runs `mantra plot residuals` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A residual against time or the population prediction, by record state, with a zero line; records without the residual are counted
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one
+#' @param kind A string (`--kind`). CLI default `cwres`. cwres, npde, iwres, wres, res, ires, devres or geodesic
+#' @param against A string (`--against`). CLI default `time`. One of `time`, `prediction`.
+#' @param subject A string (`--subject`).
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_residuals`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot residuals"`.
+#' @export
+mantra_plot_residuals <- function(
+    source,
+    kind = NULL,
+    against = NULL,
+    subject = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot residuals",
+    list(
+    source = source,
+    kind = kind,
+    against = against,
+    subject = subject,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build an eta-shrinkage figure from a diagnostics report or run bundle
+#'
+#' Runs `mantra plot shrinkage` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' SD shrinkage per random effect
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_shrinkage`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot shrinkage"`.
+#' @export
+mantra_plot_shrinkage <- function(
+    source,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot shrinkage",
+    list(
+    source = source,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a simulated-observations figure from a simulation report or run bundle
+#'
+#' Runs `mantra plot simulation` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Simulated observations against time by record state, failures counted
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A simulation report, or a run bundle holding one
+#' @param subject A string (`--subject`).
+#' @param replicate A whole number (`--replicate`).
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_simulation`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot simulation"`.
+#' @export
+mantra_plot_simulation <- function(
+    source,
+    subject = NULL,
+    replicate = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot simulation",
+    list(
+    source = source,
+    subject = subject,
+    replicate = replicate,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a fit-trace figure from a fit result or run bundle
+#'
+#' Runs `mantra plot trace` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A fit's objective and gradient norm per outer iteration, rejected steps marked
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A fit result (`estimates.json`), or a fit's run bundle
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_trace`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot trace"`.
+#' @export
+mantra_plot_trace <- function(
+    source,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot trace",
+    list(
+    source = source,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Draw a figure as SVG or PNG under a theme
+#'
+#' Runs `mantra plot render` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Draw a figure as SVG or PNG under a theme, and print the rendering record
+#'
+#' @param spec A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. A `mantra.plot-spec` figure (v1alpha2, or v1alpha1 migrated on reading)
+#' @param format A string (`--format`). Required. One of `svg`, `png`.
+#' @param output A path the command writes (`--output`). Required.
+#' @param width A number (`--width`). CLI default `720`. CSS pixels (96 per inch)
+#' @param height A number (`--height`). CLI default `480`.
+#' @param dpi A number (`--dpi`). CLI default `192`. Pixels per inch of a PNG
+#' @param theme A string (`--theme`). CLI default `light`. A built-in theme (light, dark, print) or a theme file
+#' @param theme_patch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--theme-patch`). JSON merge patches applied to the theme in order (RFC 7396)
+#' @param status A string (`--status`). The lifecycle status the footer prints (draft, reviewed, final)
+#' @param watermark A string (`--watermark`). A watermark's text
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_render`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot render"`.
+#' @export
+mantra_plot_render <- function(
+    spec,
+    format,
+    output,
+    width = NULL,
+    height = NULL,
+    dpi = NULL,
+    theme = NULL,
+    theme_patch = NULL,
+    status = NULL,
+    watermark = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot render",
+    list(
+    spec = spec,
+    format = format,
+    output = output,
+    width = width,
+    height = height,
+    dpi = dpi,
+    theme = theme,
+    theme_patch = theme_patch,
+    status = status,
+    watermark = watermark
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Check a figure against the plot specification
+#'
+#' Runs `mantra plot validate` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Check a figure against the specification and print what was found
+#'
+#' @param spec A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_validate`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot validate"`.
+#' @export
+mantra_plot_validate <- function(
+    spec,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot validate",
+    list(
+    spec = spec
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Read a figure of any known version and write it as v1alpha2
+#'
+#' Runs `mantra plot migrate` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Read a figure of any known version and write it as v1alpha2
+#'
+#' @param spec A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_migrate`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot migrate"`.
+#' @export
+mantra_plot_migrate <- function(
+    spec,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot migrate",
+    list(
+    spec = spec,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Print a built-in plot theme
+#'
+#' Runs `mantra plot theme` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Print a built-in theme (light, dark, print), to start a theme of one's own from
+#'
+#' @param name A string (positional). Required.
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_theme`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot theme"`.
+#' @export
+mantra_plot_theme <- function(
+    name,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot theme",
+    list(
+    name = name,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Submit a mantra command as a detached job
 #'
 #' Runs `mantra job submit` in process: the CLI's own parser and command, so the report

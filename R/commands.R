@@ -1015,6 +1015,58 @@ mantra_vpc <- function(
   )
 }
 
+#' Compute an NCA predictive check of a model's simulations
+#'
+#' Runs `mantra nca-check` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' An NCA predictive check (issue #87, `docs/nca-check.md`): one NCA recipe, declared by a `mantra.nca-check-request/v1alpha1`, run on every observed profile and on the same profile in every simulated replicate, each metric from the provider the request names (MANTRA's sampled reducers, or opnca run as a bounded subprocess); every profile without a value kept in its denominator with the reason. Reads artifacts only. Draw it with `mantra plot nca-check`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param simulation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--simulation`). Required. The simulation of the model on these events: a report or a run bundle, with or without parameter uncertainty
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.nca-check-request/v1alpha1`
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). The fit the simulation is of: a fit result (`estimates.json`) or a fit's run bundle. Without it the simulation must be of the package as given
+#' @param opnca A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--opnca`). The opnca binary, where the request names opnca (else `MANTRA_OPNCA`, else `PATH`)
+#' @param opnca_timeout A whole number (`--opnca-timeout`). CLI default `600`. opnca is stopped and the check refused after this many seconds
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_nca_check`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"nca-check"`.
+#' @export
+mantra_nca_check <- function(
+    model,
+    events,
+    simulation,
+    request,
+    fit = NULL,
+    opnca = NULL,
+    opnca_timeout = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("nca-check",
+    list(
+    model = model,
+    events = events,
+    simulation = simulation,
+    request = request,
+    fit = fit,
+    opnca = opnca,
+    opnca_timeout = opnca_timeout,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Decode hidden Markov states
 #'
 #' Runs `mantra decode` in process: the CLI's own parser and command, so the report
@@ -4925,6 +4977,49 @@ mantra_plot_vpc <- function(
     overlay = overlay,
     censored_fraction = censored_fraction,
     unit = unit,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build an NCA predictive check figure from its summary
+#'
+#' Runs `mantra plot nca-check` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' An NCA predictive check (`mantra nca-check`), a panel per metric: the replicates' value of a population statistic against the observed one, or with `--view percentiles` each observed profile's percentile among its own simulations against the uniform
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A `mantra.nca-check-summary/v1alpha1`
+#' @param view A string (`--view`). CLI default `statistics`. One of `statistics`, `percentiles`.
+#' @param statistic A string (`--statistic`). The statistic drawn (`p50`, `p5`, `mean`, `geometric mean`); the median by default
+#' @param bins A whole number (`--bins`). CLI default `10`. Bins of the percentile histogram on \[0, 1\]
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_nca_check`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot nca-check"`.
+#' @export
+mantra_plot_nca_check <- function(
+    source,
+    view = NULL,
+    statistic = NULL,
+    bins = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot nca-check",
+    list(
+    source = source,
+    view = view,
+    statistic = statistic,
+    bins = bins,
     output = output
     ),
     solver = solver,

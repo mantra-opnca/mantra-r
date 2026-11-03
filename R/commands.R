@@ -4948,11 +4948,12 @@ mantra_plot_ridgeline <- function(
 #'
 #' A visual predictive check from its summary (`mantra vpc`): each percentile's simulated interval and median against the observed percentile, strata in panels or overlaid in colours; with `--censored-fraction` the fraction below the limit per bin instead
 #'
-#' @param source A path, or a data frame (written as CSV) (positional). Required. A `mantra.vpc-summary/v1alpha1`
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A `mantra.vpc-summary/v1alpha1`, or a categorical, Kaplan-Meier or derived-metric check's summary
 #' @param points `TRUE` or `FALSE` (`--points`). CLI default `false`. The compared records themselves, beneath the statistics
 #' @param overlay `TRUE` or `FALSE` (`--overlay`). CLI default `false`. Strata in one panel told apart by colour instead of one panel each
 #' @param censored_fraction `TRUE` or `FALSE` (`--censored-fraction`). CLI default `false`. The fraction of records below the limit per bin, observed against simulated
 #' @param unit A string (`--unit`). The endpoint's unit (the time unit is the events')
+#' @param view A string (`--view`). For a derived-metric check, the view drawn, by name (the first where absent)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -4966,6 +4967,7 @@ mantra_plot_vpc <- function(
     overlay = FALSE,
     censored_fraction = FALSE,
     unit = NULL,
+    view = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -4977,6 +4979,7 @@ mantra_plot_vpc <- function(
     overlay = overlay,
     censored_fraction = censored_fraction,
     unit = unit,
+    view = view,
     output = output
     ),
     solver = solver,

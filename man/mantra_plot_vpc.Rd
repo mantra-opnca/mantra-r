@@ -10,6 +10,7 @@ mantra_plot_vpc(
   overlay = FALSE,
   censored_fraction = FALSE,
   unit = NULL,
+  view = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -17,7 +18,7 @@ mantra_plot_vpc(
 )
 }
 \arguments{
-\item{source}{A path, or a data frame (written as CSV) (positional). Required. A \code{mantra.vpc-summary/v1alpha1}}
+\item{source}{A path, or a data frame (written as CSV) (positional). Required. A \code{mantra.vpc-summary/v1alpha1}, or a categorical, Kaplan-Meier or derived-metric check's summary}
 
 \item{points}{\code{TRUE} or \code{FALSE} (\code{--points}). CLI default \code{false}. The compared records themselves, beneath the statistics}
 
@@ -26,6 +27,8 @@ mantra_plot_vpc(
 \item{censored_fraction}{\code{TRUE} or \code{FALSE} (\code{--censored-fraction}). CLI default \code{false}. The fraction of records below the limit per bin, observed against simulated}
 
 \item{unit}{A string (\code{--unit}). The endpoint's unit (the time unit is the events')}
+
+\item{view}{A string (\code{--view}). For a derived-metric check, the view drawn, by name (the first where absent)}
 
 \item{output}{A path the command writes (\code{--output}).}
 

@@ -1602,9 +1602,13 @@ version = "0.1.0"
 dependencies = [
  "mantra-data",
  "mantra-engine",
+ "mantra-explore",
  "mantra-fit",
+ "mantra-geometry",
+ "mantra-information",
  "mantra-plot-spec",
  "mantra-predictive-check",
+ "mantra-project",
  "mantra-types",
  "rand 0.9.5",
  "rand_chacha",

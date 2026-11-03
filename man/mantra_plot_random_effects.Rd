@@ -24,7 +24,7 @@ mantra_plot_random_effects(
 
 \item{view}{A string (\code{--view}). CLI default \code{distribution}. One of \code{distribution}, \code{qq}, \code{covariate}.}
 
-\item{level}{A string (\code{--level}). CLI default \code{subject}. One of \code{subject}, \code{occasion}.}
+\item{level}{A string (\code{--level}). CLI default \code{subject}. One of \code{subject}, \code{occasion}, \code{group}.}
 
 \item{covariate}{A string (\code{--covariate}). The declared covariate of \verb{--view covariate}}
 

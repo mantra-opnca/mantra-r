@@ -13,7 +13,7 @@ mantra_plot_spectrum(
 )
 }
 \arguments{
-\item{source}{A path, or a data frame (written as CSV) (positional). Required. A parameter uncertainty report, or a run bundle holding one}
+\item{source}{A path, or a data frame (written as CSV) (positional). Required. A parameter uncertainty report or a geometry report, or a run bundle holding one}
 
 \item{output}{A path the command writes (\code{--output}).}
 

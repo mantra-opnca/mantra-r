@@ -4840,7 +4840,7 @@ mantra_plot_residuals <- function(
 #'
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one
 #' @param view A string (`--view`). CLI default `distribution`. One of `distribution`, `qq`, `covariate`.
-#' @param level A string (`--level`). CLI default `subject`. One of `subject`, `occasion`.
+#' @param level A string (`--level`). CLI default `subject`. One of `subject`, `occasion`, `group`.
 #' @param covariate A string (`--covariate`). The declared covariate of `--view covariate`
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--events`). The event document the covariate is read from (default: the bundle's events)
 #' @param standardized `TRUE` or `FALSE` (`--standardized`). CLI default `false`. Each estimate over its prior SD (the QQ view always is)
@@ -5228,7 +5228,7 @@ mantra_plot_correlation <- function(
 #'
 #' The metric's eigenvalues, sorted, with the null cutoff, under its operator and chart
 #'
-#' @param source A path, or a data frame (written as CSV) (positional). Required. A parameter uncertainty report, or a run bundle holding one
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A parameter uncertainty report or a geometry report, or a run bundle holding one
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -5245,6 +5245,138 @@ mantra_plot_spectrum <- function(
   mantra_run("plot spectrum",
     list(
     source = source,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of a project comparison: estimates, spectra or subject terms
+#'
+#' Runs `mantra plot comparison` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A project comparison (`mantra project compare`) as the workspace draws it: every candidate's estimates beside the reference's, every run's metric spectrum, or one candidate's subject terms against the reference's; an incompatible pair says why
+#'
+#' @param comparison A string (positional). Required. A comparison id or ref name
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required. The project directory
+#' @param view A string (`--view`). CLI default `estimates`. One of `estimates`, `spectrum`, `subjects`.
+#' @param candidate A string (`--candidate`). The candidate attempt the subjects view draws (default: the first compared)
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_comparison`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot comparison"`.
+#' @export
+mantra_plot_comparison <- function(
+    comparison,
+    project,
+    view = NULL,
+    candidate = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot comparison",
+    list(
+    comparison = comparison,
+    project = project,
+    view = view,
+    candidate = candidate,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of the objective along an exploration's grid or a geometry report's probes
+#'
+#' Runs `mantra plot slice` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' The objective along declared directions: a surface exploration's tensor-grid slice (a curve over one coordinate, held or profiled, a surface over two), or a geometry report's profile probes along its weak eigendirections beside their quadratic prediction
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with `--points`), or a geometry report with profile probes (or a run bundle holding one)
+#' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). The exploration's point table (`points.ndjson`), where SOURCE is its report
+#' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. A geometry report's directions in a panel each, or overlaid in their own colours
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_slice`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot slice"`.
+#' @export
+mantra_plot_slice <- function(
+    source,
+    points = NULL,
+    layout = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot slice",
+    list(
+    source = source,
+    points = points,
+    layout = layout,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of a local sensitivity report: against time, or a tornado
+#'
+#' Runs `mantra plot sensitivity` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A local sensitivity report (`mantra explore-sensitivity`): each parameter's sensitivity of a subject's prediction against time, or a one-at-a-time tornado of a subject's derived metric; the report's statement of what every number is printed with it
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A local sensitivity report
+#' @param view A string (`--view`). CLI default `trajectory`. One of `trajectory`, `tornado`.
+#' @param subject A string (`--subject`). The subject (default: the report's first)
+#' @param metric A string (`--metric`). The tornado's metric (default: the subject's first)
+#' @param quantity A string (`--quantity`). CLI default `value`. One of `value`, `time`.
+#' @param layout A string (`--layout`). CLI default `overlay`. One of `panels`, `overlay`. The trajectory's parameters overlaid in their own colours, or a panel each
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_sensitivity`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot sensitivity"`.
+#' @export
+mantra_plot_sensitivity <- function(
+    source,
+    view = NULL,
+    subject = NULL,
+    metric = NULL,
+    quantity = NULL,
+    layout = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot sensitivity",
+    list(
+    source = source,
+    view = view,
+    subject = subject,
+    metric = metric,
+    quantity = quantity,
+    layout = layout,
     output = output
     ),
     solver = solver,

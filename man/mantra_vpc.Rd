@@ -7,9 +7,9 @@
 mantra_vpc(
   model,
   events,
-  fit,
   simulation,
   request,
+  fit = NULL,
   reference_events = NULL,
   reference_simulation = NULL,
   output = NULL,
@@ -23,11 +23,11 @@ mantra_vpc(
 
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
-\item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). Required. The fit: a fit result (\code{estimates.json}) or a fit's run bundle}
-
 \item{simulation}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--simulation}). Required. The simulation of the fitted model on these events: a report or a run bundle, with or without parameter uncertainty}
 
 \item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. The \code{mantra.vpc-request/v1alpha1}}
+
+\item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). The fit the simulation is of: a fit result (\code{estimates.json}) or a fit's run bundle. Without it the simulation must be of the package as given}
 
 \item{reference_events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--reference-events}). A reference-corrected check's reference dataset, record-matched to the events}
 
@@ -50,7 +50,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-A visual predictive check (issue #87, \code{docs/vpc.md}): the observed records against a simulation of the fitted model on the same design, binned, stratified and corrected as a \code{mantra.vpc-request/v1alpha1} declares, every denominator kept. Reads artifacts only: make the simulation with \verb{mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S}. Draw it with \verb{mantra plot vpc}
+A visual predictive check (issue #87, \code{docs/vpc.md}): the observed records against a simulation of the model on the same design, every denominator kept. The request's schema says which check: \code{mantra.vpc-request/v1alpha1} (percentiles of a continuous endpoint, binned or binless, stratified, prediction- or reference-corrected), \code{mantra.categorical-vpc-request/v1alpha1} (the proportion in each category of a discrete endpoint) or \code{mantra.survival-vpc-request/v1alpha1} (Kaplan-Meier curves of event times). Reads artifacts only: make the simulation with \verb{mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S}. Draw it with \verb{mantra plot vpc}
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"vpc"}.

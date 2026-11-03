@@ -969,13 +969,13 @@ mantra_information <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' A visual predictive check (issue #87, `docs/vpc.md`): the observed records against a simulation of the fitted model on the same design, binned, stratified and corrected as a `mantra.vpc-request/v1alpha1` declares, every denominator kept. Reads artifacts only: make the simulation with `mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S`. Draw it with `mantra plot vpc`
+#' A visual predictive check (issue #87, `docs/vpc.md`): the observed records against a simulation of the model on the same design, every denominator kept. The request's schema says which check: `mantra.vpc-request/v1alpha1` (percentiles of a continuous endpoint, binned or binless, stratified, prediction- or reference-corrected), `mantra.categorical-vpc-request/v1alpha1` (the proportion in each category of a discrete endpoint) or `mantra.survival-vpc-request/v1alpha1` (Kaplan-Meier curves of event times). Reads artifacts only: make the simulation with `mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S`. Draw it with `mantra plot vpc`
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
-#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required. The fit: a fit result (`estimates.json`) or a fit's run bundle
 #' @param simulation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--simulation`). Required. The simulation of the fitted model on these events: a report or a run bundle, with or without parameter uncertainty
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.vpc-request/v1alpha1`
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). The fit the simulation is of: a fit result (`estimates.json`) or a fit's run bundle. Without it the simulation must be of the package as given
 #' @param reference_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--reference-events`). A reference-corrected check's reference dataset, record-matched to the events
 #' @param reference_simulation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--reference-simulation`). A simulation of the fitted model on the reference dataset (the variability correction)
 #' @param output A path the command writes (`--output`).
@@ -988,9 +988,9 @@ mantra_information <- function(
 mantra_vpc <- function(
     model,
     events,
-    fit,
     simulation,
     request,
+    fit = NULL,
     reference_events = NULL,
     reference_simulation = NULL,
     output = NULL,
@@ -1001,9 +1001,9 @@ mantra_vpc <- function(
     list(
     model = model,
     events = events,
-    fit = fit,
     simulation = simulation,
     request = request,
+    fit = fit,
     reference_events = reference_events,
     reference_simulation = reference_simulation,
     output = output

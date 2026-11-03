@@ -4300,6 +4300,97 @@ mantra_model_set_dose_value <- function(
   )
 }
 
+#' Add a FREM curve trajectory of a covariate measured with error over time
+#'
+#' Runs `mantra model add-trajectory` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Adds a FREM curve trajectory (issue #216): COVARIATE, measured with error over time, is described by the individual parameter CURVE, an explicit `--form` in `--clock`. Each `--parameter` is one slot of the form, in order (linear: intercept, slope; exponential: initial, asymptote, rate; logistic: lower, upper, rate, midpoint; emax: initial, emax, t50, hill; rcs: intercept, slope, one per interior knot). The command also writes the random effects, an output port that is exactly the curve, the measurement endpoint with its `--error`, and the `frem.trajectories` entry. `--structural` names the response's coefficients on the curve; `--replace-covariate-reads` turns every read of COVARIATE as data into a read of the curve
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param covariate A string (positional). Required.
+#' @param curve A string (positional). Required.
+#' @param unit A string (`--unit`). Required. The curve's unit: the measured covariate's
+#' @param form A string (`--form`). Required. One of `linear`, `exponential`, `logistic`, `emax`, `rcs`.
+#' @param clock A string (`--clock`). Required. The clock as text: `time(h)`, or an anchored clock such as `time_since(state_start, select=first, side=after, unit=h)`
+#' @param parameters `ID=VALUE:UNIT[:DOMAIN]` strings, or a named vector (several allowed) (`--parameter`). Required.
+#' @param error `ID=VALUE:UNIT` strings, or a named vector (`--error`). Required. The measurement error's standard deviation, a new residual parameter
+#' @param window A string (`--window`). Required. The interval the measurements lie in, `START,END`
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param knots A string (`--knots`). The spline's knots in the clock's unit, `K1,K2,K3,...` (`--form rcs`)
+#' @param random_effects `PARAMETER=EFFECT:VARIANCE[:multiplicative|additive]` strings, or a named vector (several allowed) (`--random-effect`). A random effect on one of the trajectory's parameters; multiplicative by default
+#' @param scale A string (`--scale`). CLI default `identity`. One of `identity`, `log`.
+#' @param output_port A string (`--output-port`). The output port that is exactly the curve; `CURVE_OUT` when absent
+#' @param endpoint A string (`--endpoint`). The measurement endpoint; `COVARIATE_OBS` when absent
+#' @param domain A string (`--domain`). CLI default `positive`. One of `positive`, `real`.
+#' @param time_origin A string (`--time-origin`). CLI default `0`. An event time every subject's state starts at, or `state_start`
+#' @param associated A string (`--associated`). Response effects associated with the trajectory's effects, `ETA_A,ETA_B`
+#' @param structural A string (`--structural`). The response's coefficients on the curve, `BWCL,BWV`: makes the trajectory structural
+#' @param replace_covariate_reads `TRUE` or `FALSE` (`--replace-covariate-reads`). CLI default `false`.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_trajectory`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-trajectory"`.
+#' @export
+mantra_model_add_trajectory <- function(
+    model,
+    covariate,
+    curve,
+    unit,
+    form,
+    clock,
+    parameters,
+    error,
+    window,
+    output = NULL,
+    dry_run = FALSE,
+    knots = NULL,
+    random_effects = NULL,
+    scale = NULL,
+    output_port = NULL,
+    endpoint = NULL,
+    domain = NULL,
+    time_origin = NULL,
+    associated = NULL,
+    structural = NULL,
+    replace_covariate_reads = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-trajectory",
+    list(
+    model = model,
+    covariate = covariate,
+    curve = curve,
+    unit = unit,
+    form = form,
+    clock = clock,
+    parameters = parameters,
+    error = error,
+    window = window,
+    output = output,
+    dry_run = dry_run,
+    knots = knots,
+    random_effects = random_effects,
+    scale = scale,
+    output_port = output_port,
+    endpoint = endpoint,
+    domain = domain,
+    time_origin = time_origin,
+    associated = associated,
+    structural = structural,
+    replace_covariate_reads = replace_covariate_reads
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Rename an id of one class everywhere the package reads it
 #'
 #' Runs `mantra model rename` in process: the CLI's own parser and command, so the report

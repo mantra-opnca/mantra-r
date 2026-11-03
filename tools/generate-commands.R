@@ -134,6 +134,7 @@ titles <- c(
   "model add-component" = "Set the model's structural component",
   "model add-endpoint" = "Add an endpoint with its likelihood",
   "model remove-endpoint" = "Remove an endpoint",
+  "model add-trajectory" = "Add a FREM curve trajectory of a covariate measured with error over time",
   "model set-dose-value" = "Set a dose-value slot's source",
   "model rename" = "Rename an id of one class everywhere the package reads it",
   "project set-ref" = "Point a project name at a manifest id",

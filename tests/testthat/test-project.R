@@ -196,3 +196,46 @@ test_that("R names, releases and collects what the CLI sees the same way (issue 
   expect_true(verification$valid)
   expect_identical(verification$counts$payloads_collected, 1L)
 })
+
+test_that("R records and draws a plotset whose figures the CLI verifies, and moves one (issue #87)", {
+  dir <- tempfile("mantra-project-figures-")
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  golden <- file.path(root, "validation", "plotting", "fixtures", "golden_bundle")
+  run_cli("project", "init", dir, "--name", "figures")
+  run_cli("project", "record-attempt", "--project", dir, "--bundle", golden, "--name", "fit")
+  plotset <- tempfile(fileext = ".json")
+  writeLines(jsonlite::toJSON(list(
+    schema_version = "mantra.plotset/v1alpha1",
+    name = "review",
+    sources = list(fit = list(kind = "ref", name = "fit")),
+    formats = list("svg"),
+    plots = list(
+      list(name = "trace", builder = "trace", arguments = list(list(source = "fit"))),
+      list(name = "shrinkage", builder = "shrinkage", arguments = list(list(source = "fit")))
+    )
+  ), auto_unbox = TRUE, pretty = TRUE), plotset)
+
+  checked <- mantra_project_validate_plotset(project = dir, plotset = plotset)
+  expect_true(checked$valid)
+  recorded <- mantra_project_add_plotset(project = dir, plotset = plotset, name = "review")
+  expect_match(recorded$plotset_id, "^pls:")
+  rendered <- mantra_project_render_plotset(project = dir, plotset = "review")
+  expect_identical(rendered$written, 2L)
+  again <- mantra_project_render_plotset(project = dir, plotset = "review")
+  expect_identical(again$unchanged, 2L)
+
+  trace <- rendered$plots[[1]]
+  moved <- mantra_project_figure_status(project = dir, figure = trace$short_id, to = "final",
+                                        note = "read")
+  expect_identical(moved$supersedes, trace$figure_id)
+  expect_identical(moved$lifecycle, "final")
+  listing <- mantra_project_figures(project = dir)
+  expect_length(listing$figures, 2L)
+  resolved <- mantra_project_resolve_figure(project = dir, figure = substr(moved$figure_id, 5, 16))
+  expect_identical(resolved$figure_id, moved$figure_id)
+
+  # The CLI holds every figure R recorded to its manifest, drawing each again.
+  verified <- run_cli("project", "verify-figure", "--project", dir)
+  expect_true(verified$valid)
+  expect_length(verified$figures, 3L)
+})

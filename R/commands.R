@@ -2432,7 +2432,7 @@ mantra_project_verify <- function(
 #' Lists the project: its identity, its refs and every manifest by kind
 #'
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
-#' @param kind A string (`--kind`). `revisions`, `data`, `views`, `analyses`, `attempts`, `runs`, `comparisons` or `decisions`; all when absent
+#' @param kind A string (`--kind`). `revisions`, `data`, `views`, `analyses`, `attempts`, `runs`, `comparisons`, `decisions`, `corrections`, `themes`, `plotsets` or `figures`; all when absent
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -3009,6 +3009,409 @@ mantra_project_remove_ref <- function(
     name = name,
     project = project,
     expect_generation = expect_generation
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Record a plot theme in a project
+#'
+#' Runs `mantra project add-theme` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Records a plot theme (`mantra.theme-record/v1alpha1`, issue #87): a whole theme file, as `mantra plot theme` prints one to start from, or `--base` a built-in with `--patch`es (JSON merge patches) applied. A plotset names it as its base by id or ref name
+#'
+#' @param theme A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. A theme file; or `--base`
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param base A string (`--base`). A built-in theme: light, dark or print
+#' @param patches A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--patch`).
+#' @param note A string (`--note`).
+#' @param name A string (`--name`). A name for the theme in `refs.json`
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_add_theme`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project add-theme"`.
+#' @export
+mantra_project_add_theme <- function(
+    theme,
+    project,
+    base = NULL,
+    patches = NULL,
+    note = NULL,
+    name = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project add-theme",
+    list(
+    theme = theme,
+    project = project,
+    base = base,
+    patches = patches,
+    note = note,
+    name = name
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Check a plotset document against the project without recording it
+#'
+#' Runs `mantra project validate-plotset` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Checks a plotset document (`mantra.plotset/v1alpha1`) without recording it: the document itself, each plot's command lines against this binary's parser, and its theme and pinned sources against the project. Prints each problem by name and exits 1 when there is one
+#'
+#' @param plotset A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_validate_plotset`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project validate-plotset"`.
+#' @export
+mantra_project_validate_plotset <- function(
+    plotset,
+    project,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project validate-plotset",
+    list(
+    plotset = plotset,
+    project = project
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Record a plotset in a project
+#'
+#' Runs `mantra project add-plotset` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Records a plotset (`mantra.plotset/v1alpha1`): ordered named plots, each a `mantra plot` builder with its arguments, whose inputs are the project's runs by declared source rules (a pinned run or attempt, a ref, the latest attempt of an analysis), with the theme, page size and formats it is drawn in. A theme named by ref is pinned to its id
+#'
+#' @param plotset A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param supersedes A string (`--supersedes`). An earlier plotset (id or ref name) this one replaces; it and its figures stay
+#' @param name A string (`--name`). A name for the plotset in `refs.json`
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_add_plotset`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project add-plotset"`.
+#' @export
+mantra_project_add_plotset <- function(
+    plotset,
+    project,
+    supersedes = NULL,
+    name = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project add-plotset",
+    list(
+    plotset = plotset,
+    project = project,
+    supersedes = supersedes,
+    name = name
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Draw a plotset's plots from the project's runs and record their figures
+#'
+#' Runs `mantra project render-plotset` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Draws a recorded plotset's plots and records a figure (`mantra.figure/v1alpha1`) for each: the runs each source rule resolved to are materialized, the plot's check and builder run through this binary's own commands, and the specification, resolved theme and every export are stored as objects. A plot whose current figure already shows the same thing drawn the same way is reported unchanged; a new figure supersedes the plot's earlier one. A plot that fails is reported with its reason and the others are drawn; the exit is 1 when one failed
+#'
+#' @param plotset A string (positional). Required. A plotset id or ref name
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param plots A string (several allowed) (`--plot`). Draw only these plots, by name
+#' @param theme_patch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--theme-patch`). JSON merge patches applied after the plotset's and the plot's own (export settings)
+#' @param export_dir A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--export-dir`). Also write each export here as `<plot>.<svg|png>` (the plotset's destination otherwise)
+#' @param force `TRUE` or `FALSE` (`--force`). CLI default `false`. Record new figures even where nothing changed
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_render_plotset`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project render-plotset"`.
+#' @export
+mantra_project_render_plotset <- function(
+    plotset,
+    project,
+    plots = NULL,
+    theme_patch = NULL,
+    export_dir = NULL,
+    force = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project render-plotset",
+    list(
+    plotset = plotset,
+    project = project,
+    plots = plots,
+    theme_patch = theme_patch,
+    export_dir = export_dir,
+    force = force
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Write a starter plotset of a fit's diagnostic figures and its VPC
+#'
+#' Runs `mantra project starter-plotset` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Writes a starter plotset for a fit (an attempt, run or ref name): the diagnostic figures its run holds the artifacts for, and with `--simulation` and `--vpc-request` a VPC. Record it with `add-plotset`
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param fit A string (`--fit`). Required.
+#' @param simulation A string (`--simulation`). A simulation of the fitted model on the fit's events (`simulate --fit`), recorded in the project
+#' @param vpc_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--vpc-request`). A VPC request, kept in the plotset as a document
+#' @param plotset_name A string (`--plotset-name`). CLI default `diagnostics`.
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_starter_plotset`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project starter-plotset"`.
+#' @export
+mantra_project_starter_plotset <- function(
+    project,
+    fit,
+    simulation = NULL,
+    vpc_request = NULL,
+    plotset_name = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project starter-plotset",
+    list(
+    project = project,
+    fit = fit,
+    simulation = simulation,
+    vpc_request = vpc_request,
+    plotset_name = plotset_name,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' List a project's figures
+#'
+#' Runs `mantra project figures` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Lists the project's figures (`mantra.figure-list/v1alpha1`): the current ones, or with `--all` every one, with its short id, plotset and plot, lifecycle state and what it supersedes or is superseded by
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param all `TRUE` or `FALSE` (`--all`). CLI default `false`.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_figures`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project figures"`.
+#' @export
+mantra_project_figures <- function(
+    project,
+    all = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project figures",
+    list(
+    project = project,
+    all = all
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Move a figure forward in its lifecycle
+#'
+#' Runs `mantra project figure-status` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Moves a figure forward in its lifecycle (draft, reviewed, final): draws it again under the new state (its footer and watermark change) and records that as a figure superseding it. A move backward, or of a superseded figure, is refused by name
+#'
+#' @param figure A string (positional). Required. A figure ref, id or short id
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param to A string (`--to`). Required. One of `reviewed`, `final`.
+#' @param note A string (`--note`).
+#' @param name A string (`--name`). A name for the new figure in `refs.json`
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_figure_status`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project figure-status"`.
+#' @export
+mantra_project_figure_status <- function(
+    figure,
+    project,
+    to,
+    note = NULL,
+    name = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project figure-status",
+    list(
+    figure = figure,
+    project = project,
+    to = to,
+    note = note,
+    name = name
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Verify figures by drawing them again from their manifests
+#'
+#' Runs `mantra project verify-figure` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Holds a figure (every figure where none is named) to its manifest: its id, every object present with its bytes, the specification and theme to their digests, each export carrying the figure's id, and each export drawn again to the same bytes. With `--file` a copy is held to the figure's exports. Exits 1 when anything does not hold
+#'
+#' @param figure A string (positional). Required.
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param file A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--file`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_verify_figure`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project verify-figure"`.
+#' @export
+mantra_project_verify_figure <- function(
+    figure,
+    project,
+    file = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project verify-figure",
+    list(
+    figure = figure,
+    project = project,
+    file = file
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Find the figure a short id, ref or detached file names
+#'
+#' Runs `mantra project resolve-figure` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Names the figure a ref, id or short id (as a footer prints it) resolves to, or the figure a detached file is an export of (by its bytes, else by the id it carries)
+#'
+#' @param figure A string (positional). Required.
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param file A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--file`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_resolve_figure`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project resolve-figure"`.
+#' @export
+mantra_project_resolve_figure <- function(
+    figure,
+    project,
+    file = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project resolve-figure",
+    list(
+    figure = figure,
+    project = project,
+    file = file
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Write one export of a figure, verified
+#'
+#' Runs `mantra project export-figure` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Writes a figure's export in one format, its bytes verified against the manifest
+#'
+#' @param figure A string (positional). Required.
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param format A string (`--format`). Required. One of `svg`, `png`.
+#' @param output A path the command writes (`--output`). Required.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_export_figure`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project export-figure"`.
+#' @export
+mantra_project_export_figure <- function(
+    figure,
+    project,
+    format,
+    output,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project export-figure",
+    list(
+    figure = figure,
+    project = project,
+    format = format,
+    output = output
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

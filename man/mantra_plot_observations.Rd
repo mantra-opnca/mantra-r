@@ -8,6 +8,7 @@ mantra_plot_observations(
   events,
   subject = NULL,
   diagnostics = NULL,
+  layout = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -20,6 +21,8 @@ mantra_plot_observations(
 \item{subject}{A string (\code{--subject}).}
 
 \item{diagnostics}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--diagnostics}). A diagnostics report, or a run bundle holding one}
+
+\item{layout}{A string (\code{--layout}). CLI default \code{panels}. One of \code{panels}, \code{overlay}. Several endpoints in a panel each, or overlaid in their own colours}
 
 \item{output}{A path the command writes (\code{--output}).}
 

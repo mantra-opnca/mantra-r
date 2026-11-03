@@ -9,6 +9,7 @@ mantra_plot_envelope(
   lower = NULL,
   upper = NULL,
   minimum = NULL,
+  layout = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -23,6 +24,8 @@ mantra_plot_envelope(
 \item{upper}{A number (\code{--upper}). CLI default \code{0.95}.}
 
 \item{minimum}{A whole number (\code{--minimum}). CLI default \code{10}. Times with fewer simulated values have no envelope point and are named}
+
+\item{layout}{A string (\code{--layout}). CLI default \code{panels}. One of \code{panels}, \code{overlay}. Several endpoints in a panel each, or overlaid in their own colours}
 
 \item{output}{A path the command writes (\code{--output}).}
 

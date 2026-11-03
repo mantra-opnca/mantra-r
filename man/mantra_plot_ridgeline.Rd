@@ -12,7 +12,7 @@ mantra_plot_ridgeline(
   log = FALSE,
   overlap = NULL,
   points = NULL,
-  panels = FALSE,
+  layout = NULL,
   shared_heights = FALSE,
   fill = NULL,
   label = NULL,
@@ -39,7 +39,7 @@ mantra_plot_ridgeline(
 
 \item{points}{A whole number (\code{--points}). CLI default \code{256}. Grid points of each ridge's density}
 
-\item{panels}{\code{TRUE} or \code{FALSE} (\code{--panels}). CLI default \code{false}. One panel per source instead of one panel told apart by fill}
+\item{layout}{A string (\code{--layout}). CLI default \code{overlay}. One of \code{panels}, \code{overlay}. The sources in one panel told apart by colour (\code{overlay}), or a panel each}
 
 \item{shared_heights}{\code{TRUE} or \code{FALSE} (\code{--shared-heights}). CLI default \code{false}. Every ridge on one density scale (heights compare) instead of each scaled to its own peak (shapes compare)}
 

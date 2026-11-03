@@ -9,6 +9,7 @@ mantra_plot_residuals(
   kind = NULL,
   against = NULL,
   subject = NULL,
+  layout = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -23,6 +24,8 @@ mantra_plot_residuals(
 \item{against}{A string (\code{--against}). CLI default \code{time}. One of \code{time}, \code{prediction}.}
 
 \item{subject}{A string (\code{--subject}).}
+
+\item{layout}{A string (\code{--layout}). CLI default \code{panels}. One of \code{panels}, \code{overlay}. Several endpoints in a panel each, or overlaid in their own colours}
 
 \item{output}{A path the command writes (\code{--output}).}
 

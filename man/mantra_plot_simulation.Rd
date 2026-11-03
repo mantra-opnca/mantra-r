@@ -8,6 +8,7 @@ mantra_plot_simulation(
   source,
   subject = NULL,
   replicate = NULL,
+  layout = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -20,6 +21,8 @@ mantra_plot_simulation(
 \item{subject}{A string (\code{--subject}).}
 
 \item{replicate}{A whole number (\code{--replicate}).}
+
+\item{layout}{A string (\code{--layout}). CLI default \code{panels}. One of \code{panels}, \code{overlay}. Several endpoints in a panel each, or overlaid in their own colours}
 
 \item{output}{A path the command writes (\code{--output}).}
 

@@ -4752,6 +4752,7 @@ mantra_plot_timeline <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. An event document or a run bundle directory
 #' @param subject A string (`--subject`).
 #' @param diagnostics A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--diagnostics`). A diagnostics report, or a run bundle holding one
+#' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Several endpoints in a panel each, or overlaid in their own colours
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -4763,6 +4764,7 @@ mantra_plot_observations <- function(
     events,
     subject = NULL,
     diagnostics = NULL,
+    layout = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -4772,6 +4774,7 @@ mantra_plot_observations <- function(
     events = events,
     subject = subject,
     diagnostics = diagnostics,
+    layout = layout,
     output = output
     ),
     solver = solver,
@@ -4793,6 +4796,7 @@ mantra_plot_observations <- function(
 #' @param kind A string (`--kind`). CLI default `cwres`. cwres, npde, iwres, wres, res, ires, devres or geodesic
 #' @param against A string (`--against`). CLI default `time`. One of `time`, `prediction`.
 #' @param subject A string (`--subject`).
+#' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Several endpoints in a panel each, or overlaid in their own colours
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -4805,6 +4809,7 @@ mantra_plot_residuals <- function(
     kind = NULL,
     against = NULL,
     subject = NULL,
+    layout = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -4815,6 +4820,62 @@ mantra_plot_residuals <- function(
     kind = kind,
     against = against,
     subject = subject,
+    layout = layout,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of the random effects' estimates against their prior
+#'
+#' Runs `mantra plot random-effects` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' The random effects' empirical Bayes estimates against their prior: each effect's distribution with N(0, omega), the QQ of the standardized estimates, or the estimates against a declared baseline covariate; each panel states its effect's shrinkage
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one
+#' @param view A string (`--view`). CLI default `distribution`. One of `distribution`, `qq`, `covariate`.
+#' @param level A string (`--level`). CLI default `subject`. One of `subject`, `occasion`.
+#' @param covariate A string (`--covariate`). The declared covariate of `--view covariate`
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--events`). The event document the covariate is read from (default: the bundle's events)
+#' @param standardized `TRUE` or `FALSE` (`--standardized`). CLI default `false`. Each estimate over its prior SD (the QQ view always is)
+#' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. The effects in a panel each, or overlaid in their own colours
+#' @param max_panels A whole number (`--max-panels`). CLI default `12`. At most this many effects, in the report's order; the rest are counted
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_random_effects`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot random-effects"`.
+#' @export
+mantra_plot_random_effects <- function(
+    source,
+    view = NULL,
+    level = NULL,
+    covariate = NULL,
+    events = NULL,
+    standardized = FALSE,
+    layout = NULL,
+    max_panels = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot random-effects",
+    list(
+    source = source,
+    view = view,
+    level = level,
+    covariate = covariate,
+    events = events,
+    standardized = standardized,
+    layout = layout,
+    max_panels = max_panels,
     output = output
     ),
     solver = solver,
@@ -4869,6 +4930,7 @@ mantra_plot_shrinkage <- function(
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A simulation report, or a run bundle holding one
 #' @param subject A string (`--subject`).
 #' @param replicate A whole number (`--replicate`).
+#' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Several endpoints in a panel each, or overlaid in their own colours
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -4880,6 +4942,7 @@ mantra_plot_simulation <- function(
     source,
     subject = NULL,
     replicate = NULL,
+    layout = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -4889,6 +4952,7 @@ mantra_plot_simulation <- function(
     source = source,
     subject = subject,
     replicate = replicate,
+    layout = layout,
     output = output
     ),
     solver = solver,
@@ -5025,7 +5089,7 @@ mantra_plot_residual_qq <- function(
 #' @param scale A string (`--scale`). CLI default `natural`. One of `natural`, `chart`.
 #' @param relative_to A string (`--relative-to`). Every run's estimates divided by this run's, on one ratio axis (a run is named by its bundle id or file stem); otherwise a panel per parameter
 #' @param half_eye `TRUE` or `FALSE` (`--half-eye`). CLI default `false`. Each estimate's distribution above it: the report's parameter draws, else the normal its interval implies (labelled as such)
-#' @param panels `TRUE` or `FALSE` (`--panels`). CLI default `false`. With `--relative-to`: one panel per run instead of the runs side by side in a row
+#' @param layout A string (`--layout`). CLI default `overlay`. One of `panels`, `overlay`. With `--relative-to`: the runs side by side in each row (`overlay`), or a panel each
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -5039,7 +5103,7 @@ mantra_plot_forest <- function(
     scale = NULL,
     relative_to = NULL,
     half_eye = FALSE,
-    panels = FALSE,
+    layout = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -5051,7 +5115,7 @@ mantra_plot_forest <- function(
     scale = scale,
     relative_to = relative_to,
     half_eye = half_eye,
-    panels = panels,
+    layout = layout,
     output = output
     ),
     solver = solver,
@@ -5077,7 +5141,7 @@ mantra_plot_forest <- function(
 #' @param band_label A string (`--band-label`). CLI default `equivalence band`.
 #' @param paired `TRUE` or `FALSE` (`--paired`). CLI default `false`. Ratio of each realisation to the reference's same realisation (same subjects, draws and seed; refused otherwise) instead of to the reference's median
 #' @param half_eye `TRUE` or `FALSE` (`--half-eye`). CLI default `false`.
-#' @param panels `TRUE` or `FALSE` (`--panels`). CLI default `false`. One panel per metric instead of the metrics side by side in a row
+#' @param layout A string (`--layout`). CLI default `overlay`. One of `panels`, `overlay`. The metrics side by side in each row (`overlay`), or a panel each
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -5094,7 +5158,7 @@ mantra_plot_exposure_forest <- function(
     band_label = NULL,
     paired = FALSE,
     half_eye = FALSE,
-    panels = FALSE,
+    layout = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -5109,7 +5173,7 @@ mantra_plot_exposure_forest <- function(
     band_label = band_label,
     paired = paired,
     half_eye = half_eye,
-    panels = panels,
+    layout = layout,
     output = output
     ),
     solver = solver,
@@ -5201,6 +5265,7 @@ mantra_plot_spectrum <- function(
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A simulation report, or a run bundle holding one
 #' @param subject A string (`--subject`).
 #' @param limit A whole number (`--limit`). CLI default `200`.
+#' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Several endpoints in a panel each, or overlaid in their own colours
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -5212,6 +5277,7 @@ mantra_plot_trajectories <- function(
     source,
     subject = NULL,
     limit = NULL,
+    layout = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -5221,6 +5287,7 @@ mantra_plot_trajectories <- function(
     source = source,
     subject = subject,
     limit = limit,
+    layout = layout,
     output = output
     ),
     solver = solver,
@@ -5242,6 +5309,7 @@ mantra_plot_trajectories <- function(
 #' @param lower A number (`--lower`). CLI default `0.05`.
 #' @param upper A number (`--upper`). CLI default `0.95`.
 #' @param minimum A whole number (`--minimum`). CLI default `10`. Times with fewer simulated values have no envelope point and are named
+#' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Several endpoints in a panel each, or overlaid in their own colours
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -5254,6 +5322,7 @@ mantra_plot_envelope <- function(
     lower = NULL,
     upper = NULL,
     minimum = NULL,
+    layout = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -5264,6 +5333,7 @@ mantra_plot_envelope <- function(
     lower = lower,
     upper = upper,
     minimum = minimum,
+    layout = layout,
     output = output
     ),
     solver = solver,
@@ -5288,7 +5358,7 @@ mantra_plot_envelope <- function(
 #' @param log `TRUE` or `FALSE` (`--log`). CLI default `false`. A log10 value axis (densities formed on log10 of the positive values)
 #' @param overlap A number (`--overlap`). CLI default `3`. The tallest ridge's height in time steps
 #' @param points A whole number (`--points`). CLI default `256`. Grid points of each ridge's density
-#' @param panels `TRUE` or `FALSE` (`--panels`). CLI default `false`. One panel per source instead of one panel told apart by fill
+#' @param layout A string (`--layout`). CLI default `overlay`. One of `panels`, `overlay`. The sources in one panel told apart by colour (`overlay`), or a panel each
 #' @param shared_heights `TRUE` or `FALSE` (`--shared-heights`). CLI default `false`. Every ridge on one density scale (heights compare) instead of each scaled to its own peak (shapes compare)
 #' @param fill A string (`--fill`). One of `occlude`, `translucent`, `transparent`. How ridges are filled (default: occlude for one group or panels, transparent for overlaid groups)
 #' @param label A string (`--label`). CLI default `Concentration`. The value axis's label
@@ -5309,7 +5379,7 @@ mantra_plot_ridgeline <- function(
     log = FALSE,
     overlap = NULL,
     points = NULL,
-    panels = FALSE,
+    layout = NULL,
     shared_heights = FALSE,
     fill = NULL,
     label = NULL,
@@ -5328,7 +5398,7 @@ mantra_plot_ridgeline <- function(
     log = log,
     overlap = overlap,
     points = points,
-    panels = panels,
+    layout = layout,
     shared_heights = shared_heights,
     fill = fill,
     label = label,
@@ -5353,7 +5423,7 @@ mantra_plot_ridgeline <- function(
 #'
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A `mantra.vpc-summary/v1alpha1`, or a categorical, Kaplan-Meier or derived-metric check's summary
 #' @param points `TRUE` or `FALSE` (`--points`). CLI default `false`. The compared records themselves, beneath the statistics
-#' @param overlay `TRUE` or `FALSE` (`--overlay`). CLI default `false`. Strata in one panel told apart by colour instead of one panel each
+#' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Strata in a panel each, or in one panel told apart by colour (`overlay`)
 #' @param censored_fraction `TRUE` or `FALSE` (`--censored-fraction`). CLI default `false`. The fraction of records below the limit per bin, observed against simulated
 #' @param unit A string (`--unit`). The endpoint's unit (the time unit is the events')
 #' @param view A string (`--view`). For a derived-metric check, the view drawn, by name (the first where absent)
@@ -5367,7 +5437,7 @@ mantra_plot_ridgeline <- function(
 mantra_plot_vpc <- function(
     source,
     points = FALSE,
-    overlay = FALSE,
+    layout = NULL,
     censored_fraction = FALSE,
     unit = NULL,
     view = NULL,
@@ -5379,7 +5449,7 @@ mantra_plot_vpc <- function(
     list(
     source = source,
     points = points,
-    overlay = overlay,
+    layout = layout,
     censored_fraction = censored_fraction,
     unit = unit,
     view = view,

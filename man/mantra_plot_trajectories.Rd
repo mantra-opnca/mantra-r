@@ -8,6 +8,7 @@ mantra_plot_trajectories(
   source,
   subject = NULL,
   limit = NULL,
+  layout = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -20,6 +21,8 @@ mantra_plot_trajectories(
 \item{subject}{A string (\code{--subject}).}
 
 \item{limit}{A whole number (\code{--limit}). CLI default \code{200}.}
+
+\item{layout}{A string (\code{--layout}). CLI default \code{panels}. One of \code{panels}, \code{overlay}. Several endpoints in a panel each, or overlaid in their own colours}
 
 \item{output}{A path the command writes (\code{--output}).}
 

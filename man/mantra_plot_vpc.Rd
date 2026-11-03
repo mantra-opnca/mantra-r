@@ -7,7 +7,7 @@
 mantra_plot_vpc(
   source,
   points = FALSE,
-  overlay = FALSE,
+  layout = NULL,
   censored_fraction = FALSE,
   unit = NULL,
   view = NULL,
@@ -22,7 +22,7 @@ mantra_plot_vpc(
 
 \item{points}{\code{TRUE} or \code{FALSE} (\code{--points}). CLI default \code{false}. The compared records themselves, beneath the statistics}
 
-\item{overlay}{\code{TRUE} or \code{FALSE} (\code{--overlay}). CLI default \code{false}. Strata in one panel told apart by colour instead of one panel each}
+\item{layout}{A string (\code{--layout}). CLI default \code{panels}. One of \code{panels}, \code{overlay}. Strata in a panel each, or in one panel told apart by colour (\code{overlay})}
 
 \item{censored_fraction}{\code{TRUE} or \code{FALSE} (\code{--censored-fraction}). CLI default \code{false}. The fraction of records below the limit per bin, observed against simulated}
 

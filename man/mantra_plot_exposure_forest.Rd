@@ -13,7 +13,7 @@ mantra_plot_exposure_forest(
   band_label = NULL,
   paired = FALSE,
   half_eye = FALSE,
-  panels = FALSE,
+  layout = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -37,7 +37,7 @@ mantra_plot_exposure_forest(
 
 \item{half_eye}{\code{TRUE} or \code{FALSE} (\code{--half-eye}). CLI default \code{false}.}
 
-\item{panels}{\code{TRUE} or \code{FALSE} (\code{--panels}). CLI default \code{false}. One panel per metric instead of the metrics side by side in a row}
+\item{layout}{A string (\code{--layout}). CLI default \code{overlay}. One of \code{panels}, \code{overlay}. The metrics side by side in each row (\code{overlay}), or a panel each}
 
 \item{output}{A path the command writes (\code{--output}).}
 

@@ -10,7 +10,7 @@ mantra_plot_forest(
   scale = NULL,
   relative_to = NULL,
   half_eye = FALSE,
-  panels = FALSE,
+  layout = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -28,7 +28,7 @@ mantra_plot_forest(
 
 \item{half_eye}{\code{TRUE} or \code{FALSE} (\code{--half-eye}). CLI default \code{false}. Each estimate's distribution above it: the report's parameter draws, else the normal its interval implies (labelled as such)}
 
-\item{panels}{\code{TRUE} or \code{FALSE} (\code{--panels}). CLI default \code{false}. With \code{--relative-to}: one panel per run instead of the runs side by side in a row}
+\item{layout}{A string (\code{--layout}). CLI default \code{overlay}. One of \code{panels}, \code{overlay}. With \code{--relative-to}: the runs side by side in each row (\code{overlay}), or a panel each}
 
 \item{output}{A path the command writes (\code{--output}).}
 

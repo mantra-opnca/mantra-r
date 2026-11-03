@@ -94,6 +94,7 @@ titles <- c(
   "plot observations" = "Build an observations figure, with a fit's predictions drawn over it",
   "plot residuals" = "Build a residual figure from a diagnostics report or run bundle",
   "plot shrinkage" = "Build an eta-shrinkage figure from a diagnostics report or run bundle",
+  "plot random-effects" = "Build a figure of the random effects' estimates against their prior",
   "plot simulation" = "Build a simulated-observations figure from a simulation report or run bundle",
   "plot trace" = "Build a fit-trace figure from a fit result or run bundle",
   "plot residual-histogram" = "Build a residual distribution figure with the standard normal density",

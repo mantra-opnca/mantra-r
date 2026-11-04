@@ -1264,6 +1264,7 @@ mantra_laplace_adequacy <- function(
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
 #' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param fit_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-report`).
+#' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). The parameters a fit holds (`mantra.held-parameter-request/v1alpha1`), held in the assessed plan too, so the operator's coordinates are the ones the fit estimates (issue #216): a held reference weight is no null of the design
 #' @param threads A whole number (`--threads`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -1278,6 +1279,7 @@ mantra_identifiability <- function(
     request,
     exclude_zero_variance_records = FALSE,
     fit_report = NULL,
+    held_request = NULL,
     threads = NULL,
     output = NULL,
     solver = NULL,
@@ -1290,6 +1292,7 @@ mantra_identifiability <- function(
     request = request,
     exclude_zero_variance_records = exclude_zero_variance_records,
     fit_report = fit_report,
+    held_request = held_request,
     threads = threads,
     output = output
     ),

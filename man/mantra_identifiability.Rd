@@ -10,6 +10,7 @@ mantra_identifiability(
   request,
   exclude_zero_variance_records = FALSE,
   fit_report = NULL,
+  held_request = NULL,
   threads = NULL,
   output = NULL,
   solver = NULL,
@@ -27,6 +28,8 @@ mantra_identifiability(
 \item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
 
 \item{fit_report}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit-report}).}
+
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). The parameters a fit holds (\code{mantra.held-parameter-request/v1alpha1}), held in the assessed plan too, so the operator's coordinates are the ones the fit estimates (issue #216): a held reference weight is no null of the design}
 
 \item{threads}{A whole number (\code{--threads}).}
 

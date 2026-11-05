@@ -135,6 +135,8 @@ titles <- c(
   "model add-endpoint" = "Add an endpoint with its likelihood",
   "model remove-endpoint" = "Remove an endpoint",
   "model add-trajectory" = "Add a FREM curve trajectory of a covariate measured with error over time",
+  "model relate" = "Relate parameters: same, a factor or an ordering through an auxiliary",
+  "model remove-relation" = "Remove a parameter relation",
   "model set-dose-value" = "Set a dose-value slot's source",
   "model rename" = "Rename an id of one class everywhere the package reads it",
   "project set-ref" = "Point a project name at a manifest id",

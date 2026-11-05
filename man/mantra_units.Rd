@@ -7,6 +7,7 @@
 mantra_units(
   from,
   to = NULL,
+  unit_definitions = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -16,6 +17,8 @@ mantra_units(
 \item{from}{A string (positional). Required.}
 
 \item{to}{A string (\code{--to}).}
+
+\item{unit_definitions}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--unit-definitions}).}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 
@@ -32,7 +35,9 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Parse a UCUM unit (and optionally compare it with a second one) under the same engine the compiler uses (issue #71): its dimension and scale in SI base units, and whether the two are commensurable and by what factor (\code{x [from] = factor * x [to]}). An unparseable unit is reported as \code{valid: false} with the reason, not as a process failure; adapters use this to certify a unit translation instead of comparing spellings
+Parse a UCUM unit (and optionally compare it with a second one) under the same engine the compiler uses (issue #71): its dimension and scale in SI base units, and whether the two are commensurable and by what factor (\code{x [from] = factor * x [to]}). An unparseable unit is reported as \code{valid: false} with the reason, not as a process failure; adapters use this to certify a unit translation instead of comparing spellings.
+
+With \code{--unit-definitions} (a \code{mantra.unit-definitions/v1alpha1} document, issue #240) an annotation naming a declared substance is part of the unit (\verb{mg\{morphine\}}), and the report adds the declared conversion between the two units (\code{conversion}: factor, basis and the molar masses and equivalences it used) or why there is none (\code{conversion_error}).
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"units"}.

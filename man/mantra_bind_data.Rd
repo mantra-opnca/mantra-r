@@ -9,6 +9,7 @@ mantra_bind_data(
   binding,
   output = NULL,
   report_output = NULL,
+  unit_definitions = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -22,6 +23,8 @@ mantra_bind_data(
 \item{output}{A path the command writes (\code{--output}).}
 
 \item{report_output}{A path the command writes (\code{--report-output}).}
+
+\item{unit_definitions}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--unit-definitions}). The \code{mantra.unit-definitions/v1alpha1} document the profile names by digest (issue #240): a conversion crossing a molar mass or a potency equivalence is checked against it, and the bound events carry it}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

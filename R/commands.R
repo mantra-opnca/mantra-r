@@ -3808,6 +3808,104 @@ mantra_model_set_parameter <- function(
   )
 }
 
+#' Relate parameters: same, a factor or an ordering through an auxiliary
+#'
+#' Runs `mantra model relate` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Declares a parameter relation (issue #98): each `--dependent` determined by the `--source` in its position through KIND (`same`, `factor`, `lt`, `le`, `gt`, `ge`). Every kind but `same` declares its `--auxiliary` (the factor or the gap) with the value the stored dependents and sources give; `--form` (`ratio`, `difference`, `variance`, `sd`) where the domain admits two; `--block` for a relation between a block's effects
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param kind A string (positional). Required. One of `same`, `factor`, `lt`, `le`, `gt`, `ge`.
+#' @param dependent A string (several allowed) (`--dependent`). Required.
+#' @param source A string (several allowed) (`--source`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param auxiliary A string (`--auxiliary`).
+#' @param form A string (`--form`). One of `ratio`, `difference`, `variance`, `sd`.
+#' @param block A string (`--block`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_relate`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model relate"`.
+#' @export
+mantra_model_relate <- function(
+    model,
+    id,
+    kind,
+    dependent,
+    source,
+    output = NULL,
+    dry_run = FALSE,
+    auxiliary = NULL,
+    form = NULL,
+    block = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model relate",
+    list(
+    model = model,
+    id = id,
+    kind = kind,
+    dependent = dependent,
+    source = source,
+    output = output,
+    dry_run = dry_run,
+    auxiliary = auxiliary,
+    form = form,
+    block = block
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Remove a parameter relation
+#'
+#' Runs `mantra model remove-relation` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Removes a parameter relation (issue #98); its dependents keep their values, and its auxiliary goes with it unless the model reads it elsewhere
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_remove_relation`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model remove-relation"`.
+#' @export
+mantra_model_remove_relation <- function(
+    model,
+    id,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model remove-relation",
+    list(
+    model = model,
+    id = id,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Remove a population parameter
 #'
 #' Runs `mantra model remove-parameter` in process: the CLI's own parser and command, so the report

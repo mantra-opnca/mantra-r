@@ -41,6 +41,7 @@ mantra_solver <- function(
 #' @param binding A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--binding`). Required.
 #' @param output A path the command writes (`--output`).
 #' @param report_output A path the command writes (`--report-output`).
+#' @param unit_definitions A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--unit-definitions`). The `mantra.unit-definitions/v1alpha1` document the profile names by digest (issue #240): a conversion crossing a molar mass or a potency equivalence is checked against it, and the bound events carry it
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -52,6 +53,7 @@ mantra_bind_data <- function(
     binding,
     output = NULL,
     report_output = NULL,
+    unit_definitions = NULL,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -60,7 +62,8 @@ mantra_bind_data <- function(
     source = source,
     binding = binding,
     output = output,
-    report_output = report_output
+    report_output = report_output,
+    unit_definitions = unit_definitions
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -302,10 +305,13 @@ mantra_lower_model <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Parse a UCUM unit (and optionally compare it with a second one) under the same engine the compiler uses (issue #71): its dimension and scale in SI base units, and whether the two are commensurable and by what factor (`x [from] = factor * x [to]`). An unparseable unit is reported as `valid: false` with the reason, not as a process failure; adapters use this to certify a unit translation instead of comparing spellings
+#' Parse a UCUM unit (and optionally compare it with a second one) under the same engine the compiler uses (issue #71): its dimension and scale in SI base units, and whether the two are commensurable and by what factor (`x [from] = factor * x [to]`). An unparseable unit is reported as `valid: false` with the reason, not as a process failure; adapters use this to certify a unit translation instead of comparing spellings.
+#' 
+#' With `--unit-definitions` (a `mantra.unit-definitions/v1alpha1` document, issue #240) an annotation naming a declared substance is part of the unit (`mg{morphine}`), and the report adds the declared conversion between the two units (`conversion`: factor, basis and the molar masses and equivalences it used) or why there is none (`conversion_error`).
 #'
 #' @param from A string (positional). Required.
 #' @param to A string (`--to`).
+#' @param unit_definitions A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--unit-definitions`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -315,13 +321,15 @@ mantra_lower_model <- function(
 mantra_units <- function(
     from,
     to = NULL,
+    unit_definitions = NULL,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
   mantra_run("units",
     list(
     from = from,
-    to = to
+    to = to,
+    unit_definitions = unit_definitions
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

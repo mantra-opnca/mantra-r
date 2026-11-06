@@ -1338,6 +1338,7 @@ name = "mantra-api"
 version = "0.1.0"
 dependencies = [
  "mantra-authoring",
+ "mantra-benchmark",
  "mantra-data",
  "mantra-design",
  "mantra-engine",
@@ -1365,6 +1366,23 @@ name = "mantra-authoring"
 version = "0.1.0"
 dependencies = [
  "mantra-manifolds",
+ "mantra-model",
+ "mantra-types",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mantra-benchmark"
+version = "0.1.0"
+dependencies = [
+ "mantra-data",
+ "mantra-engine",
+ "mantra-exec",
+ "mantra-fit",
+ "mantra-identifiability",
+ "mantra-information",
  "mantra-model",
  "mantra-types",
  "schemars",

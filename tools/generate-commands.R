@@ -41,6 +41,7 @@ titles <- c(
   "geometry" = "Geometry report",
   "laplace-adequacy" = "Adequacy of the Laplace approximation per subject",
   "identifiability" = "Local identifiability assessment",
+  "benchmark-fit" = "Time the attempted outer iterations of a declared fit per thread count",
   "uncertainty" = "Geometry-first parameter uncertainty",
   "sir" = "Sampling-importance-resampling parameter uncertainty",
   "fit" = "Fit a population model",

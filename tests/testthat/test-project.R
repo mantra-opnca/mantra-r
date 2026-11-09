@@ -239,3 +239,35 @@ test_that("R records and draws a plotset whose figures the CLI verifies, and mov
   expect_true(verified$valid)
   expect_length(verified$figures, 3L)
 })
+
+# Issue #176: a tuning sweep's dry run reads the same request and store from R as from the CLI
+# and plans the same candidates; nothing is recorded by either.
+test_that("a tuning dry run plans the same sweep from R and from the CLI", {
+  dir <- tempfile("mantra-project-tune-")
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  run_cli("project", "init", dir, "--name", "tune")
+  revision <- run_cli("project", "add-model", "--project", dir, model)
+  data <- run_cli("project", "add-data", "--project", dir, events)
+  request <- list(
+    schema_version = "mantra.tuning-request/v1alpha1",
+    base = list(revision = revision$revision_id, view = data$view$view_id,
+                analysis = list(command = "fit", arguments = list("--max-iterations", "20"))),
+    axes = list(list(id = "optimizer", target = "fit.optimizer",
+                     values = list(list(id = "rtr", value = "rtr"), list(id = "bfgs", value = "bfgs")))),
+    max_candidates = 4,
+    selection = list(gates = list(converged = TRUE, completed = FALSE, uncertainty_qualified = FALSE,
+                                  conditional_hessian_audit_clear = FALSE),
+                     order = list(list(metric = "objective", direction = "minimize")),
+                     ties = list(rule = "canonical_order")),
+    seed = 1
+  )
+  path <- tempfile(fileext = ".json")
+  writeLines(jsonlite::toJSON(request, auto_unbox = TRUE, pretty = TRUE), path)
+  from_r <- mantra_project_tune(project = dir, request = path, dry_run = TRUE)
+  from_cli <- run_cli("project", "tune", "--project", dir, "--request", path, "--dry-run")
+  expect_false(from_r$recorded)
+  expect_identical(from_r$counts$candidates, 2L)
+  keys <- function(plan) vapply(plan$candidates, function(c) c$key, character(1))
+  expect_identical(keys(from_r), keys(from_cli))
+  expect_null(mantra_project_verify(project = dir)$counts$tuning_inventories)
+})

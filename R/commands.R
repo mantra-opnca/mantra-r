@@ -803,7 +803,13 @@ mantra_explore_sensitivity <- function(
 #' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`, `first-order-conditional-gaussian-continuous`, `prior-moment-gaussian-continuous`. The population objective to evaluate (issues #305, #222): `marginal-integral` (the conditional modes and `LaplaceContinuous` objective, the default), `first-order-gaussian-continuous` (the Gaussian law linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode) or `prior-moment-gaussian-continuous` (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; research pilot, issue #222): the law's value, exact score and Fisher information, reported as `mantra.first-order-evaluation`
 #' @param first_order_information A string (`--first-order-information`). One of `full`, `block-diagonal`. The first-order objective's Fisher information variant: `full` or the experimental `block-diagonal` comparator. Only with `--population-objective first-order-gaussian-continuous`
 #' @param prior_moment_nodes A string (`--prior-moment-nodes`). One of `3`, `5`. The points per dimension of `prior-moment-gaussian-continuous`'s fixed Gauss-Hermite rule (issue #222, research pilot): 3 (the default) or 5
+#' @param agq_nodes A whole number (`--agq-nodes`). Adaptive Gauss-Hermite nodes per random-effect dimension: fit `AdaptiveGaussHermiteContinuous` (`n^q` nodes per subject, centred at each subject's conditional mode and scaled by its exact conditional Hessian) instead of `LaplaceContinuous`. `1` is the Laplace objective itself. Plain single-level subject random effects only
+#' @param agq_grid_factor A string (`--agq-grid-factor`). One of `lower-cholesky-of-inverse`, `inverse-transpose-cholesky`. The factor `A` with `A A^T = H^-1` that scales the adaptive grid (default `lower-cholesky-of-inverse`; `inverse-transpose-cholesky` is `L_H^-T`, the convention of FeRx). A tensor grid is not rotation-invariant, so the two give different finite-`n` objectives; compare objective values and likelihood-ratio statistics only at the same node count, factor and random-effect order. Requires `--agq-nodes` of at least 2
+#' @param max_quadrature_points A whole number (`--max-quadrature-points`). Refuse an adaptive grid larger than this many nodes per subject (default 100000). A refusal guard only: it never reduces the requested node count
+#' @param expected_curvature `TRUE` or `FALSE` (`--expected-curvature`). CLI default `false`. Fit `LaplaceExpectedCurvatureContinuous` (issue #222, `docs/lower-laplace.md`): the one-node Laplace term at each subject's exact conditional mode with the conditional Hessian replaced by the expected information `Omega^-1 + sum_j w_j g_j g_j^T`. A separately named objective, not `LaplaceContinuous` and no claim of compatibility with any other tool's FOCE-I. Plain single-level subject random effects, the built-in normal family and the log-normal residual, observed records only
 #' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`). Writes a run bundle whose `population_evaluation` artifact is the evaluation (issue #176), so a project step can run the command
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -821,7 +827,13 @@ mantra_evaluate_population <- function(
     population_objective = NULL,
     first_order_information = NULL,
     prior_moment_nodes = NULL,
+    agq_nodes = NULL,
+    agq_grid_factor = NULL,
+    max_quadrature_points = NULL,
+    expected_curvature = FALSE,
     output = NULL,
+    bundle = NULL,
+    overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -837,7 +849,13 @@ mantra_evaluate_population <- function(
     population_objective = population_objective,
     first_order_information = first_order_information,
     prior_moment_nodes = prior_moment_nodes,
-    output = output
+    agq_nodes = agq_nodes,
+    agq_grid_factor = agq_grid_factor,
+    max_quadrature_points = max_quadrature_points,
+    expected_curvature = expected_curvature,
+    output = output,
+    bundle = bundle,
+    overwrite = overwrite
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -2314,7 +2332,7 @@ mantra_project_add_view <- function(
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
 #' @param revision A string (`--revision`). Required. A revision id or ref name
 #' @param view A string (`--view`). Required. A view id or ref name
-#' @param command A string (`--command`). Required. A bundle-writing subcommand: `fit`, `fit-pipeline`, `screen-models`, `simulate`, `design-sampling`, `explore`, `uncertainty`, `sir` or `classify`
+#' @param command A string (`--command`). Required. A bundle-writing subcommand: `fit`, `fit-pipeline`, `evaluate-population`, `screen-models`, `simulate`, `design-sampling`, `explore`, `uncertainty`, `sir` or `classify`
 #' @param requests `ROLE=PATH` strings, or a named vector (several allowed) (`--request`).
 #' @param dir A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--dir`). The directory to create the step in, in place of the project's `steps/`: an external project manager's own folder
 #' @param resolver A string (`--resolver`). CLI default `relative`. How a copy of the step finds the project: `relative` (default; the path from the step's `source/` to the project) or `env:VAR` (the variable VAR holds the root)
@@ -2400,6 +2418,203 @@ mantra_project_submit <- function(
     manager_project = manager_project,
     manager_step = manager_step,
     manager_job = manager_job
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Plan or run a tuning sweep over declared modeling and analysis choices
+#'
+#' Runs `mantra project tune` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Plans and runs a tuning sweep (issue #176, `docs/tuning.md`) from a `mantra.tuning-request/v1alpha1` document: every tuple of the declared values in canonical order, each resolved to an exact revision and analysis, duplicates and infeasible tuples named. `--dry-run` prints that plan and records and runs nothing; otherwise the inventory is frozen and a detached driver job runs the candidates' trials as attempts, scores them, records a comparison and a decision and the sweep's `mantra.tuning-report/v1alpha1`
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.tuning-request/v1alpha1` document; the base request files it pins sit beside it
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the plan (`mantra.tuning-plan/v1alpha1`): record nothing, run nothing
+#' @param jobs_root A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--jobs-root`).
+#' @param wait `TRUE` or `FALSE` (`--wait`). CLI default `false`. Wait for the sweep to end and print its report
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_tune`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project tune"`.
+#' @export
+mantra_project_tune <- function(
+    project,
+    request,
+    dry_run = FALSE,
+    jobs_root = NULL,
+    wait = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project tune",
+    list(
+    project = project,
+    request = request,
+    dry_run = dry_run,
+    jobs_root = jobs_root,
+    wait = wait
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Resume a tuning sweep from its frozen inventory
+#'
+#' Runs `mantra project tune-resume` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Resumes a tuning sweep from its frozen inventory (issue #176): every trial recorded with a result or a failure is kept and not run again, a cancelled or lost one runs again as a new attempt, and the new report supersedes the latest one. Refused by name when the inventory was frozen under another engine, when an input changed or is no longer available, or while a trial job of the sweep is still running
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param inventory A string (`--inventory`). Required. A tuning inventory id or ref name
+#' @param concurrency A whole number (`--concurrency`). Trial jobs in flight, in place of the request's (execution metadata)
+#' @param jobs_root A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--jobs-root`).
+#' @param wait `TRUE` or `FALSE` (`--wait`). CLI default `false`.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_tune_resume`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project tune-resume"`.
+#' @export
+mantra_project_tune_resume <- function(
+    project,
+    inventory,
+    concurrency = NULL,
+    jobs_root = NULL,
+    wait = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project tune-resume",
+    list(
+    project = project,
+    inventory = inventory,
+    concurrency = concurrency,
+    jobs_root = jobs_root,
+    wait = wait
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Run a tuning candidate's full-data analysis again as a new attempt
+#'
+#' Runs `mantra project tune-rerun` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Runs a candidate of a tuning report's sweep again (issue #176): its full-data analysis from the pinned revision, analysis, view and policy, as a new attempt linked to the one it repeats. The report and every earlier attempt are left as they are
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param report A string (`--report`). Required. A tuning report id or ref name
+#' @param candidate A string (`--candidate`). Required. The candidate, by label (`c3`) or key
+#' @param jobs_root A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--jobs-root`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_tune_rerun`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project tune-rerun"`.
+#' @export
+mantra_project_tune_rerun <- function(
+    project,
+    report,
+    candidate,
+    jobs_root = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project tune-rerun",
+    list(
+    project = project,
+    report = report,
+    candidate = candidate,
+    jobs_root = jobs_root
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Show a tuning inventory or report
+#'
+#' Runs `mantra project tune-show` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Prints a tuning inventory or report by id or ref name
+#'
+#' @param id A string (positional). Required.
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_tune_show`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project tune-show"`.
+#' @export
+mantra_project_tune_show <- function(
+    id,
+    project,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project tune-show",
+    list(
+    id = id,
+    project = project
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Write a new standalone bundle of a tuning sweep's selected run
+#'
+#' Runs `mantra project tune-export` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Writes a new standalone bundle of a tuning report's selected run (issue #176): the run's files as they were, with the report and inventory as two more digest-checked artifacts, under a new bundle id that names the original. Verifies without the project
+#'
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
+#' @param report A string (`--report`). Required. A tuning report id or ref name
+#' @param bundle A path the command writes (`--bundle`). Required.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_project_tune_export`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"project tune-export"`.
+#' @export
+mantra_project_tune_export <- function(
+    project,
+    report,
+    bundle,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("project tune-export",
+    list(
+    project = project,
+    report = report,
+    bundle = bundle
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -3981,6 +4196,98 @@ mantra_model_remove_relation <- function(
     list(
     model = model,
     id = id,
+    output = output,
+    dry_run = dry_run
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Introduce a population mixture whose classes split named parameters
+#'
+#' Runs `mantra model add-mixture` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Introduces a population mixture (issue #176): `--class` in order, its weights (`--weights`, fitted unless `--fixed-weights`), and each `--split PARAM=v1,v2,...` parameter split into `<PARAM>_<class>` with one value per class, every read of it a `mixture_select` over the classes
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param classes A string (several allowed) (`--class`). Required.
+#' @param weights A number (several allowed) (`--weights`). Required. One weight per class, comma separated; summing to one
+#' @param split `PARAM=V1,V2,...` strings, or a named vector (several allowed) (`--split`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param fixed_weights `TRUE` or `FALSE` (`--fixed-weights`). CLI default `false`. The weights are fixed, not fitted
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_mixture`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-mixture"`.
+#' @export
+mantra_model_add_mixture <- function(
+    model,
+    id,
+    classes,
+    weights,
+    split,
+    output = NULL,
+    dry_run = FALSE,
+    fixed_weights = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-mixture",
+    list(
+    model = model,
+    id = id,
+    classes = classes,
+    weights = weights,
+    split = split,
+    output = output,
+    dry_run = dry_run,
+    fixed_weights = fixed_weights
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Remove the population mixture, keeping one class's branch of every read
+#'
+#' Runs `mantra model remove-mixture` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Removes the population mixture, keeping one class's branch of every read (issue #176)
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param keep A string (`--keep`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_remove_mixture`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model remove-mixture"`.
+#' @export
+mantra_model_remove_mixture <- function(
+    model,
+    keep,
+    output = NULL,
+    dry_run = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model remove-mixture",
+    list(
+    model = model,
+    keep = keep,
     output = output,
     dry_run = dry_run
     ),

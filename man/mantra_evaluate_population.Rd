@@ -15,7 +15,13 @@ mantra_evaluate_population(
   population_objective = NULL,
   first_order_information = NULL,
   prior_moment_nodes = NULL,
+  agq_nodes = NULL,
+  agq_grid_factor = NULL,
+  max_quadrature_points = NULL,
+  expected_curvature = FALSE,
   output = NULL,
+  bundle = NULL,
+  overwrite = FALSE,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -42,7 +48,19 @@ mantra_evaluate_population(
 
 \item{prior_moment_nodes}{A string (\code{--prior-moment-nodes}). One of \code{3}, \code{5}. The points per dimension of \code{prior-moment-gaussian-continuous}'s fixed Gauss-Hermite rule (issue #222, research pilot): 3 (the default) or 5}
 
+\item{agq_nodes}{A whole number (\code{--agq-nodes}). Adaptive Gauss-Hermite nodes per random-effect dimension: fit \code{AdaptiveGaussHermiteContinuous} (\code{n^q} nodes per subject, centred at each subject's conditional mode and scaled by its exact conditional Hessian) instead of \code{LaplaceContinuous}. \code{1} is the Laplace objective itself. Plain single-level subject random effects only}
+
+\item{agq_grid_factor}{A string (\code{--agq-grid-factor}). One of \code{lower-cholesky-of-inverse}, \code{inverse-transpose-cholesky}. The factor \code{A} with \verb{A A^T = H^-1} that scales the adaptive grid (default \code{lower-cholesky-of-inverse}; \code{inverse-transpose-cholesky} is \code{L_H^-T}, the convention of FeRx). A tensor grid is not rotation-invariant, so the two give different finite-\code{n} objectives; compare objective values and likelihood-ratio statistics only at the same node count, factor and random-effect order. Requires \code{--agq-nodes} of at least 2}
+
+\item{max_quadrature_points}{A whole number (\code{--max-quadrature-points}). Refuse an adaptive grid larger than this many nodes per subject (default 100000). A refusal guard only: it never reduces the requested node count}
+
+\item{expected_curvature}{\code{TRUE} or \code{FALSE} (\code{--expected-curvature}). CLI default \code{false}. Fit \code{LaplaceExpectedCurvatureContinuous} (issue #222, \code{docs/lower-laplace.md}): the one-node Laplace term at each subject's exact conditional mode with the conditional Hessian replaced by the expected information \verb{Omega^-1 + sum_j w_j g_j g_j^T}. A separately named objective, not \code{LaplaceContinuous} and no claim of compatibility with any other tool's FOCE-I. Plain single-level subject random effects, the built-in normal family and the log-normal residual, observed records only}
+
 \item{output}{A path the command writes (\code{--output}).}
+
+\item{bundle}{A path the command writes (\code{--bundle}). Writes a run bundle whose \code{population_evaluation} artifact is the evaluation (issue #176), so a project step can run the command}
+
+\item{overwrite}{\code{TRUE} or \code{FALSE} (\code{--overwrite}). CLI default \code{false}.}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

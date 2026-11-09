@@ -30,7 +30,7 @@ mantra_project_new_step(
 
 \item{view}{A string (\code{--view}). Required. A view id or ref name}
 
-\item{command}{A string (\code{--command}). Required. A bundle-writing subcommand: \code{fit}, \code{fit-pipeline}, \code{screen-models}, \code{simulate}, \code{design-sampling}, \code{explore}, \code{uncertainty}, \code{sir} or \code{classify}}
+\item{command}{A string (\code{--command}). Required. A bundle-writing subcommand: \code{fit}, \code{fit-pipeline}, \code{evaluate-population}, \code{screen-models}, \code{simulate}, \code{design-sampling}, \code{explore}, \code{uncertainty}, \code{sir} or \code{classify}}
 
 \item{requests}{\code{ROLE=PATH} strings, or a named vector (several allowed) (\code{--request}).}
 

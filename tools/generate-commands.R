@@ -24,6 +24,7 @@ titles <- c(
   "lower-model" = "Lower an analytical component to the generic_ode it solves",
   "units" = "Parse and compare UCUM units",
   "inspect-occasions" = "Resolve a model's occasion rule against events",
+  "model-events" = "Trace the events a model's rules generate",
   "simulate" = "Simulate a model",
   "metrics" = "Compute derived exposure metrics",
   "outputs" = "Read declared model outputs at selected events and times",

@@ -375,6 +375,49 @@ mantra_inspect_occasions <- function(
   )
 }
 
+#' Trace the events a model's rules generate
+#'
+#' Runs `mantra model-events` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' The events a model's rules generate for each subject (issue #194): which model-triggered events fire, at what times, in which total order and from which trigger, with each event time's derivatives and each subject's emitted, applied and beyond-horizon counts. A subject whose schedule is refused (a tie with a supplied record, two rules at one time and priority, a non-positive delay) is kept, with the reason. Resolved at the package's parameter values, with each subject's random effects at zero unless `--random-effects` names them (a JSON object from subject id to the effects in the plan's order)
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param random_effects A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--random-effects`).
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Resolve the schedule at a fit's estimates: a fit result (`estimates.json`) or a fit's run bundle, verified, whose estimates replace the package's values. The trace records the estimates' digest, bundle and the objective's name
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_events`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model-events"`.
+#' @export
+mantra_model_events <- function(
+    model,
+    events,
+    random_effects = NULL,
+    fit = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model-events",
+    list(
+    model = model,
+    events = events,
+    random_effects = random_effects,
+    fit = fit,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Simulate a model
 #'
 #' Runs `mantra simulate` in process: the CLI's own parser and command, so the report

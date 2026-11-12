@@ -438,6 +438,8 @@ mantra_model_events <- function(
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Simulate the fitted model: a fit result (`estimates.json`) or a fit's run bundle, verified, whose estimates replace the package's values (issue #87). A bundle fitted from another package is refused; the report records the estimates' digest and bundle
 #' @param sample_grid A string (`--sample-grid`). Sample every subject beyond the design's records on a time grid `START:END:STEP` (issue #87): each grid time a missing record of the design, simulated with residual noise on a stream of its own and marked `grid` in the report, which records the grid. The design's records draw exactly what they draw without it. A stochastic simulation only; for the typical individual's profile give `--no-random-effects --no-residual-noise --seed S`
 #' @param sample_grid_endpoint A string (`--sample-grid-endpoint`). The endpoint the grid samples, where the model has more than one
+#' @param guard_reads A string (`--guard-reads`). What a model event rule's guard reads of an endpoint it assesses (issue #326): its `prediction` (the default, as evaluation and fitting read it) or, in simulation only, its `measured` value, the prediction with a residual draw (the draw of the subject's own record at that instant where it has one, so the guard and the record read one draw). A stochastic simulation only
+#' @param supplied_draws A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--supplied-draws`). Draws to simulate with (`mantra.simulation-draws/v1alpha1`, issue #326): per subject, the random effects in place of a draw and residual draws at `(time, endpoint)`, `standardized` or `measured`, which replace the draw of the record (and guard) there. One replicate. Recorded in a bundle as its own artifact
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Issue #199: see `Command::Fit`'s own doc comment. `simulate`/`evaluate-population`/ `diagnostics` are the entry points a held-*zero* (deterministic) Omega group actually reaches — unlike `fit`, which rejects it — so this is where that boundary case is exercised from the CLI
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
@@ -463,6 +465,8 @@ mantra_simulate <- function(
     fit = NULL,
     sample_grid = NULL,
     sample_grid_endpoint = NULL,
+    guard_reads = NULL,
+    supplied_draws = NULL,
     held_request = NULL,
     output = NULL,
     bundle = NULL,
@@ -486,6 +490,8 @@ mantra_simulate <- function(
     fit = fit,
     sample_grid = sample_grid,
     sample_grid_endpoint = sample_grid_endpoint,
+    guard_reads = guard_reads,
+    supplied_draws = supplied_draws,
     held_request = held_request,
     output = output,
     bundle = bundle,

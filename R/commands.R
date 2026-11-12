@@ -12,6 +12,7 @@
 #' @param generic_ode_solver_higher_order A string (`--generic-ode-solver-higher-order`). Override the `generic_ode` solver method for joint third-/fourth-order augmented solves. See `--generic-ode-solver-value-only`
 #' @param generic_ode_rtol A number (`--generic-ode-rtol`). Relative error tolerance of every `generic_ode` solve (issues #251, #253). Default `1e-8`, bit for bit what results were computed at before this flag existed. Loosening it is an explicit accuracy trade: faster, with a measured shift in the optimum (`validation/generic_ode_speed/README.md`). Must be in (0, 1e-2\]
 #' @param generic_ode_backend A string (`--generic-ode-backend`). Which backend executes a `generic_ode` component (issue #139): `auto` (the default) takes the one compilation resolved — the matrix exponential for a component proved affine in its state (`inspect-model` reports `affine_in_state`), the integrator otherwise — and `integrator` integrates every `generic_ode`, also a proved-affine one. The `--generic-ode-*` solver and tolerance flags apply only where the integrator runs
+#' @param guard_margin A number (`--guard-margin`). The margin, as a fraction of a comparison's sides (at least one), within which a model-event guard's decisive comparison is refused by name (issue #326): runtime policy, recorded in run bundles. Default `1e-6`. Must be positive and below `1e-2`
 #' @param generic_ode_atol A number (`--generic-ode-atol`). Absolute error tolerance of every `generic_ode` solve. Default `1e-10`. Must be positive
 #' @param generic_ode_deriv_atol_factor A number (`--generic-ode-deriv-atol-factor`). Factor applied to `--generic-ode-atol` for the derivative slots of the second- and higher-order `generic_ode` solves (issue #256, gate C); value slots keep the plain `atol`. Default `1e2` (derivative atol `1e-8` at the default `atol`). `1` reproduces the earlier behaviour bit for bit. Must be at least 1
 #' @param generic_ode_state_atol `STATE=ATOL` strings, or a named vector (several allowed) (`--generic-ode-state-atol`). Absolute tolerance of one named state of every `generic_ode` solve, in place of `--generic-ode-atol` for that state (issue #34), as `STATE=ATOL`; repeat for several. Its derivative slots take that times `--generic-ode-deriv-atol-factor`. A name that is not a state of the solved model is an error. For a state whose natural size is far from the others', such as a composite's PK amounts beside a PD response (`docs/model-composition.md`)
@@ -24,10 +25,11 @@ mantra_solver <- function(
     generic_ode_solver_higher_order = NULL,
     generic_ode_rtol = NULL,
     generic_ode_backend = NULL,
+    guard_margin = NULL,
     generic_ode_atol = NULL,
     generic_ode_deriv_atol_factor = NULL,
     generic_ode_state_atol = NULL) {
-  settings <- list(generic_ode_solver_value_only = generic_ode_solver_value_only, generic_ode_solver_first_order = generic_ode_solver_first_order, generic_ode_solver_second_order = generic_ode_solver_second_order, generic_ode_solver_higher_order = generic_ode_solver_higher_order, generic_ode_rtol = generic_ode_rtol, generic_ode_backend = generic_ode_backend, generic_ode_atol = generic_ode_atol, generic_ode_deriv_atol_factor = generic_ode_deriv_atol_factor, generic_ode_state_atol = generic_ode_state_atol)
+  settings <- list(generic_ode_solver_value_only = generic_ode_solver_value_only, generic_ode_solver_first_order = generic_ode_solver_first_order, generic_ode_solver_second_order = generic_ode_solver_second_order, generic_ode_solver_higher_order = generic_ode_solver_higher_order, generic_ode_rtol = generic_ode_rtol, generic_ode_backend = generic_ode_backend, guard_margin = guard_margin, generic_ode_atol = generic_ode_atol, generic_ode_deriv_atol_factor = generic_ode_deriv_atol_factor, generic_ode_state_atol = generic_ode_state_atol)
   structure(settings[!vapply(settings, is.null, logical(1))], class = "mantra_solver")
 }
 

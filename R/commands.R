@@ -3869,6 +3869,9 @@ mantra_model_new <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param format A string (`--format`). CLI default `text`. One of `text`, `json`.
+#' @param view A string (`--view`). CLI default `listing`. One of `listing`, `map`. `listing` prints the model's declarations; `map` prints the compiled model's topology as a matrix (row source -> column target) with a relation ledger (`docs/model-map.md`)
+#' @param charset A string (`--charset`). CLI default `ascii`. One of `ascii`, `unicode`. The characters a text map may use; `ascii` is 7-bit
+#' @param width A whole number (`--width`). CLI default `100`. The width a text map's matrix must fit in; a wider one is printed as a coordinate list of the same relations
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -3878,13 +3881,19 @@ mantra_model_new <- function(
 mantra_model_show <- function(
     model,
     format = NULL,
+    view = NULL,
+    charset = NULL,
+    width = NULL,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
   mantra_run("model show",
     list(
     model = model,
-    format = format
+    format = format,
+    view = view,
+    charset = charset,
+    width = width
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

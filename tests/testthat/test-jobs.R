@@ -43,3 +43,21 @@ test_that("a job submitted from R runs detached and its records say how it ended
     "never on stdout"
   )
 })
+
+test_that("a dry run returns the request preview and creates no job (issue #189)", {
+  skip_if_not(file.exists(model), "needs MANTRA_ROOT")
+  jobs <- file.path(tempfile("mantra-jobs-"), "jobs")
+  output <- file.path(dirname(jobs), "sim.json")
+  shown <- mantra_job_submit(
+    command = c("simulate", model, events, "--output", output, "--seed", "5"),
+    jobs_root = jobs,
+    dry_run = TRUE
+  )
+  expect_identical(shown$schema_version, "mantra.request-preview/v1alpha1")
+  expect_identical(shown$status, "ready")
+  expect_identical(shown$command, "simulate")
+  seed <- Filter(function(s) identical(s$flag, "--seed"), shown$settings)[[1]]
+  expect_false(seed$default)
+  expect_false(dir.exists(jobs))
+  expect_false(file.exists(output))
+})

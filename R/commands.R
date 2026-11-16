@@ -6458,6 +6458,7 @@ mantra_plot_theme <- function(
 #' @param jobs_root A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--jobs-root`). Where the job directory is made (`docs/job-contract.md` section 4)
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Use this project's `jobs/` as the root. The job is a one-off job under that root; a project attempt is `mantra project submit`
 #' @param wait `TRUE` or `FALSE` (`--wait`). CLI default `false`. Wait for the command to end and report its final state; the exit status is then the job's (failure for a failed, cancelled or unknown job)
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the request as it would be submitted (`mantra.request-preview/v1alpha1`) and create nothing: every option with its value and whether it is the default, the inputs by digest, the runtime policy, the destination, and what the command would refuse. A `fit` is resolved as far as it resolves before its first evaluation
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -6469,6 +6470,7 @@ mantra_job_submit <- function(
     jobs_root = NULL,
     project = NULL,
     wait = FALSE,
+    dry_run = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -6477,7 +6479,8 @@ mantra_job_submit <- function(
     command = command,
     jobs_root = jobs_root,
     project = project,
-    wait = wait
+    wait = wait,
+    dry_run = dry_run
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

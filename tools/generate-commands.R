@@ -155,7 +155,10 @@ titles <- c(
   "job status" = "Report one job's records and state",
   "job attach" = "Reattach to a job until its command has ended",
   "job cancel" = "Request a job's cancellation",
-  "job reconcile" = "Record a lost job's exit with its reason"
+  "job reconcile" = "Record a lost job's exit, or resolve an uncertain remote submission",
+  "job sync" = "Bring a job at another site up to date",
+  "job retrieve" = "Copy a remote job's verified result back",
+  "site check" = "Check an execution site described by a profile"
 )
 
 # Roxygen markdown: escape what Rd or roxygen would read as markup (it escapes `%` itself),

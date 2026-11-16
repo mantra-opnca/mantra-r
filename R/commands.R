@@ -6459,6 +6459,7 @@ mantra_plot_theme <- function(
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Use this project's `jobs/` as the root. The job is a one-off job under that root; a project attempt is `mantra project submit`
 #' @param wait `TRUE` or `FALSE` (`--wait`). CLI default `false`. Wait for the command to end and report its final state; the exit status is then the job's (failure for a failed, cancelled or unknown job)
 #' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the request as it would be submitted (`mantra.request-preview/v1alpha1`) and create nothing: every option with its value and whether it is the default, the inputs by digest, the runtime policy, the destination, and what the command would refuse. A `fit` is resolved as far as it resolves before its first evaluation
+#' @param profile A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--profile`). Run the job at the site this execution profile describes (`mantra.execution-profile/v1alpha1`, `docs/remote-execution.md`): its inputs are staged there and its site's manager runs it under the same supervisor. Returns when the manager has answered; `job sync` brings its records back and `job retrieve` its result
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -6471,6 +6472,7 @@ mantra_job_submit <- function(
     project = NULL,
     wait = FALSE,
     dry_run = FALSE,
+    profile = NULL,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -6480,7 +6482,8 @@ mantra_job_submit <- function(
     jobs_root = jobs_root,
     project = project,
     wait = wait,
-    dry_run = dry_run
+    dry_run = dry_run,
+    profile = profile
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -6640,18 +6643,19 @@ mantra_job_cancel <- function(
   )
 }
 
-#' Record a lost job's exit with its reason
+#' Record a lost job's exit, or resolve an uncertain remote submission
 #'
 #' Runs `mantra job reconcile` in process: the CLI's own parser and command, so the report
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Writes an exit record of `lost {reason}` for a job whose supervisor is gone without one (a crash, a power loss, another host). The job stays `unknown`; the reason is kept. Refused for a running job or one that has an exit record
+#' Writes an exit record of `lost {reason}` for a job whose supervisor is gone without one (a crash, a power loss, another host). The job stays `unknown`; the reason is kept. Refused for a running job or one that has an exit record. A job at another site whose submission is uncertain is reconciled by asking its manager for it by name instead (no `--reason`): found, it is acknowledged; not found, nothing runs. Never resubmitted
 #'
 #' @param job A string (positional). Required.
-#' @param reason A string (`--reason`). Required.
 #' @param jobs_root A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--jobs-root`).
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`).
+#' @param reason A string (`--reason`).
+#' @param profile A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--profile`). The execution profile, where it is not the one the job was submitted with
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -6660,18 +6664,131 @@ mantra_job_cancel <- function(
 #' @export
 mantra_job_reconcile <- function(
     job,
-    reason,
     jobs_root = NULL,
     project = NULL,
+    reason = NULL,
+    profile = NULL,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
   mantra_run("job reconcile",
     list(
     job = job,
-    reason = reason,
     jobs_root = jobs_root,
-    project = project
+    project = project,
+    reason = reason,
+    profile = profile
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Bring a job at another site up to date
+#'
+#' Runs `mantra job sync` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Brings a job at another site up to date: its records copied back (each checked against its digest there), a cancellation request carried to the site, and the manager asked how the job stands, its raw answer kept beside the normalized one (`remote-status.jsonl`). A site that cannot be reached is an observation, never a state
+#'
+#' @param job A string (positional). Required.
+#' @param jobs_root A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--jobs-root`).
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`).
+#' @param profile A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--profile`). The execution profile, where it is not the one the job was submitted with
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_job_sync`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"job sync"`.
+#' @export
+mantra_job_sync <- function(
+    job,
+    jobs_root = NULL,
+    project = NULL,
+    profile = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("job sync",
+    list(
+    job = job,
+    jobs_root = jobs_root,
+    project = project,
+    profile = profile
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Copy a remote job's verified result back
+#'
+#' Runs `mantra job retrieve` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Copies an ended job's result from its site to the result path its request names, every file checked against its digest there; a bundle must verify, or it is kept beside the path as `.corrupt` and nothing is at the path. Never writes over a path
+#'
+#' @param job A string (positional). Required.
+#' @param jobs_root A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--jobs-root`).
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`).
+#' @param profile A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--profile`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_job_retrieve`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"job retrieve"`.
+#' @export
+mantra_job_retrieve <- function(
+    job,
+    jobs_root = NULL,
+    project = NULL,
+    profile = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("job retrieve",
+    list(
+    job = job,
+    jobs_root = jobs_root,
+    project = project,
+    profile = profile
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Check an execution site described by a profile
+#'
+#' Runs `mantra site check` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Checks a site: the transport reaches it, the staging root is writable, its `mantra` is this version and runs the supervisor, the manager's commands are there, the hooks load. Prints `mantra.site-check/v1alpha1`; the exit status is a failure unless every check passed
+#'
+#' @param profile A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The execution profile (`mantra.execution-profile/v1alpha1`)
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_site_check`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"site check"`.
+#' @export
+mantra_site_check <- function(
+    profile,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("site check",
+    list(
+    profile = profile
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

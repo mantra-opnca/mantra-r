@@ -19,6 +19,8 @@ mantra_simulate(
   fit = NULL,
   sample_grid = NULL,
   sample_grid_endpoint = NULL,
+  guard_reads = NULL,
+  supplied_draws = NULL,
   held_request = NULL,
   output = NULL,
   bundle = NULL,
@@ -56,6 +58,10 @@ mantra_simulate(
 \item{sample_grid}{A string (\code{--sample-grid}). Sample every subject beyond the design's records on a time grid \code{START:END:STEP} (issue #87): each grid time a missing record of the design, simulated with residual noise on a stream of its own and marked \code{grid} in the report, which records the grid. The design's records draw exactly what they draw without it. A stochastic simulation only; for the typical individual's profile give \verb{--no-random-effects --no-residual-noise --seed S}}
 
 \item{sample_grid_endpoint}{A string (\code{--sample-grid-endpoint}). The endpoint the grid samples, where the model has more than one}
+
+\item{guard_reads}{A string (\code{--guard-reads}). What a model event rule's guard reads of an endpoint it assesses (issue #326): its \code{prediction} (the default, as evaluation and fitting read it) or, in simulation only, its \code{measured} value, the prediction with a residual draw (the draw of the subject's own record at that instant where it has one, so the guard and the record read one draw). A stochastic simulation only}
+
+\item{supplied_draws}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--supplied-draws}). Draws to simulate with (\code{mantra.simulation-draws/v1alpha1}, issue #326): per subject, the random effects in place of a draw and residual draws at \verb{(time, endpoint)}, \code{standardized} or \code{measured}, which replace the draw of the record (and guard) there. One replicate. Recorded in a bundle as its own artifact}
 
 \item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Fit}'s own doc comment. \code{simulate}/\code{evaluate-population}/ \code{diagnostics} are the entry points a held-\emph{zero} (deterministic) Omega group actually reaches — unlike \code{fit}, which rejects it — so this is where that boundary case is exercised from the CLI}
 

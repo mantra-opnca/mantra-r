@@ -7,6 +7,9 @@
 mantra_model_show(
   model,
   format = NULL,
+  view = NULL,
+  charset = NULL,
+  width = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -16,6 +19,12 @@ mantra_model_show(
 \item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
 \item{format}{A string (\code{--format}). CLI default \code{text}. One of \code{text}, \code{json}.}
+
+\item{view}{A string (\code{--view}). CLI default \code{listing}. One of \code{listing}, \code{map}. \code{listing} prints the model's declarations; \code{map} prints the compiled model's topology as a matrix (row source -> column target) with a relation ledger (\code{docs/model-map.md})}
+
+\item{charset}{A string (\code{--charset}). CLI default \code{ascii}. One of \code{ascii}, \code{unicode}. The characters a text map may use; \code{ascii} is 7-bit}
+
+\item{width}{A whole number (\code{--width}). CLI default \code{100}. The width a text map's matrix must fit in; a wider one is printed as a coordinate list of the same relations}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

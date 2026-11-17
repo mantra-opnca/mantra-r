@@ -1380,6 +1380,85 @@ mantra_identifiability <- function(
   )
 }
 
+#' Causal exposure-response curves by the parametric g-formula
+#'
+#' Runs `mantra causal-er` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' The average causal exposure-response curve by the discrete-time parametric g-formula (issue #281, `docs/causal-er.md`): per-interval exposure from a fitted popPK model, the declared mediator transitions and discrete-time hazard fit outside the model package, and the curve at each constant static exposure level by Monte Carlo over mediator histories, with declared contrasts, positivity diagnostics and an optional subject bootstrap. Identified only under the request's declared assumptions, none of which is verified
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.causal-er-request/v1alpha1`
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required. The popPK fit: a fit result (`estimates.json`) or a fit's run bundle, of `model`
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
+#' @param threads A whole number (`--threads`).
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_causal_er`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"causal-er"`.
+#' @export
+mantra_causal_er <- function(
+    model,
+    events,
+    request,
+    fit,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("causal-er",
+    list(
+    model = model,
+    events = events,
+    request = request,
+    fit = fit,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Time the attempted outer iterations of a declared fit per thread count
 #'
 #' Runs `mantra benchmark-fit` in process: the CLI's own parser and command, so the report

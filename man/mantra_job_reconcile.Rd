@@ -2,13 +2,14 @@
 % Please edit documentation in R/commands.R
 \name{mantra_job_reconcile}
 \alias{mantra_job_reconcile}
-\title{Record a lost job's exit with its reason}
+\title{Record a lost job's exit, or resolve an uncertain remote submission}
 \usage{
 mantra_job_reconcile(
   job,
-  reason,
   jobs_root = NULL,
   project = NULL,
+  reason = NULL,
+  profile = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -17,11 +18,13 @@ mantra_job_reconcile(
 \arguments{
 \item{job}{A string (positional). Required.}
 
-\item{reason}{A string (\code{--reason}). Required.}
-
 \item{jobs_root}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--jobs-root}).}
 
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}).}
+
+\item{reason}{A string (\code{--reason}).}
+
+\item{profile}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--profile}). The execution profile, where it is not the one the job was submitted with}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 
@@ -38,7 +41,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Writes an exit record of \verb{lost \{reason\}} for a job whose supervisor is gone without one (a crash, a power loss, another host). The job stays \code{unknown}; the reason is kept. Refused for a running job or one that has an exit record
+Writes an exit record of \verb{lost \{reason\}} for a job whose supervisor is gone without one (a crash, a power loss, another host). The job stays \code{unknown}; the reason is kept. Refused for a running job or one that has an exit record. A job at another site whose submission is uncertain is reconciled by asking its manager for it by name instead (no \code{--reason}): found, it is acknowledged; not found, nothing runs. Never resubmitted
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"job reconcile"}.

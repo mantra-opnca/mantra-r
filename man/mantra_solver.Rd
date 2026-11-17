@@ -11,6 +11,7 @@ mantra_solver(
   generic_ode_solver_higher_order = NULL,
   generic_ode_rtol = NULL,
   generic_ode_backend = NULL,
+  guard_margin = NULL,
   generic_ode_atol = NULL,
   generic_ode_deriv_atol_factor = NULL,
   generic_ode_state_atol = NULL
@@ -28,6 +29,8 @@ mantra_solver(
 \item{generic_ode_rtol}{A number (\code{--generic-ode-rtol}). Relative error tolerance of every \code{generic_ode} solve (issues #251, #253). Default \code{1e-8}, bit for bit what results were computed at before this flag existed. Loosening it is an explicit accuracy trade: faster, with a measured shift in the optimum (\code{validation/generic_ode_speed/README.md}). Must be in (0, 1e-2]}
 
 \item{generic_ode_backend}{A string (\code{--generic-ode-backend}). Which backend executes a \code{generic_ode} component (issue #139): \code{auto} (the default) takes the one compilation resolved — the matrix exponential for a component proved affine in its state (\code{inspect-model} reports \code{affine_in_state}), the integrator otherwise — and \code{integrator} integrates every \code{generic_ode}, also a proved-affine one. The \verb{--generic-ode-*} solver and tolerance flags apply only where the integrator runs}
+
+\item{guard_margin}{A number (\code{--guard-margin}). The margin, as a fraction of a comparison's sides (at least one), within which a model-event guard's decisive comparison is refused by name (issue #326): runtime policy, recorded in run bundles. Default \code{1e-6}. Must be positive and below \code{1e-2}}
 
 \item{generic_ode_atol}{A number (\code{--generic-ode-atol}). Absolute error tolerance of every \code{generic_ode} solve. Default \code{1e-10}. Must be positive}
 

@@ -9,6 +9,8 @@ mantra_job_submit(
   jobs_root = NULL,
   project = NULL,
   wait = FALSE,
+  dry_run = FALSE,
+  profile = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -22,6 +24,10 @@ mantra_job_submit(
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Use this project's \verb{jobs/} as the root. The job is a one-off job under that root; a project attempt is \verb{mantra project submit}}
 
 \item{wait}{\code{TRUE} or \code{FALSE} (\code{--wait}). CLI default \code{false}. Wait for the command to end and report its final state; the exit status is then the job's (failure for a failed, cancelled or unknown job)}
+
+\item{dry_run}{\code{TRUE} or \code{FALSE} (\code{--dry-run}). CLI default \code{false}. Print the request as it would be submitted (\code{mantra.request-preview/v1alpha1}) and create nothing: every option with its value and whether it is the default, the inputs by digest, the runtime policy, the destination, and what the command would refuse. A \code{fit} is resolved as far as it resolves before its first evaluation}
+
+\item{profile}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--profile}). Run the job at the site this execution profile describes (\code{mantra.execution-profile/v1alpha1}, \code{docs/remote-execution.md}): its inputs are staged there and its site's manager runs it under the same supervisor. Returns when the manager has answered; \verb{job sync} brings its records back and \verb{job retrieve} its result}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

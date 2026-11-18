@@ -1467,6 +1467,7 @@ dependencies = [
  "mantra-engine",
  "mantra-exec",
  "mantra-information",
+ "mantra-jobs",
  "mantra-manifolds",
  "mantra-model",
  "mantra-types",

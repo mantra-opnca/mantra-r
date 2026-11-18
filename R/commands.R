@@ -1678,6 +1678,8 @@ mantra_sir <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
+#' @param resume A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--resume`). A directory for the checkpoints of a stage that writes them (`importance-em`; issue #304), kept under the hash of the analysis's inputs: the model package, the bound data, the configuration or pipeline request, the held parameters and the runtime policy but its thread count. A rerun of the same analysis with the same directory resumes where the last one stopped, at any thread count, and gives the same result bytes; a pipeline reads a finished stage back whole. Another analysis keeps its own checkpoints there. A fit whose optimizer writes no checkpoints is refused
+#' @param checkpoint_every A whole number (`--checkpoint-every`). CLI default `100`. A posterior sampler's checkpoint interval, in transitions. An EM stage writes one after every iterate
 #' @param max_iterations A whole number (`--max-iterations`). CLI default `30`.
 #' @param plateau_objective A string (`--plateau-objective`). CLI default `historical`. One of `historical`, `absolute`, `relative`. Plateau stop's objective-change test: `historical` (the fitter's own: absolute for the trust-region fitters, relative for the others), `absolute` (change < `objective_tolerance`) or `relative` (change < `objective_tolerance * (1 + |objective|)`)
 #' @param plateau_step_gate A string (`--plateau-step-gate`). CLI default `historical`. Trust-region plateau's step-length condition: `historical` (step < 1e-5), `none`, or a bound. Trust-region fitters (`rtr`, on a plan of any latent structure) only
@@ -1754,6 +1756,8 @@ mantra_fit <- function(
     model,
     events,
     exclude_zero_variance_records = FALSE,
+    resume = NULL,
+    checkpoint_every = NULL,
     max_iterations = NULL,
     plateau_objective = NULL,
     plateau_step_gate = NULL,
@@ -1828,6 +1832,8 @@ mantra_fit <- function(
     model = model,
     events = events,
     exclude_zero_variance_records = exclude_zero_variance_records,
+    resume = resume,
+    checkpoint_every = checkpoint_every,
     max_iterations = max_iterations,
     plateau_objective = plateau_objective,
     plateau_step_gate = plateau_step_gate,
@@ -1914,6 +1920,8 @@ mantra_fit <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.fit-pipeline-request/v1alpha1` document
 #' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
+#' @param resume A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--resume`). A directory for the checkpoints of a stage that writes them (`importance-em`; issue #304), kept under the hash of the analysis's inputs: the model package, the bound data, the configuration or pipeline request, the held parameters and the runtime policy but its thread count. A rerun of the same analysis with the same directory resumes where the last one stopped, at any thread count, and gives the same result bytes; a pipeline reads a finished stage back whole. Another analysis keeps its own checkpoints there. A fit whose optimizer writes no checkpoints is refused
+#' @param checkpoint_every A whole number (`--checkpoint-every`). CLI default `100`. A posterior sampler's checkpoint interval, in transitions. An EM stage writes one after every iterate
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
@@ -1943,6 +1951,8 @@ mantra_fit_pipeline <- function(
     events,
     request,
     exclude_zero_variance_records = FALSE,
+    resume = NULL,
+    checkpoint_every = NULL,
     eta_optimizer = NULL,
     laplace_gradient_backend = NULL,
     eta_predictor = NULL,
@@ -1970,6 +1980,8 @@ mantra_fit_pipeline <- function(
     events = events,
     request = request,
     exclude_zero_variance_records = exclude_zero_variance_records,
+    resume = resume,
+    checkpoint_every = checkpoint_every,
     eta_optimizer = eta_optimizer,
     laplace_gradient_backend = laplace_gradient_backend,
     eta_predictor = eta_predictor,

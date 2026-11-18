@@ -12,6 +12,8 @@ mantra_information(
   samples = NULL,
   seed = NULL,
   matrix_free_check = FALSE,
+  louis_request = NULL,
+  threads = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -32,6 +34,10 @@ mantra_information(
 \item{seed}{A whole number (\code{--seed}). CLI default \code{20260904}.}
 
 \item{matrix_free_check}{\code{TRUE} or \code{FALSE} (\code{--matrix-free-check}). CLI default \code{false}.}
+
+\item{louis_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--louis-request}). The sampling request of \verb{--kind complete_data_louis} (issue #54, \code{docs/saem.md}): a JSON \code{LouisRequest} (seed, chains per subject, adapting sweeps, kept draws, kernel counts); omitted, the defaults. The report is the Louis information with its Monte Carlo error, score and chain diagnostics}
+
+\item{threads}{A whole number (\code{--threads}). Worker threads; runtime policy, which changes no bit of the report}
 
 \item{output}{A path the command writes (\code{--output}).}
 

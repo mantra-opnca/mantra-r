@@ -764,6 +764,7 @@ mantra_design_sampling <- function(
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
 #' @param checkpoint A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--checkpoint`). An append-only NDJSON of every study's outcome: a run given an existing one reads the outcomes it holds instead of recomputing them, and reports exactly what a fresh run would
+#' @param studies A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--studies`). An existing directory each simulated study is written to as an event document (`<candidate>.<truth>.<replicate>.events.json`), for an external comparator to read the datasets the evaluation analysed. A study read from the checkpoint is not written
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -787,6 +788,7 @@ mantra_design_mie_be <- function(
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
     checkpoint = NULL,
+    studies = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -808,6 +810,7 @@ mantra_design_mie_be <- function(
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
     checkpoint = checkpoint,
+    studies = studies,
     output = output
     ),
     solver = solver,

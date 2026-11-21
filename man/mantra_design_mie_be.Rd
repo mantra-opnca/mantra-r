@@ -20,6 +20,7 @@ mantra_design_mie_be(
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
   checkpoint = NULL,
+  studies = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -56,6 +57,8 @@ mantra_design_mie_be(
 \item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}.}
 
 \item{checkpoint}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--checkpoint}). An append-only NDJSON of every study's outcome: a run given an existing one reads the outcomes it holds instead of recomputing them, and reports exactly what a fresh run would}
+
+\item{studies}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--studies}). An existing directory each simulated study is written to as an event document (\verb{<candidate>.<truth>.<replicate>.events.json}), for an external comparator to read the datasets the evaluation analysed. A study read from the checkpoint is not written}
 
 \item{output}{A path the command writes (\code{--output}).}
 

@@ -21,6 +21,10 @@ mantra_simulate(
   sample_grid_endpoint = NULL,
   guard_reads = NULL,
   supplied_draws = NULL,
+  posterior_sample = NULL,
+  support_distribution = NULL,
+  posterior_subjects = NULL,
+  posterior_thin = NULL,
   held_request = NULL,
   output = NULL,
   bundle = NULL,
@@ -62,6 +66,14 @@ mantra_simulate(
 \item{guard_reads}{A string (\code{--guard-reads}). What a model event rule's guard reads of an endpoint it assesses (issue #326): its \code{prediction} (the default, as evaluation and fitting read it) or, in simulation only, its \code{measured} value, the prediction with a residual draw (the draw of the subject's own record at that instant where it has one, so the guard and the record read one draw). A stochastic simulation only}
 
 \item{supplied_draws}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--supplied-draws}). Draws to simulate with (\code{mantra.simulation-draws/v1alpha1}, issue #326): per subject, the random effects in place of a draw and residual draws at \verb{(time, endpoint)}, \code{standardized} or \code{measured}, which replace the draw of the record (and guard) there. One replicate. Recorded in a bundle as its own artifact}
+
+\item{posterior_sample}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--posterior-sample}). Simulate at the retained draws of a posterior sample (issue #304): a \verb{mantra fit} run bundle of \code{nuts} or \code{metropolis-gibbs}, or a stage result, its draws inline or in the artifact beside it, read under the digest the result records. One replicate per draw the thinning rule selects (\code{--replicates} is not read); every chart coordinate is the draw's, under the sample's held request. The report names the sample, its qualification and each replicate's draw}
+
+\item{support_distribution}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--support-distribution}). Simulate new subjects from a support distribution (issue #304): a \verb{mantra fit --optimizer npag} run bundle or its stage result. Each replicate gives every design subject one support point, drawn by its weight on a keyed stream, at the fit's shared parameters; the report names each replicate's points}
+
+\item{posterior_subjects}{A string (\code{--posterior-subjects}). Whose records a posterior predictive simulation draws: \code{new} subjects (the default; each replicate draws every subject's effects from the draw's Omega) or the \code{sampled} subjects, each at its effects in the draw (the sample must retain them)}
+
+\item{posterior_thin}{A whole number (\code{--posterior-thin}). Every K-th retained draw of each chain, from its first (default 1)}
 
 \item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Fit}'s own doc comment. \code{simulate}/\code{evaluate-population}/ \code{diagnostics} are the entry points a held-\emph{zero} (deterministic) Omega group actually reaches — unlike \code{fit}, which rejects it — so this is where that boundary case is exercised from the CLI}
 

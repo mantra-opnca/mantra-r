@@ -8,6 +8,8 @@ mantra_fit(
   model,
   events,
   exclude_zero_variance_records = FALSE,
+  resume = NULL,
+  checkpoint_every = NULL,
   max_iterations = NULL,
   plateau_objective = NULL,
   plateau_step_gate = NULL,
@@ -63,6 +65,9 @@ mantra_fit(
   its_request = NULL,
   saem_request = NULL,
   importance_request = NULL,
+  importance_em_request = NULL,
+  sampling_request = NULL,
+  support_request = NULL,
   latent_seed = NULL,
   stage_request = NULL,
   population_prior = NULL,
@@ -84,6 +89,10 @@ mantra_fit(
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
 \item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
+
+\item{resume}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--resume}). A directory for the checkpoints of a stage that writes them (\code{importance-em}; issue #304), kept under the hash of the analysis's inputs: the model package, the bound data, the configuration or pipeline request, the held parameters and the runtime policy but its thread count. A rerun of the same analysis with the same directory resumes where the last one stopped, at any thread count, and gives the same result bytes; a pipeline reads a finished stage back whole. Another analysis keeps its own checkpoints there. A fit whose optimizer writes no checkpoints is refused}
+
+\item{checkpoint_every}{A whole number (\code{--checkpoint-every}). CLI default \code{100}. A posterior sampler's checkpoint interval, in transitions. An EM stage writes one after every iterate}
 
 \item{max_iterations}{A whole number (\code{--max-iterations}). CLI default \code{30}.}
 
@@ -135,7 +144,7 @@ mantra_fit(
 
 \item{saddle_max_trials}{A whole number (\code{--saddle-max-trials}). Trial radii per escape attempt, each refusal quartering the radius (default 8)}
 
-\item{optimizer}{A string (\code{--optimizer}). CLI default \code{rtr}. One of \code{natural-gradient}, \code{fisher}, \code{euclidean}, \code{bfgs}, \code{lbfgs}, \code{rbfgs}, \code{rtr}, \code{riemannian-trust-region}, \code{joint-simultaneous}, \code{gage}, \code{cma-es}, \code{multistart}, \code{full-fisher-rao-trust-region}, \code{iterative-two-stage}, \code{saem}, \code{importance-sampling}. \code{joint-simultaneous} (issue #21) is opt-in only — \code{rtr} remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer \code{rtr} there. See \code{validation/joint_simultaneous_step/README.md} §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (\verb{mantra optimizers}, \code{latent_structures}; issue #314); any other is refused by name. See \code{validation/structured_optimizers/README.md}}
+\item{optimizer}{A string (\code{--optimizer}). CLI default \code{rtr}. One of \code{natural-gradient}, \code{fisher}, \code{euclidean}, \code{bfgs}, \code{lbfgs}, \code{rbfgs}, \code{rtr}, \code{riemannian-trust-region}, \code{joint-simultaneous}, \code{gage}, \code{cma-es}, \code{multistart}, \code{full-fisher-rao-trust-region}, \code{iterative-two-stage}, \code{saem}, \code{importance-sampling}, \code{importance-em}, \code{nuts}, \code{metropolis-gibbs}, \code{npag}. \code{joint-simultaneous} (issue #21) is opt-in only — \code{rtr} remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer \code{rtr} there. See \code{validation/joint_simultaneous_step/README.md} §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (\verb{mantra optimizers}, \code{latent_structures}; issue #314); any other is refused by name. See \code{validation/structured_optimizers/README.md}}
 
 \item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}.}
 
@@ -181,7 +190,7 @@ mantra_fit(
 
 \item{search_project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--search-project}). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit}
 
-\item{population_objective}{A string (\code{--population-objective}). CLI default \code{marginal-integral}. One of \code{marginal-integral}, \code{first-order-gaussian-continuous}, \code{first-order-conditional-gaussian-continuous}, \code{prior-moment-gaussian-continuous}, \code{iterative-two-stage-gaussian}, \code{stochastic-approximation-em}, \code{importance-sampling-continuous}. The population objective (issues #305, #222): \code{marginal-integral} (the default; the \code{LaplaceContinuous}, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by \verb{--optimizer full-fisher-rao-trust-region}: \code{first-order-gaussian-continuous} (linearized at eta = 0) or \code{first-order-conditional-gaussian-continuous} (linearized at each subject's conditional mode), or \code{prior-moment-gaussian-continuous} (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; a research pilot, issue #222, \code{--prior-moment-nodes}). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a \code{mantra.stage-result} (\code{docs/lower-laplace.md}); it is never an estimate of a marginal objective. \code{iterative-two-stage-gaussian} is the iterative two-stage recovery stage, run only by \verb{--optimizer iterative-two-stage} (issue #307, \code{docs/iterative-two-stage.md}), whose iterates \code{LaplaceContinuous} evaluates; it too is a recovery stage with no uncertainty}
+\item{population_objective}{A string (\code{--population-objective}). CLI default \code{marginal-integral}. One of \code{marginal-integral}, \code{first-order-gaussian-continuous}, \code{first-order-conditional-gaussian-continuous}, \code{prior-moment-gaussian-continuous}, \code{iterative-two-stage-gaussian}, \code{stochastic-approximation-em}, \code{importance-sampling-continuous}, \code{importance-sampling-em}, \code{bayesian-joint-continuous}, \code{discrete-mixing-continuous}. The population objective (issues #305, #222): \code{marginal-integral} (the default; the \code{LaplaceContinuous}, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by \verb{--optimizer full-fisher-rao-trust-region}: \code{first-order-gaussian-continuous} (linearized at eta = 0) or \code{first-order-conditional-gaussian-continuous} (linearized at each subject's conditional mode), or \code{prior-moment-gaussian-continuous} (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; a research pilot, issue #222, \code{--prior-moment-nodes}). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a \code{mantra.stage-result} (\code{docs/lower-laplace.md}); it is never an estimate of a marginal objective. \code{iterative-two-stage-gaussian} is the iterative two-stage recovery stage, run only by \verb{--optimizer iterative-two-stage} (issue #307, \code{docs/iterative-two-stage.md}), whose iterates \code{LaplaceContinuous} evaluates; it too is a recovery stage with no uncertainty}
 
 \item{first_order_information}{A string (\code{--first-order-information}). One of \code{full}, \code{block-diagonal}. The first-order objective's Fisher information: \code{full} (the default) or the experimental \code{block-diagonal} comparator}
 
@@ -195,11 +204,17 @@ mantra_fit(
 
 \item{importance_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--importance-request}). The importance-sampling evaluation's declared rules, a JSON \code{ImportanceSamplingPolicy} (seed, draws per subject, proposal family and scale, the effective-sample-size rule); omitted, the defaults (issue #54)}
 
+\item{importance_em_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--importance-em-request}). The importance-sampling EM stage's declared rules, a JSON \code{ImportanceEmPolicy} (seed, starting draws, proposal and its policy, iterations, the ascent rule, the final evaluation's rules); omitted, the defaults (issue #304)}
+
+\item{sampling_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--sampling-request}). A posterior sampler's declared rules (\code{nuts}, \code{metropolis-gibbs}), a JSON \code{PosteriorSamplingPolicy} (seed, chains, warm-up and retained draws, starts, latent retention, the output model, the qualification rule, the kernel's settings); omitted, the defaults. Needs \code{--population-prior} (issue #304)}
+
+\item{support_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--support-request}). NPAG's declared rules, a JSON \code{SupportDistributionPolicy}: the box of random-effect coordinates the support lives in (required), the initial grid, the grid and interior-point settings, the shared parameters' rounds, the subject limit, the probes and an optional bootstrap (issue #304, docs/nonparametric.md)}
+
 \item{latent_seed}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--latent-seed}). A latent seed (\code{mantra.stage-result}'s \code{header.latent_seed}: whitened modes with the factor they are whitened by, by effect id) to start each subject's first mode search from (issue #307). Every search still runs. What a project's pipeline stage passes on from an iterative two-stage source}
 
 \item{stage_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--stage-request}). A \code{mantra.fit-stage-request/v1alpha1} document: the optimizer and the whole fit configuration of one pipeline stage (issue #305), the form a project's stage attempt runs. It refuses every flag that sets the optimizer or the configuration; runtime policy, held parameters and uncertainty flags still apply}
 
-\item{population_prior}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--population-prior}). A \code{mantra.population-prior/v1alpha1} document (issue #202, \code{docs/population-priors.md}): the fit minimizes the objective's negative log-likelihood plus the prior's negative log density, a maximum a posteriori estimate, recorded with both parts. Every catalog optimizer reads it. Its uncertainty report adds \code{posterior_local}; draws, dOFV and SIR are refused. Check a prior first with \verb{mantra prior check}}
+\item{population_prior}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--population-prior}). A \code{mantra.population-prior/v1alpha1} document (issue #202, \code{docs/population-priors.md}): the fit minimizes the objective's negative log-likelihood plus the prior's negative log density, a maximum a posteriori estimate, recorded with both parts. Every catalog optimizer reads it. Its uncertainty report adds \code{posterior_local}; draws, dOFV and SIR are refused. The posterior samplers (\code{nuts}, \code{metropolis-gibbs}; issue #304) require one and sample the posterior it defines instead. Check a prior first with \verb{mantra prior check}}
 
 \item{inner_treatment}{A string (\code{--inner-treatment}). One of \code{cold-start}, \code{warm-start}, \code{warm-start-with-predictor}, \code{inexact-inner}. Issue #185: how the occasion-level fit (a plan with an occasion-level block, fitted by the occasion fitter under any optimizer it lists) searches each subject's \verb{[eta; kappa]} mode: \code{warm-start-with-predictor} (the default), \code{warm-start}, \code{cold-start}, or \code{inexact-inner} (a capped search, \code{--inexact-inner-max-iterations}, default 1). Refused for a plan without an occasion-level block. See \code{validation/iov_fitting/README.md}}
 

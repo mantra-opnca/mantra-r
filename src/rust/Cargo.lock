@@ -1298,6 +1298,7 @@ dependencies = [
  "mantra-data",
  "mantra-design",
  "mantra-engine",
+ "mantra-evidence",
  "mantra-exec",
  "mantra-explore",
  "mantra-fit",
@@ -1400,9 +1401,11 @@ version = "0.1.0"
 dependencies = [
  "mantra-data",
  "mantra-engine",
+ "mantra-evidence",
  "mantra-exec",
  "mantra-explore",
  "mantra-fit",
+ "mantra-identifiability",
  "mantra-information",
  "mantra-manifolds",
  "mantra-model",
@@ -1430,6 +1433,21 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "mantra-evidence"
+version = "0.1.0"
+dependencies = [
+ "mantra-data",
+ "mantra-engine",
+ "mantra-exec",
+ "mantra-fit",
+ "mantra-model",
+ "mantra-types",
+ "schemars",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

@@ -9,6 +9,8 @@ mantra_fit_pipeline(
   events,
   request,
   exclude_zero_variance_records = FALSE,
+  resume = NULL,
+  checkpoint_every = NULL,
   eta_optimizer = NULL,
   laplace_gradient_backend = NULL,
   eta_predictor = NULL,
@@ -40,6 +42,10 @@ mantra_fit_pipeline(
 \item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.fit-pipeline-request/v1alpha1} document}
 
 \item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
+
+\item{resume}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--resume}). A directory for the checkpoints of a stage that writes them (\code{importance-em}; issue #304), kept under the hash of the analysis's inputs: the model package, the bound data, the configuration or pipeline request, the held parameters and the runtime policy but its thread count. A rerun of the same analysis with the same directory resumes where the last one stopped, at any thread count, and gives the same result bytes; a pipeline reads a finished stage back whole. Another analysis keeps its own checkpoints there. A fit whose optimizer writes no checkpoints is refused}
+
+\item{checkpoint_every}{A whole number (\code{--checkpoint-every}). CLI default \code{100}. A posterior sampler's checkpoint interval, in transitions. An EM stage writes one after every iterate}
 
 \item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}.}
 

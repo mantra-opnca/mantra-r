@@ -149,6 +149,7 @@ titles <- c(
   "model remove-relation" = "Remove a parameter relation",
   "model add-mixture" = "Introduce a population mixture whose classes split named parameters",
   "model remove-mixture" = "Remove the population mixture, keeping one class's branch of every read",
+  "model add-network" = "Declare a feed-forward network with its weights drawn by a seeded Glorot recipe",
   "model set-dose-value" = "Set a dose-value slot's source",
   "model rename" = "Rename an id of one class everywhere the package reads it",
   "project set-ref" = "Point a project name at a manifest id",

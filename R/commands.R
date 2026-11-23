@@ -4609,6 +4609,64 @@ mantra_model_add_mixture <- function(
   )
 }
 
+#' Declare a feed-forward network with its weights drawn by a seeded Glorot recipe
+#'
+#' Runs `mantra model add-network` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Declares a feed-forward network (issue #56, `docs/neural-networks.md`): its `--input`s in order, its `--hidden` layers in order, then an identity output layer of one unit per `--network-output`; every weight and bias a new dimensionless real parameter `<ID>_L<l>_W<j>_<k>`/`<ID>_L<l>_B<j>`, drawn by `--init` from `--seed` and recorded with the draw's digest. Read an output with `network(ID, [inputs...], OUTPUT)`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param inputs A string (several allowed) (`--input`). Required. `NAME:UNIT:CENTER:SCALE`: the network reads `(value - CENTER) / SCALE`
+#' @param outputs A string (several allowed) (`--network-output`). Required. `NAME:UNIT:TRANSFORM[:OFFSET:SCALE]` (`identity` or `positive`; offset 0, scale 1)
+#' @param seed A whole number (`--seed`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param hidden A string (several allowed) (`--hidden`). `WIDTH:ACTIVATION`, one per hidden layer (`identity`, `tanh`, `softplus`, `expit`)
+#' @param no_bias `TRUE` or `FALSE` (`--no-bias`). CLI default `false`. Layers without bias
+#' @param init A string (`--init`). CLI default `glorot_uniform`. One of `glorot_uniform`, `glorot_normal`.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_network`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-network"`.
+#' @export
+mantra_model_add_network <- function(
+    model,
+    id,
+    inputs,
+    outputs,
+    seed,
+    output = NULL,
+    dry_run = FALSE,
+    hidden = NULL,
+    no_bias = FALSE,
+    init = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-network",
+    list(
+    model = model,
+    id = id,
+    inputs = inputs,
+    outputs = outputs,
+    seed = seed,
+    output = output,
+    dry_run = dry_run,
+    hidden = hidden,
+    no_bias = no_bias,
+    init = init
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Remove the population mixture, keeping one class's branch of every read
 #'
 #' Runs `mantra model remove-mixture` in process: the CLI's own parser and command, so the report

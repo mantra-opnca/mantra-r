@@ -4627,6 +4627,7 @@ mantra_model_add_mixture <- function(
 #' @param hidden A string (several allowed) (`--hidden`). `WIDTH:ACTIVATION`, one per hidden layer (`identity`, `tanh`, `softplus`, `expit`)
 #' @param no_bias `TRUE` or `FALSE` (`--no-bias`). CLI default `false`. Layers without bias
 #' @param init A string (`--init`). CLI default `glorot_uniform`. One of `glorot_uniform`, `glorot_normal`.
+#' @param init_output_gain A number (`--init-output-gain`). A factor on the output layer's draws (issue #103): a small gain starts the network as a small correction to the model around it; recorded with the recipe
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -4644,6 +4645,7 @@ mantra_model_add_network <- function(
     hidden = NULL,
     no_bias = FALSE,
     init = NULL,
+    init_output_gain = NULL,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -4658,7 +4660,8 @@ mantra_model_add_network <- function(
     dry_run = dry_run,
     hidden = hidden,
     no_bias = no_bias,
-    init = init
+    init = init,
+    init_output_gain = init_output_gain
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

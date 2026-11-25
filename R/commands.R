@@ -4159,8 +4159,9 @@ mantra_model_new <- function(
 #' Prints the model: parameters, random-effect blocks, individual parameters with their expressions as text, the component, the endpoints, and whether it compiles
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
-#' @param format A string (`--format`). CLI default `text`. One of `text`, `json`.
+#' @param format A string (`--format`). CLI default `text`. One of `text`, `json`, `tables`. `tables` (with `--view map`) prints the map as flat tables of rows, one per node, relation, omission, detail, read and annotation (`mantra.model-map-tables/v1alpha1`)
 #' @param view A string (`--view`). CLI default `listing`. One of `listing`, `map`. `listing` prints the model's declarations; `map` prints the compiled model's topology as a matrix (row source -> column target) with a relation ledger (`docs/model-map.md`)
+#' @param profile A string (`--profile`). CLI default `structural`. One of `structural`, `dependency`. The map's profile: `structural`, or `dependency`, which adds the population parameters, random effects and covariates each node and relation reads as a second matrix
 #' @param charset A string (`--charset`). CLI default `ascii`. One of `ascii`, `unicode`. The characters a text map may use; `ascii` is 7-bit
 #' @param width A whole number (`--width`). CLI default `100`. The width a text map's matrix must fit in; a wider one is printed as a coordinate list of the same relations
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -4173,6 +4174,7 @@ mantra_model_show <- function(
     model,
     format = NULL,
     view = NULL,
+    profile = NULL,
     charset = NULL,
     width = NULL,
     solver = NULL,
@@ -4183,6 +4185,7 @@ mantra_model_show <- function(
     model = model,
     format = format,
     view = view,
+    profile = profile,
     charset = charset,
     width = width
     ),
@@ -6632,6 +6635,46 @@ mantra_plot_nca_check <- function(
     view = view,
     statistic = statistic,
     bins = bins,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of a model's structural map: its matrix and relation ledger
+#'
+#' Runs `mantra plot model-map` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A model's structural map (`mantra model show --view map`) as a figure: the matrix, row source -> column target, its cells filled by relation kind, and the ledger as notes. With `--tile-columns`, one tile of that many whole columns in the map's order
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. A model package
+#' @param tile_columns A whole number (`--tile-columns`). Columns per tile; the whole matrix where absent
+#' @param tile A whole number (`--tile`). CLI default `1`. Which tile, from 1 (with `--tile-columns`)
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_model_map`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot model-map"`.
+#' @export
+mantra_plot_model_map <- function(
+    model,
+    tile_columns = NULL,
+    tile = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot model-map",
+    list(
+    model = model,
+    tile_columns = tile_columns,
+    tile = tile,
     output = output
     ),
     solver = solver,

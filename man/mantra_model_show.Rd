@@ -8,6 +8,7 @@ mantra_model_show(
   model,
   format = NULL,
   view = NULL,
+  profile = NULL,
   charset = NULL,
   width = NULL,
   solver = NULL,
@@ -18,9 +19,11 @@ mantra_model_show(
 \arguments{
 \item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
-\item{format}{A string (\code{--format}). CLI default \code{text}. One of \code{text}, \code{json}.}
+\item{format}{A string (\code{--format}). CLI default \code{text}. One of \code{text}, \code{json}, \code{tables}. \code{tables} (with \verb{--view map}) prints the map as flat tables of rows, one per node, relation, omission, detail, read and annotation (\code{mantra.model-map-tables/v1alpha1})}
 
 \item{view}{A string (\code{--view}). CLI default \code{listing}. One of \code{listing}, \code{map}. \code{listing} prints the model's declarations; \code{map} prints the compiled model's topology as a matrix (row source -> column target) with a relation ledger (\code{docs/model-map.md})}
+
+\item{profile}{A string (\code{--profile}). CLI default \code{structural}. One of \code{structural}, \code{dependency}. The map's profile: \code{structural}, or \code{dependency}, which adds the population parameters, random effects and covariates each node and relation reads as a second matrix}
 
 \item{charset}{A string (\code{--charset}). CLI default \code{ascii}. One of \code{ascii}, \code{unicode}. The characters a text map may use; \code{ascii} is 7-bit}
 

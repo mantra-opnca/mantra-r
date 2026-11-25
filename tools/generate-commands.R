@@ -121,6 +121,7 @@ titles <- c(
   "plot exposure-forest" = "Build a forest of exposure ratios by scenario against a reference",
   "plot vpc" = "Build a visual predictive check figure from its summary",
   "plot nca-check" = "Build an NCA predictive check figure from its summary",
+  "plot model-map" = "Build a figure of a model's structural map: its matrix and relation ledger",
   "plot render" = "Draw a figure as SVG or PNG under a theme",
   "plot validate" = "Check a figure against the plot specification",
   "plot migrate" = "Read a figure of any known version and write it as v1alpha2",

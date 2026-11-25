@@ -1611,6 +1611,7 @@ dependencies = [
 name = "mantra-plot"
 version = "0.1.0"
 dependencies = [
+ "mantra-authoring",
  "mantra-data",
  "mantra-engine",
  "mantra-explore",

@@ -15,6 +15,7 @@ mantra_model_add_network(
   hidden = NULL,
   no_bias = FALSE,
   init = NULL,
+  init_output_gain = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -40,6 +41,8 @@ mantra_model_add_network(
 \item{no_bias}{\code{TRUE} or \code{FALSE} (\code{--no-bias}). CLI default \code{false}. Layers without bias}
 
 \item{init}{A string (\code{--init}). CLI default \code{glorot_uniform}. One of \code{glorot_uniform}, \code{glorot_normal}.}
+
+\item{init_output_gain}{A number (\code{--init-output-gain}). A factor on the output layer's draws (issue #103): a small gain starts the network as a small correction to the model around it; recorded with the recipe}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

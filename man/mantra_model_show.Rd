@@ -19,7 +19,7 @@ mantra_model_show(
 \arguments{
 \item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
-\item{format}{A string (\code{--format}). CLI default \code{text}. One of \code{text}, \code{json}, \code{tables}. \code{tables} (with \verb{--view map}) prints the map as flat tables of rows, one per node, relation, omission, detail, read and annotation (\code{mantra.model-map-tables/v1alpha1})}
+\item{format}{A string (\code{--format}). CLI default \code{text}. One of \code{text}, \code{json}, \code{tables}. \code{tables} (with \verb{--view map}) prints the map as flat tables of rows, one per node, relation, omission, detail, read and annotation (\code{mantra.model-map-tables/v1alpha2})}
 
 \item{view}{A string (\code{--view}). CLI default \code{listing}. One of \code{listing}, \code{map}. \code{listing} prints the model's declarations; \code{map} prints the compiled model's topology as a matrix (row source -> column target) with a relation ledger (\code{docs/model-map.md})}
 
@@ -27,7 +27,7 @@ mantra_model_show(
 
 \item{charset}{A string (\code{--charset}). CLI default \code{ascii}. One of \code{ascii}, \code{unicode}. The characters a text map may use; \code{ascii} is 7-bit}
 
-\item{width}{A whole number (\code{--width}). CLI default \code{100}. The width a text map's matrix must fit in; a wider one is printed as a coordinate list of the same relations}
+\item{width}{A whole number (\code{--width}). CLI default \code{100}. The width a text map's matrix must fit in; a wider one is printed in tiles of whole columns in matrix order, or, where not even one column fits, as a coordinate list of the same relations}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

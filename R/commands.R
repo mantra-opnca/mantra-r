@@ -4159,11 +4159,11 @@ mantra_model_new <- function(
 #' Prints the model: parameters, random-effect blocks, individual parameters with their expressions as text, the component, the endpoints, and whether it compiles
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
-#' @param format A string (`--format`). CLI default `text`. One of `text`, `json`, `tables`. `tables` (with `--view map`) prints the map as flat tables of rows, one per node, relation, omission, detail, read and annotation (`mantra.model-map-tables/v1alpha1`)
+#' @param format A string (`--format`). CLI default `text`. One of `text`, `json`, `tables`. `tables` (with `--view map`) prints the map as flat tables of rows, one per node, relation, omission, detail, read and annotation (`mantra.model-map-tables/v1alpha2`)
 #' @param view A string (`--view`). CLI default `listing`. One of `listing`, `map`. `listing` prints the model's declarations; `map` prints the compiled model's topology as a matrix (row source -> column target) with a relation ledger (`docs/model-map.md`)
 #' @param profile A string (`--profile`). CLI default `structural`. One of `structural`, `dependency`. The map's profile: `structural`, or `dependency`, which adds the population parameters, random effects and covariates each node and relation reads as a second matrix
 #' @param charset A string (`--charset`). CLI default `ascii`. One of `ascii`, `unicode`. The characters a text map may use; `ascii` is 7-bit
-#' @param width A whole number (`--width`). CLI default `100`. The width a text map's matrix must fit in; a wider one is printed as a coordinate list of the same relations
+#' @param width A whole number (`--width`). CLI default `100`. The width a text map's matrix must fit in; a wider one is printed in tiles of whole columns in matrix order, or, where not even one column fits, as a coordinate list of the same relations
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -6652,7 +6652,7 @@ mantra_plot_nca_check <- function(
 #'
 #' A model's structural map (`mantra model show --view map`) as a figure: the matrix, row source -> column target, its cells filled by relation kind, and the ledger as notes. With `--tile-columns`, one tile of that many whole columns in the map's order
 #'
-#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. A model package
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. A model package, or a model map document it was projected to: a map (`mantra.model-map/v1alpha2`, or `v1alpha1` migrated on reading) or its flat tables (`mantra.model-map-tables/v1alpha2` or `v1alpha1`)
 #' @param tile_columns A whole number (`--tile-columns`). Columns per tile; the whole matrix where absent
 #' @param tile A whole number (`--tile`). CLI default `1`. Which tile, from 1 (with `--tile-columns`)
 #' @param output A path the command writes (`--output`).

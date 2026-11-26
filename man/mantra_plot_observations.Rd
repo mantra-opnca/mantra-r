@@ -9,6 +9,17 @@ mantra_plot_observations(
   subject = NULL,
   diagnostics = NULL,
   layout = NULL,
+  curve_source = NULL,
+  trace = NULL,
+  curve = NULL,
+  endpoint = NULL,
+  subject_layout = NULL,
+  record_predictions = FALSE,
+  x_quantity = NULL,
+  x_path = NULL,
+  mark_sampled_maximum = FALSE,
+  annotate_covariate = NULL,
+  max_subjects = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -18,11 +29,33 @@ mantra_plot_observations(
 \arguments{
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. An event document or a run bundle directory}
 
-\item{subject}{A string (\code{--subject}).}
+\item{subject}{A string (several allowed) (\code{--subject}). The subject drawn; with \verb{--curve-source trace}, repeat it to declare a set}
 
 \item{diagnostics}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--diagnostics}). A diagnostics report, or a run bundle holding one}
 
 \item{layout}{A string (\code{--layout}). CLI default \code{panels}. One of \code{panels}, \code{overlay}. Several endpoints in a panel each, or overlaid in their own colours}
+
+\item{curve_source}{A string (\code{--curve-source}). CLI default \code{record}. One of \code{record}, \code{trace}. \code{record}: the diagnostics report's predictions at its records (the default); \code{trace}: the curves of \code{--trace}}
+
+\item{trace}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (several allowed) (\code{--trace}). An output-trace report, or a run bundle (every output-trace report it holds); repeatable. Each is verified and matched to the events, the diagnostics and the other traces}
+
+\item{curve}{A string (several allowed) (\code{--curve}). One of \code{individual}, \code{typical}. A curve to draw (repeatable; default both): each needs its trace, and a missing one is named, never replaced by the other}
+
+\item{endpoint}{A string (several allowed) (\code{--endpoint}). An endpoint to draw (repeatable; default every endpoint the traces predict)}
+
+\item{subject_layout}{A string (\code{--subject-layout}). CLI default \code{panels}. One of \code{panels}, \code{overlay}. Several subjects in a panel each, or overlaid in their own colours}
+
+\item{record_predictions}{\code{TRUE} or \code{FALSE} (\code{--record-predictions}). CLI default \code{false}. Also draw the diagnostics report's IPRED and PRED at the fitted records, as points}
+
+\item{x_quantity}{A string (\code{--x-quantity}). Draw against this row quantity of the traces instead of time}
+
+\item{x_path}{A string (\code{--x-path}). CLI default \code{refuse}. One of \code{refuse}, \code{time-ordered}, \code{points}. How a curve is drawn against an \code{--x-quantity} that is not monotone in a segment}
+
+\item{mark_sampled_maximum}{\code{TRUE} or \code{FALSE} (\code{--mark-sampled-maximum}). CLI default \code{false}. Mark each curve's largest probe value as a sampled-grid maximum (never Cmax)}
+
+\item{annotate_covariate}{A string (several allowed) (\code{--annotate-covariate}). A declared time-invariant covariate printed in each subject's panel (repeatable)}
+
+\item{max_subjects}{A whole number (\code{--max-subjects}). CLI default \code{12}. The most subjects a trace profile draws}
 
 \item{output}{A path the command writes (\code{--output}).}
 
@@ -41,7 +74,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Observation-class records against time by record state; with \code{--diagnostics}, the selected subject's individual and population predictions drawn over them
+Observation-class records against time by record state; with \code{--diagnostics}, the selected subject's individual and population predictions drawn over them. With \verb{--curve-source trace} (issue #327), a declared set of subjects' observation–prediction profiles: residual-free individual and typical curves read from verified output traces, split at every discontinuity, never interpolated
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"plot observations"}.

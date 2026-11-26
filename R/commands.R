@@ -593,6 +593,7 @@ mantra_metrics <- function(
 #' @param evaluation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--evaluation`).
 #' @param threads A whole number (`--threads`).
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`).
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Issue #327: evaluate the request at the fitted model of a single-level fit (a fit result or its verified run bundle, fitted from MODEL), with that fit's own conditional modes as the `conditional_modes` context and its held set; nothing is refitted. The report names the fit in `provenance.fit`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -607,6 +608,7 @@ mantra_outputs <- function(
     evaluation = NULL,
     threads = NULL,
     held_request = NULL,
+    fit = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -619,6 +621,7 @@ mantra_outputs <- function(
     evaluation = evaluation,
     threads = threads,
     held_request = held_request,
+    fit = fit,
     output = output
     ),
     solver = solver,
@@ -1904,7 +1907,7 @@ mantra_sir <- function(
 #' @param uncertainty_d_ofv `TRUE` or `FALSE` (`--uncertainty-d-ofv`). CLI default `false`.
 #' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`.
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Issue #199: holds selected structural/residual parameters or whole/diagonal-sub-block Omega/Pi covariance groups at their model-declared values while the rest of the population fit proceeds — a `mantra.held-parameter-request/v1alpha1` document (see `docs/model-ir.md`). Supported for every `optimizer` above, `joint-simultaneous` included (issue #210). A held-*zero* (exactly deterministic) Omega group is supported for evaluation/diagnostics/simulation but not yet for population-level fitting itself; `mantra fit` rejects it explicitly rather than silently misfitting
-#' @param output_trace_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--output-trace-request`). Issue #100: a `mantra.output-trace-request/v1alpha1` document evaluated at the fitted model (fitted estimates, conditional modes from this fit's own evaluation). The report is written into the run bundle beside the request, which it echoes by hash; it needs `--bundle`, and is computed only when asked for
+#' @param output_trace_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--output-trace-request`). Issue #100: a `mantra.output-trace-request/v1alpha1` document evaluated at the fitted model (fitted estimates, conditional modes from this fit's own evaluation). The report is written into the run bundle beside the request, which it echoes by hash; it needs `--bundle`, and is computed only when asked for. Repeatable (issue #327): the first request and report are `output-trace-request.json` and `output-traces.json`, the `n`-th `output-trace-request-n.json` and `output-traces-n.json` (an individual and a typical profile from one fit)
 #' @param search_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-request`). Issue #306: a `mantra.global-search-request/v1alpha1` document, required by the global searches (`--optimizer gage`, `cma-es` or `multistart`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and `gage` and `cma-es` test no gradient; see `docs/global-start.md`. The bundle carries the request and every candidate (`search-archive.ndjson`)
 #' @param search_project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-project`). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit
 #' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`, `first-order-conditional-gaussian-continuous`, `prior-moment-gaussian-continuous`, `iterative-two-stage-gaussian`, `stochastic-approximation-em`, `importance-sampling-continuous`, `importance-sampling-em`, `bayesian-joint-continuous`, `discrete-mixing-continuous`. The population objective (issues #305, #222): `marginal-integral` (the default; the `LaplaceContinuous`, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by `--optimizer full-fisher-rao-trust-region`: `first-order-gaussian-continuous` (linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode), or `prior-moment-gaussian-continuous` (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; a research pilot, issue #222, `--prior-moment-nodes`). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a `mantra.stage-result` (`docs/lower-laplace.md`); it is never an estimate of a marginal objective. `iterative-two-stage-gaussian` is the iterative two-stage recovery stage, run only by `--optimizer iterative-two-stage` (issue #307, `docs/iterative-two-stage.md`), whose iterates `LaplaceContinuous` evaluates; it too is a recovery stage with no uncertainty
@@ -5754,12 +5757,23 @@ mantra_plot_timeline <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Observation-class records against time by record state; with `--diagnostics`, the selected subject's individual and population predictions drawn over them
+#' Observation-class records against time by record state; with `--diagnostics`, the selected subject's individual and population predictions drawn over them. With `--curve-source trace` (issue #327), a declared set of subjects' observation–prediction profiles: residual-free individual and typical curves read from verified output traces, split at every discontinuity, never interpolated
 #'
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. An event document or a run bundle directory
-#' @param subject A string (`--subject`).
+#' @param subject A string (several allowed) (`--subject`). The subject drawn; with `--curve-source trace`, repeat it to declare a set
 #' @param diagnostics A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--diagnostics`). A diagnostics report, or a run bundle holding one
 #' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Several endpoints in a panel each, or overlaid in their own colours
+#' @param curve_source A string (`--curve-source`). CLI default `record`. One of `record`, `trace`. `record`: the diagnostics report's predictions at its records (the default); `trace`: the curves of `--trace`
+#' @param trace A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--trace`). An output-trace report, or a run bundle (every output-trace report it holds); repeatable. Each is verified and matched to the events, the diagnostics and the other traces
+#' @param curve A string (several allowed) (`--curve`). One of `individual`, `typical`. A curve to draw (repeatable; default both): each needs its trace, and a missing one is named, never replaced by the other
+#' @param endpoint A string (several allowed) (`--endpoint`). An endpoint to draw (repeatable; default every endpoint the traces predict)
+#' @param subject_layout A string (`--subject-layout`). CLI default `panels`. One of `panels`, `overlay`. Several subjects in a panel each, or overlaid in their own colours
+#' @param record_predictions `TRUE` or `FALSE` (`--record-predictions`). CLI default `false`. Also draw the diagnostics report's IPRED and PRED at the fitted records, as points
+#' @param x_quantity A string (`--x-quantity`). Draw against this row quantity of the traces instead of time
+#' @param x_path A string (`--x-path`). CLI default `refuse`. One of `refuse`, `time-ordered`, `points`. How a curve is drawn against an `--x-quantity` that is not monotone in a segment
+#' @param mark_sampled_maximum `TRUE` or `FALSE` (`--mark-sampled-maximum`). CLI default `false`. Mark each curve's largest probe value as a sampled-grid maximum (never Cmax)
+#' @param annotate_covariate A string (several allowed) (`--annotate-covariate`). A declared time-invariant covariate printed in each subject's panel (repeatable)
+#' @param max_subjects A whole number (`--max-subjects`). CLI default `12`. The most subjects a trace profile draws
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -5772,6 +5786,17 @@ mantra_plot_observations <- function(
     subject = NULL,
     diagnostics = NULL,
     layout = NULL,
+    curve_source = NULL,
+    trace = NULL,
+    curve = NULL,
+    endpoint = NULL,
+    subject_layout = NULL,
+    record_predictions = FALSE,
+    x_quantity = NULL,
+    x_path = NULL,
+    mark_sampled_maximum = FALSE,
+    annotate_covariate = NULL,
+    max_subjects = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -5782,6 +5807,17 @@ mantra_plot_observations <- function(
     subject = subject,
     diagnostics = diagnostics,
     layout = layout,
+    curve_source = curve_source,
+    trace = trace,
+    curve = curve,
+    endpoint = endpoint,
+    subject_layout = subject_layout,
+    record_predictions = record_predictions,
+    x_quantity = x_quantity,
+    x_path = x_path,
+    mark_sampled_maximum = mark_sampled_maximum,
+    annotate_covariate = annotate_covariate,
+    max_subjects = max_subjects,
     output = output
     ),
     solver = solver,
@@ -6315,6 +6351,15 @@ mantra_plot_comparison <- function(
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with `--points`), or a geometry report with profile probes (or a run bundle holding one)
 #' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). The exploration's point table (`points.ndjson`), where SOURCE is its report
 #' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. A geometry report's directions in a panel each, or overlaid in their own colours
+#' @param view A string (`--view`). CLI default `tiles`. One of `tiles`, `contours`, `filled-contours`, `tiles-contours`, `gradient-contours`. How a surface over two coordinates is drawn: tiles, or a contour view of its complete tensor grid (`docs/plotting.md`, "Contour and field views")
+#' @param contour_levels A string (`--contour-levels`). A contour view's levels: a list (`0.1,0.5,0.9`), `equal:N`, `pretty:N` or `quantile:N` (default `pretty:8`)
+#' @param value_transform A string (`--value-transform`). One of `linear`, `log10`, `sqrt`. The value scale a contour view's levels, interpolation and colours are on (default linear)
+#' @param palette A string (`--palette`). One of `sequential`, `diverging`. A contour view's palette (default sequential)
+#' @param limits A string (`--limits`). A contour view's colour limits, `LOW,HIGH` (default: the values' range, widened to every level)
+#' @param midpoint A string (`--midpoint`). A diverging palette's middle value
+#' @param out_of_range A string (`--out-of-range`). One of `extend`, `clip`. What a contour view draws a value outside the limits as (default extend)
+#' @param contour_missing A string (`--contour-missing`). One of `refuse`, `mask`. What a grid point without a value does to a contour view (default refuse)
+#' @param strip_height A number (`--strip-height`). The gradient view's strip height in CSS pixels (default 1)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -6326,6 +6371,15 @@ mantra_plot_slice <- function(
     source,
     points = NULL,
     layout = NULL,
+    view = NULL,
+    contour_levels = NULL,
+    value_transform = NULL,
+    palette = NULL,
+    limits = NULL,
+    midpoint = NULL,
+    out_of_range = NULL,
+    contour_missing = NULL,
+    strip_height = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -6335,6 +6389,15 @@ mantra_plot_slice <- function(
     source = source,
     points = points,
     layout = layout,
+    view = view,
+    contour_levels = contour_levels,
+    value_transform = value_transform,
+    palette = palette,
+    limits = limits,
+    midpoint = midpoint,
+    out_of_range = out_of_range,
+    contour_missing = contour_missing,
+    strip_height = strip_height,
     output = output
     ),
     solver = solver,

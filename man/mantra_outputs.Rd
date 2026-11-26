@@ -11,6 +11,7 @@ mantra_outputs(
   evaluation = NULL,
   threads = NULL,
   held_request = NULL,
+  fit = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -29,6 +30,8 @@ mantra_outputs(
 \item{threads}{A whole number (\code{--threads}).}
 
 \item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}).}
+
+\item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). Issue #327: evaluate the request at the fitted model of a single-level fit (a fit result or its verified run bundle, fitted from MODEL), with that fit's own conditional modes as the \code{conditional_modes} context and its held set; nothing is refitted. The report names the fit in \code{provenance.fit}}
 
 \item{output}{A path the command writes (\code{--output}).}
 

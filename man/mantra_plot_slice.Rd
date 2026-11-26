@@ -8,6 +8,15 @@ mantra_plot_slice(
   source,
   points = NULL,
   layout = NULL,
+  view = NULL,
+  contour_levels = NULL,
+  value_transform = NULL,
+  palette = NULL,
+  limits = NULL,
+  midpoint = NULL,
+  out_of_range = NULL,
+  contour_missing = NULL,
+  strip_height = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -20,6 +29,24 @@ mantra_plot_slice(
 \item{points}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--points}). The exploration's point table (\code{points.ndjson}), where SOURCE is its report}
 
 \item{layout}{A string (\code{--layout}). CLI default \code{panels}. One of \code{panels}, \code{overlay}. A geometry report's directions in a panel each, or overlaid in their own colours}
+
+\item{view}{A string (\code{--view}). CLI default \code{tiles}. One of \code{tiles}, \code{contours}, \code{filled-contours}, \code{tiles-contours}, \code{gradient-contours}. How a surface over two coordinates is drawn: tiles, or a contour view of its complete tensor grid (\code{docs/plotting.md}, "Contour and field views")}
+
+\item{contour_levels}{A string (\code{--contour-levels}). A contour view's levels: a list (\verb{0.1,0.5,0.9}), \code{equal:N}, \code{pretty:N} or \code{quantile:N} (default \code{pretty:8})}
+
+\item{value_transform}{A string (\code{--value-transform}). One of \code{linear}, \code{log10}, \code{sqrt}. The value scale a contour view's levels, interpolation and colours are on (default linear)}
+
+\item{palette}{A string (\code{--palette}). One of \code{sequential}, \code{diverging}. A contour view's palette (default sequential)}
+
+\item{limits}{A string (\code{--limits}). A contour view's colour limits, \verb{LOW,HIGH} (default: the values' range, widened to every level)}
+
+\item{midpoint}{A string (\code{--midpoint}). A diverging palette's middle value}
+
+\item{out_of_range}{A string (\code{--out-of-range}). One of \code{extend}, \code{clip}. What a contour view draws a value outside the limits as (default extend)}
+
+\item{contour_missing}{A string (\code{--contour-missing}). One of \code{refuse}, \code{mask}. What a grid point without a value does to a contour view (default refuse)}
+
+\item{strip_height}{A number (\code{--strip-height}). The gradient view's strip height in CSS pixels (default 1)}
 
 \item{output}{A path the command writes (\code{--output}).}
 

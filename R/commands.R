@@ -6360,6 +6360,7 @@ mantra_plot_comparison <- function(
 #' @param out_of_range A string (`--out-of-range`). One of `extend`, `clip`. What a contour view draws a value outside the limits as (default extend)
 #' @param contour_missing A string (`--contour-missing`). One of `refuse`, `mask`. What a grid point without a value does to a contour view (default refuse)
 #' @param strip_height A number (`--strip-height`). The gradient view's strip height in CSS pixels (default 1)
+#' @param aspect A string (`--aspect`). One of `equal`. A surface's panel proportioned so a unit of each axis is drawn the same length; both axes must be on one chart (default: each axis sized to its space)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -6380,6 +6381,7 @@ mantra_plot_slice <- function(
     out_of_range = NULL,
     contour_missing = NULL,
     strip_height = NULL,
+    aspect = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -6398,6 +6400,7 @@ mantra_plot_slice <- function(
     out_of_range = out_of_range,
     contour_missing = contour_missing,
     strip_height = strip_height,
+    aspect = aspect,
     output = output
     ),
     solver = solver,

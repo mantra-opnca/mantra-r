@@ -17,6 +17,7 @@ mantra_plot_slice(
   out_of_range = NULL,
   contour_missing = NULL,
   strip_height = NULL,
+  aspect = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -47,6 +48,8 @@ mantra_plot_slice(
 \item{contour_missing}{A string (\code{--contour-missing}). One of \code{refuse}, \code{mask}. What a grid point without a value does to a contour view (default refuse)}
 
 \item{strip_height}{A number (\code{--strip-height}). The gradient view's strip height in CSS pixels (default 1)}
+
+\item{aspect}{A string (\code{--aspect}). One of \code{equal}. A surface's panel proportioned so a unit of each axis is drawn the same length; both axes must be on one chart (default: each axis sized to its space)}
 
 \item{output}{A path the command writes (\code{--output}).}
 

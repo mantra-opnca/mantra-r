@@ -5549,6 +5549,302 @@ mantra_frem_predict <- function(
   )
 }
 
+#' Bank subject Laplace terms at design points of a base fit (research)
+#'
+#' Runs `mantra postre bank` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Build a subject-surface bank (`mantra.postre-bank/v1alpha1`) from a qualified single-level `LaplaceContinuous` fit: every subject's Laplace negative log-likelihood at the anchor and at each design point of the request's axes (population locations the plan proves mu-referenced), with Omega, Sigma and every other parameter held at the fit. Every subject at every point is a value or a named failure; stopped-short searches and conditional-Hessian flags are recorded. With `--parent`, appends the request's augmentation to that bank
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package the fit was fitted from
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required. The base fit: a fit result or a fit's run bundle, of `model`
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.postre-request/v1alpha1`
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
+#' @param threads A whole number (`--threads`).
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param parent A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--parent`). The bank an augmentation appends to
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_postre_bank`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"postre bank"`.
+#' @export
+mantra_postre_bank <- function(
+    model,
+    events,
+    fit_result,
+    request,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    parent = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("postre bank",
+    list(
+    model = model,
+    events = events,
+    fit_result = fit_result,
+    request = request,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    parent = parent,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Fit subject surfaces to a PostRe bank with their support certificate
+#'
+#' Runs `mantra postre surface` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Fit each subject's surface to a bank (`mantra.postre-surface-report/v1alpha1`): the request's primary surface and its comparators, each tuned by leaving out one training scramble at a time, with their errors at the diagnostic points (never read by the tuning), anchor reproduction and the support certificate's verdicts there. The request's `surface` section declares them; without one, the defaults (a shared radial surface, a local-quadratic comparator)
+#'
+#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
+#' @param threads A whole number (`--threads`). Worker threads; never changes a result
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_postre_surface`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"postre surface"`.
+#' @export
+mantra_postre_surface <- function(
+    bank,
+    request,
+    threads = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("postre surface",
+    list(
+    bank = bank,
+    request = request,
+    threads = threads,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Select covariate structures on the recycled objective (research)
+#'
+#' Runs `mantra postre select` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Select covariate–parameter structures on the recycled objective (`mantra.postre-selection/v1alpha1`): the request's candidate groups as a dictionary over the bank's axes, the reference fit (`gaussian_map` or `horseshoe`), every draw projected onto the admissible structures by the local surface-curvature loss (exhaustive search, or a bounded grouped beam), subject-fold held-out recycled scores with surfaces tuned in each fold, and the declared selection rule. No post-selection p-value; not `LaplaceContinuous`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
+#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
+#' @param threads A whole number (`--threads`). Worker threads; never changes a result
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_postre_select`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"postre select"`.
+#' @export
+mantra_postre_select <- function(
+    model,
+    events,
+    fit_result,
+    bank,
+    request,
+    threads = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("postre select",
+    list(
+    model = model,
+    events = events,
+    fit_result = fit_result,
+    bank = bank,
+    request = request,
+    threads = threads,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Refit the structures a PostRe selection names under LaplaceContinuous
+#'
+#' Runs `mantra postre refit` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Refit the structures a selection names (`mantra.postre-refit/v1alpha1`): each written as a package by `add_covariate_term` from its point projection and fitted under `LaplaceContinuous` with the population parameters, Omega and Sigma free (the fit's own convergence and uncertainty rules), and with Omega, Sigma and the non-axis parameters held (`FrozenNuisanceLaplaceContinuous`), every objective under its own name
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
+#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
+#' @param selection A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--selection`). Required.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
+#' @param threads A whole number (`--threads`).
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_postre_refit`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"postre refit"`.
+#' @export
+mantra_postre_refit <- function(
+    model,
+    events,
+    fit_result,
+    bank,
+    request,
+    selection,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("postre refit",
+    list(
+    model = model,
+    events = events,
+    fit_result = fit_result,
+    bank = bank,
+    request = request,
+    selection = selection,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Check a PostRe subject-surface bank from its file
+#'
+#' Runs `mantra postre check` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Check a bank from its file alone (`mantra.postre-bank-check/v1alpha1`): its digest, one entry per design point and subject, contiguous design ids from the anchor, its totals, its anchor and reconciliation checks, and with `--parent` that the parent's points are its first points unchanged. Exits nonzero when a check fails
+#'
+#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param parent A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--parent`).
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `strict` (the default) or `relaxed`: the order the bank's sums were taken in
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_postre_check`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"postre check"`.
+#' @export
+mantra_postre_check <- function(
+    bank,
+    parent = NULL,
+    numerical_mode = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("postre check",
+    list(
+    bank = bank,
+    parent = parent,
+    numerical_mode = numerical_mode,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Resolve a population prior against a model and report each factor
 #'
 #' Runs `mantra prior check` in process: the CLI's own parser and command, so the report

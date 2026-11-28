@@ -10,7 +10,19 @@ mantra_postre_select(
   fit_result,
   bank,
   request,
+  eta_optimizer = NULL,
+  laplace_gradient_backend = NULL,
+  eta_predictor = NULL,
+  rtr_curvature = NULL,
+  unidentifiable_eta_policy = NULL,
+  identifiability_threshold = NULL,
   threads = NULL,
+  lanes = NULL,
+  numerical_mode = NULL,
+  capture_failures = FALSE,
+  retry_captured_subjects = NULL,
+  no_retry_captured_subjects = FALSE,
+  bank_output = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -28,7 +40,31 @@ mantra_postre_select(
 
 \item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required.}
 
-\item{threads}{A whole number (\code{--threads}). Worker threads; never changes a result}
+\item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}.}
+
+\item{laplace_gradient_backend}{A string (\code{--laplace-gradient-backend}). CLI default \code{auto}. One of \code{auto}, \code{full-implicit-closure}, \code{implicit-adjoint}. \code{auto} (issue #253) picks \code{implicit-adjoint} for a \code{generic_ode} model or a model with networks (issue #103) under \code{bfgs}, \code{lbfgs} or \code{rbfgs} (2.5-6x faster there) and \code{full-implicit-closure} for every other model and optimizer, \code{rtr} included; the choice made is written to the fit result's \code{laplace_gradient_backend}, and for a model with networks how it was computed to \code{gradient_realization}. An explicit value is never overridden}
+
+\item{eta_predictor}{A string (\code{--eta-predictor}). CLI default \code{off}. One of \code{off}, \code{accepted-step}, \code{accepted-step-and-line-search}. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires \code{laplace_gradient_backend = full-implicit-closure}. Wired for every \code{optimizer} except \code{joint-simultaneous}, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)}
+
+\item{rtr_curvature}{A string (\code{--rtr-curvature}). CLI default \code{exact}. One of \code{exact}, \code{adaptive}. Issue #256: the curvature \code{rtr} builds its trust-region model from. \code{exact} (the default) is the historical exact Hessian. \code{adaptive} starts without the Hessian of \verb{0.5 log det H_i} (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10\%; measured at about -39\% wall time on the \code{generic_ode} benchmark cases, and one start of one analytic case that converges under \code{exact} errors under it (\code{validation/generic_ode_speed/README.md}, 5.13). Rejected, not ignored, for any other optimizer, for \code{implicit-adjoint} and with \code{population_mixture}; it composes with \code{eta_predictor}. Reported uncertainty always uses the exact Hessian}
+
+\item{unidentifiable_eta_policy}{A string (\code{--unidentifiable-eta-policy}). CLI default \code{ignore}. One of \code{ignore}, \code{shrink-to-prior-mean}, \code{strict-error}.}
+
+\item{identifiability_threshold}{A number (\code{--identifiability-threshold}). CLI default \code{0.01}.}
+
+\item{threads}{A whole number (\code{--threads}).}
+
+\item{lanes}{A whole number (\code{--lanes}). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like \code{--threads} it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's \code{lanes} entry says how many passes were offered and how many were taken in lanes}
+
+\item{numerical_mode}{A string (\code{--numerical-mode}). CLI default \code{strict}. One of \code{strict}, \code{relaxed}. \code{relaxed} sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike \code{--threads} and \code{--lanes} it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (\code{docs/execution-contract.md}), is still the same at every thread count, and says so in its result's \code{execution} entry}
+
+\item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}.}
+
+\item{retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--retry-captured-subjects}). CLI default \code{true}. One of \code{true}, \code{false}.}
+
+\item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}.}
+
+\item{bank_output}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--bank-output}). Where the bank the selection ran on is written, when the request's \code{augmentation_loop} extends it (required then)}
 
 \item{output}{A path the command writes (\code{--output}).}
 
@@ -47,7 +83,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Select covariate–parameter structures on the recycled objective (\code{mantra.postre-selection/v1alpha1}): the request's candidate groups as a dictionary over the bank's axes, the reference fit (\code{gaussian_map} or \code{horseshoe}), every draw projected onto the admissible structures by the local surface-curvature loss (exhaustive search, or a bounded grouped beam), subject-fold held-out recycled scores with surfaces tuned in each fold, and the declared selection rule. No post-selection p-value; not \code{LaplaceContinuous}
+Select covariate–parameter structures on the recycled objective (\code{mantra.postre-selection/v1alpha1}): the request's candidate groups as a dictionary over the bank's axes, the reference fit (\code{gaussian_map} or \code{horseshoe}), every draw projected onto the admissible structures by the local surface-curvature loss (exhaustive search, or a bounded grouped beam), subject-fold held-out recycled scores with surfaces tuned in each fold, and the declared selection rule. With an \code{augmentation_loop}, the bank is extended where the reference leaves support and the selection rerun, the extended bank written at \code{--bank-output}. No post-selection p-value; not \code{LaplaceContinuous}
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"postre select"}.

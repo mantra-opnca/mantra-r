@@ -98,6 +98,8 @@ titles <- c(
   "postre check" = "Check a PostRe subject-surface bank from its file",
   "postre surface" = "Fit subject surfaces to a PostRe bank with their support certificate",
   "postre select" = "Select covariate structures on the recycled objective (research)",
+  "postre stepwise" = "Recycled stepwise covariate selection on a PostRe bank (research)",
+  "postre lasso" = "Recycled group LASSO covariate selection on a PostRe bank (research)",
   "postre refit" = "Refit the structures a PostRe selection names under LaplaceContinuous",
   "frem report" = "Report a fitted FREM model's covariate subsets",
   "frem simulate" = "Simulate a FREM model under a named experiment",

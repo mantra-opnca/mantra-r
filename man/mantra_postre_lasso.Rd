@@ -22,6 +22,7 @@ mantra_postre_lasso(
   capture_failures = FALSE,
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
+  exact = FALSE,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -63,6 +64,8 @@ mantra_postre_lasso(
 
 \item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}.}
 
+\item{exact}{\code{TRUE} or \code{FALSE} (\code{--exact}). CLI default \code{false}. Run the method on the production objective (\code{LaplaceContinuous}), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only}
+
 \item{output}{A path the command writes (\code{--output}).}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
@@ -80,7 +83,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Recycled group LASSO (\code{mantra.postre-lasso/v1alpha1}): the path of the recycled objective plus a group penalty on every candidate group's standardized coefficients over the request's \code{lasso} grid, the penalty chosen by subject-fold cross-validation of the held-out recycled score (its minimum, or the largest within the paired-difference standard error of it), with no model refit. No post-selection p-value; Omega and Sigma held at the fit
+Recycled group LASSO (\code{mantra.postre-lasso/v1alpha1}): the path of the recycled objective plus a group penalty on every candidate group's standardized coefficients over the request's \code{lasso} grid, the penalty chosen by subject-fold cross-validation of the held-out recycled score (its minimum, or the largest within the paired-difference standard error of it), with no model refit. No post-selection p-value. A marginal bank holds Omega and Sigma at the fit; a draw bank re-estimates every location and Omega, unpenalized. The request's \code{lasso.weights} runs AALASSO (\code{adaptive_adjusted}: weights from the full model's fit) or ALASSO (\code{adaptive}: weights from a first LASSO) in place of the group LASSO
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"postre lasso"}.

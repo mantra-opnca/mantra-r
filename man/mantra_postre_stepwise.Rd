@@ -22,6 +22,7 @@ mantra_postre_stepwise(
   capture_failures = FALSE,
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
+  exact = FALSE,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -63,6 +64,8 @@ mantra_postre_stepwise(
 
 \item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}.}
 
+\item{exact}{\code{TRUE} or \code{FALSE} (\code{--exact}). CLI default \code{false}. Run the method on the production objective (\code{LaplaceContinuous}), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only}
+
 \item{output}{A path the command writes (\code{--output}).}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
@@ -80,7 +83,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Recycled stepwise selection (\code{mantra.postre-stepwise/v1alpha1}): forward addition then backward elimination of the request's candidate groups by the change in twice the recycled objective at the request's \code{stepwise} chi-square thresholds (default 0.05 and 0.01), each structure's coefficients fitted on the surfaces with no model refit. Not a likelihood-ratio test of the exact likelihood; no post-selection p-value; Omega and Sigma held at the fit
+Recycled stepwise selection (\code{mantra.postre-stepwise/v1alpha1}): forward addition then backward elimination of the request's candidate groups by the change in twice the recycled objective at the request's \code{stepwise} chi-square thresholds (default 0.05 and 0.01), each structure's coefficients fitted on the surfaces with no model refit. Not a likelihood-ratio test of the exact likelihood; no post-selection p-value. A marginal bank holds Omega and Sigma at the fit; a draw bank re-estimates every location and Omega in each structure's fit
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"postre stepwise"}.

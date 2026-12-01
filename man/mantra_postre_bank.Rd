@@ -80,7 +80,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Build a subject-surface bank (\code{mantra.postre-bank/v1alpha1}) from a qualified single-level \code{LaplaceContinuous} fit: every subject's Laplace negative log-likelihood at the anchor and at each design point of the request's axes (population locations the plan proves mu-referenced), with Omega, Sigma and every other parameter held at the fit. Every subject at every point is a value or a named failure; stopped-short searches and conditional-Hessian flags are recorded. With \code{--parent}, appends the request's augmentation to that bank
+Build a subject-surface bank (\code{mantra.postre-bank/v1alpha1}) from a qualified single-level \code{LaplaceContinuous} fit: every subject's Laplace negative log-likelihood at the anchor and at each design point of the request's axes (population locations the plan proves mu-referenced), with Omega, Sigma and every other parameter held at the fit. Every subject at every point is a value or a named failure; stopped-short searches and conditional-Hessian flags are recorded. With \code{--parent}, appends the request's augmentation to that bank. With an \code{importance_draws} design, builds a draw bank (\code{mantra.postre-draw-bank/v1alpha1}) instead: importance draws of each subject's individual parameters with their exact observation terms, which \code{stepwise} and \code{lasso} reweight at any locations and Omega
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"postre bank"}.

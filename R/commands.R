@@ -7343,8 +7343,8 @@ mantra_plot_vectors <- function(
 #' @param poster A string (`--poster`). The frame a static rendering shows and a viewer opens on (default: the first)
 #' @param axes_domain A string (`--axes-domain`). CLI default `global`. One of `global`, `per-frame`. How the x, y and z domains are set across frames (default global: the union)
 #' @param color_domain A string (`--color-domain`). CLI default `global`. One of `global`, `per-frame`. How the colour scale's domain is set across frames (default global: the union)
-#' @param interval_ms A string (`--interval-ms`). CLI default `800`. Milliseconds each frame is shown while a viewer plays them
-#' @param looping `TRUE` or `FALSE` (`--loop`). CLI default `false`. A viewer starts again from the first frame after the last (the figure's `repeat`)
+#' @param interval_ms A whole number (`--interval-ms`). CLI default `800`. Milliseconds each frame is shown while a viewer plays them
+#' @param loop `TRUE` or `FALSE` (`--loop`). CLI default `false`. A viewer starts again from the first frame after the last (the figure's `repeat`)
 #' @param azimuth A number (`--azimuth`). CLI default `-60`. The camera's azimuth in degrees, from +x toward +y
 #' @param elevation A number (`--elevation`). CLI default `30`. The camera's elevation in degrees above the grid's plane, in \[-90, 90\]
 #' @param projection A string (`--projection`). CLI default `orthographic`. One of `orthographic`, `perspective`.
@@ -7375,7 +7375,7 @@ mantra_plot_surface <- function(
     axes_domain = NULL,
     color_domain = NULL,
     interval_ms = NULL,
-    looping = FALSE,
+    loop = FALSE,
     azimuth = NULL,
     elevation = NULL,
     projection = NULL,
@@ -7404,7 +7404,7 @@ mantra_plot_surface <- function(
     axes_domain = axes_domain,
     color_domain = color_domain,
     interval_ms = interval_ms,
-    looping = looping,
+    loop = loop,
     azimuth = azimuth,
     elevation = elevation,
     projection = projection,

@@ -16,7 +16,7 @@ mantra_plot_surface(
   axes_domain = NULL,
   color_domain = NULL,
   interval_ms = NULL,
-  looping = FALSE,
+  loop = FALSE,
   azimuth = NULL,
   elevation = NULL,
   projection = NULL,
@@ -55,9 +55,9 @@ mantra_plot_surface(
 
 \item{color_domain}{A string (\code{--color-domain}). CLI default \code{global}. One of \code{global}, \code{per-frame}. How the colour scale's domain is set across frames (default global: the union)}
 
-\item{interval_ms}{A string (\code{--interval-ms}). CLI default \code{800}. Milliseconds each frame is shown while a viewer plays them}
+\item{interval_ms}{A whole number (\code{--interval-ms}). CLI default \code{800}. Milliseconds each frame is shown while a viewer plays them}
 
-\item{looping}{\code{TRUE} or \code{FALSE} (\code{--loop}). CLI default \code{false}. A viewer starts again from the first frame after the last (the figure's \code{repeat})}
+\item{loop}{\code{TRUE} or \code{FALSE} (\code{--loop}). CLI default \code{false}. A viewer starts again from the first frame after the last (the figure's \code{repeat})}
 
 \item{azimuth}{A number (\code{--azimuth}). CLI default \code{-60}. The camera's azimuth in degrees, from +x toward +y}
 

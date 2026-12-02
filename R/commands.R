@@ -7194,6 +7194,20 @@ mantra_plot_comparison <- function(
 #' @param contour_missing A string (`--contour-missing`). One of `refuse`, `mask`. What a grid point without a value does to a contour view (default refuse)
 #' @param strip_height A number (`--strip-height`). The gradient view's strip height in CSS pixels (default 1)
 #' @param aspect A string (`--aspect`). One of `equal`. A surface's panel proportioned so a unit of each axis is drawn the same length; both axes must be on one chart (default: each axis sized to its space)
+#' @param vectors `TRUE` or `FALSE` (`--vectors`). CLI default `false`. Draw the differentials the exploration retained (its `grid_differential` or `gradient_activity` summary) over its surface, each at its grid point, joined by point id; shown under `--representation` or raised by `--metric`, sized and selected as `plot vectors` does (default `--length direction`, `--anchor middle`)
+#' @param representation A string (`--representation`). One of `identity-chart-euclidean`. Draw a differential's covectors under this declared representation
+#' @param metric A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--metric`). Raise a differential on the plotted slice with this geometry report's declared information, evaluated at that report's point and used unchanged at every row
+#' @param sense A string (`--sense`). One of `ascent`, `descent`. The direction a raised differential is drawn in; required with `--metric`
+#' @param length A string (`--length`). One of `signed`, `direction`, `fixed`. How long the arrows are (default: fixed for tangents and axes, direction for a sampled field; a displacement always runs to its end)
+#' @param scale A number (`--scale`). The factor of `--length signed`: axis units per unit component. Never chosen from the rows drawn
+#' @param length_px A number (`--length-px`). The arrows' length in CSS pixels under `--length direction` or `fixed` (default 28)
+#' @param anchor A string (`--anchor`). One of `tail`, `middle`, `tip`. Where each arrow sits on its point (default tail; middle over a `plot slice` surface)
+#' @param head_px A number (`--head-px`). The head's length in CSS pixels (default 7)
+#' @param ids A string (`--ids`). Draw these rows only, by id (`ID,ID,...`)
+#' @param budget A whole number (`--budget`). Draw at most this many rows, ranked by the digest of `--seed` and each row's id: the rows kept do not depend on any row's value or state
+#' @param seed A whole number (`--seed`). The seed of `--budget` (default 0)
+#' @param stride A string (`--stride`). Draw every `I,J`-th row of a regular grid by grid index
+#' @param offset A string (`--offset`). The first grid index of `--stride` on each axis, `I,J` (default `0,0`)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -7215,6 +7229,20 @@ mantra_plot_slice <- function(
     contour_missing = NULL,
     strip_height = NULL,
     aspect = NULL,
+    vectors = FALSE,
+    representation = NULL,
+    metric = NULL,
+    sense = NULL,
+    length = NULL,
+    scale = NULL,
+    length_px = NULL,
+    anchor = NULL,
+    head_px = NULL,
+    ids = NULL,
+    budget = NULL,
+    seed = NULL,
+    stride = NULL,
+    offset = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -7234,6 +7262,20 @@ mantra_plot_slice <- function(
     contour_missing = contour_missing,
     strip_height = strip_height,
     aspect = aspect,
+    vectors = vectors,
+    representation = representation,
+    metric = metric,
+    sense = sense,
+    length = length,
+    scale = scale,
+    length_px = length_px,
+    anchor = anchor,
+    head_px = head_px,
+    ids = ids,
+    budget = budget,
+    seed = seed,
+    stride = stride,
+    offset = offset,
     output = output
     ),
     solver = solver,
@@ -7255,14 +7297,14 @@ mantra_plot_slice <- function(
 #' @param from A string (`--from`). Required. One of `gradients`, `radial`, `tangents`, `natural-tangents`, `displacements`, `eigenaxes`. Which of the report's vectors to draw
 #' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). The exploration's point table (`points.ndjson`), where SOURCE is its report and `--from gradients` reads its points
 #' @param axes A string (`--axes`). The two coordinates to plot, `A,B` (default: the source's only two)
-#' @param representation A string (`--representation`). One of `identity-chart-euclidean`. Draw `--from gradients` covectors under this declared representation
-#' @param metric A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--metric`). Raise `--from gradients` on the plotted slice with this geometry report's declared information, evaluated at that report's point and used unchanged at every row
+#' @param representation A string (`--representation`). One of `identity-chart-euclidean`. Draw a differential's covectors under this declared representation
+#' @param metric A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--metric`). Raise a differential on the plotted slice with this geometry report's declared information, evaluated at that report's point and used unchanged at every row
 #' @param sense A string (`--sense`). One of `ascent`, `descent`. The direction a raised differential is drawn in; required with `--metric`
 #' @param length A string (`--length`). One of `signed`, `direction`, `fixed`. How long the arrows are (default: fixed for tangents and axes, direction for a sampled field; a displacement always runs to its end)
 #' @param scale A number (`--scale`). The factor of `--length signed`: axis units per unit component. Never chosen from the rows drawn
 #' @param length_px A number (`--length-px`). The arrows' length in CSS pixels under `--length direction` or `fixed` (default 28)
-#' @param anchor A string (`--anchor`). CLI default `tail`. One of `tail`, `middle`, `tip`.
-#' @param head_px A number (`--head-px`). CLI default `7`. The head's length in CSS pixels
+#' @param anchor A string (`--anchor`). One of `tail`, `middle`, `tip`. Where each arrow sits on its point (default tail; middle over a `plot slice` surface)
+#' @param head_px A number (`--head-px`). The head's length in CSS pixels (default 7)
 #' @param ids A string (`--ids`). Draw these rows only, by id (`ID,ID,...`)
 #' @param budget A whole number (`--budget`). Draw at most this many rows, ranked by the digest of `--seed` and each row's id: the rows kept do not depend on any row's value or state
 #' @param seed A whole number (`--seed`). The seed of `--budget` (default 0)

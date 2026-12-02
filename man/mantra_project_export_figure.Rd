@@ -19,7 +19,7 @@ mantra_project_export_figure(
 
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
 
-\item{format}{A string (\code{--format}). Required. One of \code{svg}, \code{png}.}
+\item{format}{A string (\code{--format}). Required. One of \code{svg}, \code{png}, \code{html}.}
 
 \item{output}{A path the command writes (\code{--output}). Required.}
 

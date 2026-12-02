@@ -16,6 +16,7 @@ mantra_plot_render(
   status = NULL,
   watermark = NULL,
   view = NULL,
+  frame = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -24,7 +25,7 @@ mantra_plot_render(
 \arguments{
 \item{spec}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. A \code{mantra.plot-spec} figure (v1alpha2, or v1alpha1 migrated on reading)}
 
-\item{format}{A string (\code{--format}). Required. One of \code{svg}, \code{png}.}
+\item{format}{A string (\code{--format}). Required. One of \code{svg}, \code{png}, \code{html}.}
 
 \item{output}{A path the command writes (\code{--output}). Required.}
 
@@ -43,6 +44,8 @@ mantra_plot_render(
 \item{watermark}{A string (\code{--watermark}). A watermark's text}
 
 \item{view}{A string (\code{--view}). CLI default \code{scene}. One of \code{scene}, \code{top-down}. How a figure with a 3-D scene is drawn; any other figure takes \code{scene}}
+
+\item{frame}{A string (\code{--frame}). The frame of a figure with a frame axis to draw (default: its poster)}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

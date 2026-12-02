@@ -4046,7 +4046,7 @@ mantra_project_resolve_figure <- function(
 #'
 #' @param figure A string (positional). Required.
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
-#' @param format A string (`--format`). Required. One of `svg`, `png`.
+#' @param format A string (`--format`). Required. One of `svg`, `png`, `html`.
 #' @param output A path the command writes (`--output`). Required.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -7339,12 +7339,19 @@ mantra_plot_vectors <- function(
 #' @param x A string (`--x`). A decision grid's axis on x: `decision` or `decision[slot]`
 #' @param y A string (`--y`). A decision grid's axis on y
 #' @param hold A string (several allowed) (`--hold`). Hold a decision grid's other axis at one of its values: `decision=value` (repeatable)
+#' @param frame_axis A string (`--frame-axis`). A decision grid's axis drawn as the frames (a fourth coordinate) rather than held
+#' @param poster A string (`--poster`). The frame a static rendering shows and a viewer opens on (default: the first)
+#' @param axes_domain A string (`--axes-domain`). CLI default `global`. One of `global`, `per-frame`. How the x, y and z domains are set across frames (default global: the union)
+#' @param color_domain A string (`--color-domain`). CLI default `global`. One of `global`, `per-frame`. How the colour scale's domain is set across frames (default global: the union)
+#' @param interval_ms A string (`--interval-ms`). CLI default `800`. Milliseconds each frame is shown while a viewer plays them
+#' @param looping `TRUE` or `FALSE` (`--loop`). CLI default `false`. A viewer starts again from the first frame after the last (the figure's `repeat`)
 #' @param azimuth A number (`--azimuth`). CLI default `-60`. The camera's azimuth in degrees, from +x toward +y
 #' @param elevation A number (`--elevation`). CLI default `30`. The camera's elevation in degrees above the grid's plane, in \[-90, 90\]
 #' @param projection A string (`--projection`). CLI default `orthographic`. One of `orthographic`, `perspective`.
 #' @param distance A number (`--distance`). The eye's distance from the box's centre in box units, for `--projection perspective`
 #' @param box_aspect A string (`--box-aspect`). The box's extents along x, y and z, `X,Y,Z` (default `1,1,0.7`): the third is the height's exaggeration
 #' @param mesh_lines `TRUE` or `FALSE` (`--mesh-lines`). CLI default `false`. Each grid cell's outline over its triangles
+#' @param shading A string (`--shading`). CLI default `flat`. One of `flat`, `two-sided`. How a triangle is coloured: `flat` (both sides alike), or `two-sided` (where the camera sees the surface's underside, its colour darkened toward the theme's ink, and said)
 #' @param max_cells A whole number (`--max-cells`). CLI default `40000`. The most cells drawn; a larger surface is refused, never decimated
 #' @param palette A string (`--palette`). One of `sequential`, `diverging`. The colour scale's palette (default sequential)
 #' @param limits A string (`--limits`). The colour scale's limits, `LOW,HIGH` (default: the finite heights' range)
@@ -7363,12 +7370,19 @@ mantra_plot_surface <- function(
     x = NULL,
     y = NULL,
     hold = NULL,
+    frame_axis = NULL,
+    poster = NULL,
+    axes_domain = NULL,
+    color_domain = NULL,
+    interval_ms = NULL,
+    looping = FALSE,
     azimuth = NULL,
     elevation = NULL,
     projection = NULL,
     distance = NULL,
     box_aspect = NULL,
     mesh_lines = FALSE,
+    shading = NULL,
     max_cells = NULL,
     palette = NULL,
     limits = NULL,
@@ -7385,17 +7399,73 @@ mantra_plot_surface <- function(
     x = x,
     y = y,
     hold = hold,
+    frame_axis = frame_axis,
+    poster = poster,
+    axes_domain = axes_domain,
+    color_domain = color_domain,
+    interval_ms = interval_ms,
+    looping = looping,
     azimuth = azimuth,
     elevation = elevation,
     projection = projection,
     distance = distance,
     box_aspect = box_aspect,
     mesh_lines = mesh_lines,
+    shading = shading,
     max_cells = max_cells,
     palette = palette,
     limits = limits,
     midpoint = midpoint,
     output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Draw each frame of a figure with a frame axis alone, in the declared order
+#'
+#' Runs `mantra plot frames` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Each frame of a figure with a frame axis drawn alone, in the declared order (issue #361): every frame with every frame's domains, so a frame written here is the frame inside the sequence. Prints the rendering record of each
+#'
+#' @param spec A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. A `mantra.plot-spec` figure with a frame axis
+#' @param format A string (`--format`). Required. One of `svg`, `png`, `html`.
+#' @param output_dir A path the command writes (`--output-dir`). Required. The directory each frame is written into, as `<position>.<format>` in declared order
+#' @param width A number (`--width`). CLI default `720`.
+#' @param height A number (`--height`). CLI default `480`.
+#' @param dpi A number (`--dpi`). CLI default `192`.
+#' @param theme A string (`--theme`). CLI default `light`.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_frames`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot frames"`.
+#' @export
+mantra_plot_frames <- function(
+    spec,
+    format,
+    output_dir,
+    width = NULL,
+    height = NULL,
+    dpi = NULL,
+    theme = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot frames",
+    list(
+    spec = spec,
+    format = format,
+    output_dir = output_dir,
+    width = width,
+    height = height,
+    dpi = dpi,
+    theme = theme
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -7753,7 +7823,7 @@ mantra_plot_model_map <- function(
 #' Draw a figure as SVG or PNG under a theme, and print the rendering record
 #'
 #' @param spec A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. A `mantra.plot-spec` figure (v1alpha2, or v1alpha1 migrated on reading)
-#' @param format A string (`--format`). Required. One of `svg`, `png`.
+#' @param format A string (`--format`). Required. One of `svg`, `png`, `html`.
 #' @param output A path the command writes (`--output`). Required.
 #' @param width A number (`--width`). CLI default `720`. CSS pixels (96 per inch)
 #' @param height A number (`--height`). CLI default `480`.
@@ -7763,6 +7833,7 @@ mantra_plot_model_map <- function(
 #' @param status A string (`--status`). The lifecycle status the footer prints (draft, reviewed, final)
 #' @param watermark A string (`--watermark`). A watermark's text
 #' @param view A string (`--view`). CLI default `scene`. One of `scene`, `top-down`. How a figure with a 3-D scene is drawn; any other figure takes `scene`
+#' @param frame A string (`--frame`). The frame of a figure with a frame axis to draw (default: its poster)
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -7781,6 +7852,7 @@ mantra_plot_render <- function(
     status = NULL,
     watermark = NULL,
     view = NULL,
+    frame = NULL,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -7796,7 +7868,8 @@ mantra_plot_render <- function(
     theme_patch = theme_patch,
     status = status,
     watermark = watermark,
-    view = view
+    view = view,
+    frame = frame
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

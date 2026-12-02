@@ -127,6 +127,7 @@ titles <- c(
   "plot slice" = "Build a figure of the objective along an exploration's grid or a geometry report's probes",
   "plot vectors" = "Build a figure of a report's typed vectors: differentials, tangents, steps or eigenaxes",
   "plot surface" = "Build a 3-D surface figure of a quantity over a complete grid: an exploration's objective or a decision criterion",
+  "plot frames" = "Draw each frame of a figure with a frame axis alone, in the declared order",
   "plot sensitivity" = "Build a figure of a local sensitivity report: against time, or a tornado",
   "plot trajectories" = "Build a figure of simulated trajectories",
   "plot envelope" = "Build a figure of simulated quantiles by time",

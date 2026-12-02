@@ -11,12 +11,19 @@ mantra_plot_surface(
   x = NULL,
   y = NULL,
   hold = NULL,
+  frame_axis = NULL,
+  poster = NULL,
+  axes_domain = NULL,
+  color_domain = NULL,
+  interval_ms = NULL,
+  looping = FALSE,
   azimuth = NULL,
   elevation = NULL,
   projection = NULL,
   distance = NULL,
   box_aspect = NULL,
   mesh_lines = FALSE,
+  shading = NULL,
   max_cells = NULL,
   palette = NULL,
   limits = NULL,
@@ -40,6 +47,18 @@ mantra_plot_surface(
 
 \item{hold}{A string (several allowed) (\code{--hold}). Hold a decision grid's other axis at one of its values: \code{decision=value} (repeatable)}
 
+\item{frame_axis}{A string (\code{--frame-axis}). A decision grid's axis drawn as the frames (a fourth coordinate) rather than held}
+
+\item{poster}{A string (\code{--poster}). The frame a static rendering shows and a viewer opens on (default: the first)}
+
+\item{axes_domain}{A string (\code{--axes-domain}). CLI default \code{global}. One of \code{global}, \code{per-frame}. How the x, y and z domains are set across frames (default global: the union)}
+
+\item{color_domain}{A string (\code{--color-domain}). CLI default \code{global}. One of \code{global}, \code{per-frame}. How the colour scale's domain is set across frames (default global: the union)}
+
+\item{interval_ms}{A string (\code{--interval-ms}). CLI default \code{800}. Milliseconds each frame is shown while a viewer plays them}
+
+\item{looping}{\code{TRUE} or \code{FALSE} (\code{--loop}). CLI default \code{false}. A viewer starts again from the first frame after the last (the figure's \code{repeat})}
+
 \item{azimuth}{A number (\code{--azimuth}). CLI default \code{-60}. The camera's azimuth in degrees, from +x toward +y}
 
 \item{elevation}{A number (\code{--elevation}). CLI default \code{30}. The camera's elevation in degrees above the grid's plane, in [-90, 90]}
@@ -51,6 +70,8 @@ mantra_plot_surface(
 \item{box_aspect}{A string (\code{--box-aspect}). The box's extents along x, y and z, \verb{X,Y,Z} (default \verb{1,1,0.7}): the third is the height's exaggeration}
 
 \item{mesh_lines}{\code{TRUE} or \code{FALSE} (\code{--mesh-lines}). CLI default \code{false}. Each grid cell's outline over its triangles}
+
+\item{shading}{A string (\code{--shading}). CLI default \code{flat}. One of \code{flat}, \code{two-sided}. How a triangle is coloured: \code{flat} (both sides alike), or \code{two-sided} (where the camera sees the surface's underside, its colour darkened toward the theme's ink, and said)}
 
 \item{max_cells}{A whole number (\code{--max-cells}). CLI default \code{40000}. The most cells drawn; a larger surface is refused, never decimated}
 

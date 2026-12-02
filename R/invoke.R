@@ -263,14 +263,15 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
   # The report goes to `--output`, so it is the file the CLI writes. `compose` and
   # `compose-stage` write to the places they are given, and an editing arm of `mantra model`
   # writes the package there (in place when absent) and prints its report.
+  # `[[` matches names exactly: `values$output` would read `output_dir` where there is no `output`.
   kind <- command_result_kind(command)
-  report_path <- if (identical(kind, "report")) values$output else NULL
+  report_path <- if (identical(kind, "report")) values[["output"]] else NULL
   if ("output" %in% ids && is.null(report_path) && identical(kind, "report") && command != "compose") {
     report_path <- tempfile(fileext = ".json")
     scratch$paths <- c(scratch$paths, report_path)
-    values$output <- report_path
+    values[["output"]] <- report_path
   }
-  if (command == "compose-stage") report_path <- file.path(values$out_dir, "stage.json")
+  if (command == "compose-stage") report_path <- file.path(values[["out_dir"]], "stage.json")
 
   status <- progress_plan(progress)
   args <- c(
@@ -297,7 +298,7 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
   }
 
   class_name <- paste0("mantra_", gsub("[- ]", "_", command))
-  if (identical(kind, "text") && !identical(values$format, "json")) {
+  if (identical(kind, "text") && !identical(values[["format"]], "json")) {
     text <- paste(result$stdout, collapse = "\n")
     return(structure(text, class = c(class_name, "mantra_text"), json = text, command = command,
       argv = args[-1]))
@@ -324,13 +325,13 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
     report$path <- normalizePath(report$output)
     class(report) <- c("mantra_model", class(report))
   }
-  if (!is.null(values$bundle)) {
-    manifest <- file.path(values$bundle, "manifest.json")
+  if (!is.null(values[["bundle"]])) {
+    manifest <- file.path(values[["bundle"]], "manifest.json")
     if (file.exists(manifest)) {
       attr(report, "bundle") <- structure(
         jsonlite::fromJSON(read_text(manifest), simplifyVector = FALSE),
         class = "mantra_bundle_manifest",
-        dir = normalizePath(values$bundle)
+        dir = normalizePath(values[["bundle"]])
       )
     }
   }

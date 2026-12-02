@@ -1619,6 +1619,7 @@ dependencies = [
  "mantra-fit",
  "mantra-geometry",
  "mantra-information",
+ "mantra-model",
  "mantra-plot-spec",
  "mantra-predictive-check",
  "mantra-project",

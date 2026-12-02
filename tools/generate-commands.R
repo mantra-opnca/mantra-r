@@ -125,6 +125,7 @@ titles <- c(
   "plot spectrum" = "Build a figure of the metric's eigenvalue spectrum",
   "plot comparison" = "Build a figure of a project comparison: estimates, spectra or subject terms",
   "plot slice" = "Build a figure of the objective along an exploration's grid or a geometry report's probes",
+  "plot vectors" = "Build a figure of a report's typed vectors: differentials, tangents, steps or eigenaxes",
   "plot sensitivity" = "Build a figure of a local sensitivity report: against time, or a tornado",
   "plot trajectories" = "Build a figure of simulated trajectories",
   "plot envelope" = "Build a figure of simulated quantiles by time",

@@ -7243,6 +7243,88 @@ mantra_plot_slice <- function(
   )
 }
 
+#' Build a figure of a report's typed vectors: differentials, tangents, steps or eigenaxes
+#'
+#' Runs `mantra plot vectors` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Typed vectors of a report as arrows (issue #363): a surface exploration's retained differentials or radial directions, or a geometry report's geodesic tangents, probe steps or eigendirections, over two coordinates. Each layer says what its rows are; a differential is drawn only under a declared representation or raised by a named metric, a step is never called a tangent, an eigendirection has no head, and every row the report holds keeps its state and its place in the counts
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle or report, or a geometry report (or a run bundle holding one)
+#' @param from A string (`--from`). Required. One of `gradients`, `radial`, `tangents`, `natural-tangents`, `displacements`, `eigenaxes`. Which of the report's vectors to draw
+#' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). The exploration's point table (`points.ndjson`), where SOURCE is its report and `--from gradients` reads its points
+#' @param axes A string (`--axes`). The two coordinates to plot, `A,B` (default: the source's only two)
+#' @param representation A string (`--representation`). One of `identity-chart-euclidean`. Draw `--from gradients` covectors under this declared representation
+#' @param metric A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--metric`). Raise `--from gradients` on the plotted slice with this geometry report's declared information, evaluated at that report's point and used unchanged at every row
+#' @param sense A string (`--sense`). One of `ascent`, `descent`. The direction a raised differential is drawn in; required with `--metric`
+#' @param length A string (`--length`). One of `signed`, `direction`, `fixed`. How long the arrows are (default: fixed for tangents and axes, direction for a sampled field; a displacement always runs to its end)
+#' @param scale A number (`--scale`). The factor of `--length signed`: axis units per unit component. Never chosen from the rows drawn
+#' @param length_px A number (`--length-px`). The arrows' length in CSS pixels under `--length direction` or `fixed` (default 28)
+#' @param anchor A string (`--anchor`). CLI default `tail`. One of `tail`, `middle`, `tip`.
+#' @param head_px A number (`--head-px`). CLI default `7`. The head's length in CSS pixels
+#' @param ids A string (`--ids`). Draw these rows only, by id (`ID,ID,...`)
+#' @param budget A whole number (`--budget`). Draw at most this many rows, ranked by the digest of `--seed` and each row's id: the rows kept do not depend on any row's value or state
+#' @param seed A whole number (`--seed`). The seed of `--budget` (default 0)
+#' @param stride A string (`--stride`). Draw every `I,J`-th row of a regular grid by grid index
+#' @param offset A string (`--offset`). The first grid index of `--stride` on each axis, `I,J` (default `0,0`)
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_vectors`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot vectors"`.
+#' @export
+mantra_plot_vectors <- function(
+    source,
+    from,
+    points = NULL,
+    axes = NULL,
+    representation = NULL,
+    metric = NULL,
+    sense = NULL,
+    length = NULL,
+    scale = NULL,
+    length_px = NULL,
+    anchor = NULL,
+    head_px = NULL,
+    ids = NULL,
+    budget = NULL,
+    seed = NULL,
+    stride = NULL,
+    offset = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot vectors",
+    list(
+    source = source,
+    from = from,
+    points = points,
+    axes = axes,
+    representation = representation,
+    metric = metric,
+    sense = sense,
+    length = length,
+    scale = scale,
+    length_px = length_px,
+    anchor = anchor,
+    head_px = head_px,
+    ids = ids,
+    budget = budget,
+    seed = seed,
+    stride = stride,
+    offset = offset,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Build a figure of a local sensitivity report: against time, or a tornado
 #'
 #' Runs `mantra plot sensitivity` in process: the CLI's own parser and command, so the report

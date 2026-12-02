@@ -7201,7 +7201,7 @@ mantra_plot_comparison <- function(
 #' @param length A string (`--length`). One of `signed`, `direction`, `fixed`. How long the arrows are (default: fixed for tangents and axes, direction for a sampled field; a displacement always runs to its end)
 #' @param scale A number (`--scale`). The factor of `--length signed`: axis units per unit component. Never chosen from the rows drawn
 #' @param length_px A number (`--length-px`). The arrows' length in CSS pixels under `--length direction` or `fixed` (default 28)
-#' @param anchor A string (`--anchor`). One of `tail`, `middle`, `tip`. Where each arrow sits on its point (default tail; middle over a `plot slice` surface)
+#' @param anchor A string (`--anchor`). One of `tail`, `middle`, `tip`. Where each arrow sits on its point (default tail; middle over a `plot slice` or `plot surface` surface)
 #' @param head_px A number (`--head-px`). The head's length in CSS pixels (default 7)
 #' @param ids A string (`--ids`). Draw these rows only, by id (`ID,ID,...`)
 #' @param budget A whole number (`--budget`). Draw at most this many rows, ranked by the digest of `--seed` and each row's id: the rows kept do not depend on any row's value or state
@@ -7303,7 +7303,7 @@ mantra_plot_slice <- function(
 #' @param length A string (`--length`). One of `signed`, `direction`, `fixed`. How long the arrows are (default: fixed for tangents and axes, direction for a sampled field; a displacement always runs to its end)
 #' @param scale A number (`--scale`). The factor of `--length signed`: axis units per unit component. Never chosen from the rows drawn
 #' @param length_px A number (`--length-px`). The arrows' length in CSS pixels under `--length direction` or `fixed` (default 28)
-#' @param anchor A string (`--anchor`). One of `tail`, `middle`, `tip`. Where each arrow sits on its point (default tail; middle over a `plot slice` surface)
+#' @param anchor A string (`--anchor`). One of `tail`, `middle`, `tip`. Where each arrow sits on its point (default tail; middle over a `plot slice` or `plot surface` surface)
 #' @param head_px A number (`--head-px`). The head's length in CSS pixels (default 7)
 #' @param ids A string (`--ids`). Draw these rows only, by id (`ID,ID,...`)
 #' @param budget A whole number (`--budget`). Draw at most this many rows, ranked by the digest of `--seed` and each row's id: the rows kept do not depend on any row's value or state
@@ -7398,6 +7398,21 @@ mantra_plot_vectors <- function(
 #' @param palette A string (`--palette`). One of `sequential`, `diverging`. The colour scale's palette (default sequential)
 #' @param limits A string (`--limits`). The colour scale's limits, `LOW,HIGH` (default: the finite heights' range)
 #' @param midpoint A number (`--midpoint`). A diverging palette's middle value
+#' @param vectors `TRUE` or `FALSE` (`--vectors`). CLI default `false`. Draw the differentials the exploration retained (its `grid_differential` summary) on the surface, each at its point's vertex, joined by point id, climbing the surface by the exploration's own derivative along it; shown under `--representation` or raised by `--metric`, sized and selected as `plot vectors` does (default `--length direction`, `--anchor middle`). A tangent of a convex surface lies under the mesh and is drawn hidden
+#' @param representation A string (`--representation`). One of `identity-chart-euclidean`. Draw a differential's covectors under this declared representation
+#' @param metric A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--metric`). Raise a differential on the plotted slice with this geometry report's declared information, evaluated at that report's point and used unchanged at every row
+#' @param sense A string (`--sense`). One of `ascent`, `descent`. The direction a raised differential is drawn in; required with `--metric`
+#' @param length A string (`--length`). One of `signed`, `direction`, `fixed`. How long the arrows are (default: fixed for tangents and axes, direction for a sampled field; a displacement always runs to its end)
+#' @param scale A number (`--scale`). The factor of `--length signed`: axis units per unit component. Never chosen from the rows drawn
+#' @param length_px A number (`--length-px`). The arrows' length in CSS pixels under `--length direction` or `fixed` (default 28)
+#' @param anchor A string (`--anchor`). One of `tail`, `middle`, `tip`. Where each arrow sits on its point (default tail; middle over a `plot slice` or `plot surface` surface)
+#' @param head_px A number (`--head-px`). The head's length in CSS pixels (default 7)
+#' @param ids A string (`--ids`). Draw these rows only, by id (`ID,ID,...`)
+#' @param budget A whole number (`--budget`). Draw at most this many rows, ranked by the digest of `--seed` and each row's id: the rows kept do not depend on any row's value or state
+#' @param seed A whole number (`--seed`). The seed of `--budget` (default 0)
+#' @param stride A string (`--stride`). Draw every `I,J`-th row of a regular grid by grid index
+#' @param offset A string (`--offset`). The first grid index of `--stride` on each axis, `I,J` (default `0,0`)
+#' @param bias_px A number (`--bias-px`). Lift every arrow and mark this many pixels above the surface (at the declared camera's scale), off the graph: declared on the figure and said in its notes
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -7429,6 +7444,21 @@ mantra_plot_surface <- function(
     palette = NULL,
     limits = NULL,
     midpoint = NULL,
+    vectors = FALSE,
+    representation = NULL,
+    metric = NULL,
+    sense = NULL,
+    length = NULL,
+    scale = NULL,
+    length_px = NULL,
+    anchor = NULL,
+    head_px = NULL,
+    ids = NULL,
+    budget = NULL,
+    seed = NULL,
+    stride = NULL,
+    offset = NULL,
+    bias_px = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -7458,6 +7488,21 @@ mantra_plot_surface <- function(
     palette = palette,
     limits = limits,
     midpoint = midpoint,
+    vectors = vectors,
+    representation = representation,
+    metric = metric,
+    sense = sense,
+    length = length,
+    scale = scale,
+    length_px = length_px,
+    anchor = anchor,
+    head_px = head_px,
+    ids = ids,
+    budget = budget,
+    seed = seed,
+    stride = stride,
+    offset = offset,
+    bias_px = bias_px,
     output = output
     ),
     solver = solver,

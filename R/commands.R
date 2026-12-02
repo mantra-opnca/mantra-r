@@ -7325,6 +7325,85 @@ mantra_plot_vectors <- function(
   )
 }
 
+#' Build a 3-D surface figure of a quantity over a complete grid: an exploration's objective or a decision criterion
+#'
+#' Runs `mantra plot surface` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A quantity over one complete rectilinear grid as a 3-D surface (issue #361): a surface exploration's evaluand over its tensor grid of two coordinates, or a decision report's criterion over two axes of its declared grid. A grid point without a finite value is a hole, every state is kept in the figure's table, and the camera, box and rules are declared in the figure; `plot render --view top-down` draws it from straight above
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with `--points`) over a tensor grid of two coordinates, or a decision report whose `enumerate` request declared its grid
+#' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). The exploration's point table (`points.ndjson`), where SOURCE is its report
+#' @param criterion A string (`--criterion`). A decision report's criterion drawn as the height
+#' @param x A string (`--x`). A decision grid's axis on x: `decision` or `decision[slot]`
+#' @param y A string (`--y`). A decision grid's axis on y
+#' @param hold A string (several allowed) (`--hold`). Hold a decision grid's other axis at one of its values: `decision=value` (repeatable)
+#' @param azimuth A number (`--azimuth`). CLI default `-60`. The camera's azimuth in degrees, from +x toward +y
+#' @param elevation A number (`--elevation`). CLI default `30`. The camera's elevation in degrees above the grid's plane, in \[-90, 90\]
+#' @param projection A string (`--projection`). CLI default `orthographic`. One of `orthographic`, `perspective`.
+#' @param distance A number (`--distance`). The eye's distance from the box's centre in box units, for `--projection perspective`
+#' @param box_aspect A string (`--box-aspect`). The box's extents along x, y and z, `X,Y,Z` (default `1,1,0.7`): the third is the height's exaggeration
+#' @param mesh_lines `TRUE` or `FALSE` (`--mesh-lines`). CLI default `false`. Each grid cell's outline over its triangles
+#' @param max_cells A whole number (`--max-cells`). CLI default `40000`. The most cells drawn; a larger surface is refused, never decimated
+#' @param palette A string (`--palette`). One of `sequential`, `diverging`. The colour scale's palette (default sequential)
+#' @param limits A string (`--limits`). The colour scale's limits, `LOW,HIGH` (default: the finite heights' range)
+#' @param midpoint A number (`--midpoint`). A diverging palette's middle value
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_surface`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot surface"`.
+#' @export
+mantra_plot_surface <- function(
+    source,
+    points = NULL,
+    criterion = NULL,
+    x = NULL,
+    y = NULL,
+    hold = NULL,
+    azimuth = NULL,
+    elevation = NULL,
+    projection = NULL,
+    distance = NULL,
+    box_aspect = NULL,
+    mesh_lines = FALSE,
+    max_cells = NULL,
+    palette = NULL,
+    limits = NULL,
+    midpoint = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot surface",
+    list(
+    source = source,
+    points = points,
+    criterion = criterion,
+    x = x,
+    y = y,
+    hold = hold,
+    azimuth = azimuth,
+    elevation = elevation,
+    projection = projection,
+    distance = distance,
+    box_aspect = box_aspect,
+    mesh_lines = mesh_lines,
+    max_cells = max_cells,
+    palette = palette,
+    limits = limits,
+    midpoint = midpoint,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Build a figure of a local sensitivity report: against time, or a tornado
 #'
 #' Runs `mantra plot sensitivity` in process: the CLI's own parser and command, so the report
@@ -7665,7 +7744,7 @@ mantra_plot_model_map <- function(
   )
 }
 
-#' Draw a figure as SVG or PNG under a theme
+#' Draw a figure as SVG or PNG under a theme, a 3-D scene through its camera or from above
 #'
 #' Runs `mantra plot render` in process: the CLI's own parser and command, so the report
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
@@ -7683,6 +7762,7 @@ mantra_plot_model_map <- function(
 #' @param theme_patch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--theme-patch`). JSON merge patches applied to the theme in order (RFC 7396)
 #' @param status A string (`--status`). The lifecycle status the footer prints (draft, reviewed, final)
 #' @param watermark A string (`--watermark`). A watermark's text
+#' @param view A string (`--view`). CLI default `scene`. One of `scene`, `top-down`. How a figure with a 3-D scene is drawn; any other figure takes `scene`
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -7700,6 +7780,7 @@ mantra_plot_render <- function(
     theme_patch = NULL,
     status = NULL,
     watermark = NULL,
+    view = NULL,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -7714,7 +7795,8 @@ mantra_plot_render <- function(
     theme = theme,
     theme_patch = theme_patch,
     status = status,
-    watermark = watermark
+    watermark = watermark,
+    view = view
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,

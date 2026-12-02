@@ -2,7 +2,7 @@
 % Please edit documentation in R/commands.R
 \name{mantra_plot_render}
 \alias{mantra_plot_render}
-\title{Draw a figure as SVG or PNG under a theme}
+\title{Draw a figure as SVG or PNG under a theme, a 3-D scene through its camera or from above}
 \usage{
 mantra_plot_render(
   spec,
@@ -15,6 +15,7 @@ mantra_plot_render(
   theme_patch = NULL,
   status = NULL,
   watermark = NULL,
+  view = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -40,6 +41,8 @@ mantra_plot_render(
 \item{status}{A string (\code{--status}). The lifecycle status the footer prints (draft, reviewed, final)}
 
 \item{watermark}{A string (\code{--watermark}). A watermark's text}
+
+\item{view}{A string (\code{--view}). CLI default \code{scene}. One of \code{scene}, \code{top-down}. How a figure with a 3-D scene is drawn; any other figure takes \code{scene}}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

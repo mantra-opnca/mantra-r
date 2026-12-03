@@ -37,9 +37,9 @@ mantra_plot_vectors(
 
 \item{axes}{A string (\code{--axes}). The two coordinates to plot, \verb{A,B} (default: the source's only two)}
 
-\item{representation}{A string (\code{--representation}). One of \code{identity-chart-euclidean}. Draw \verb{--from gradients} covectors under this declared representation}
+\item{representation}{A string (\code{--representation}). One of \code{identity-chart-euclidean}. Draw a differential's covectors under this declared representation}
 
-\item{metric}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--metric}). Raise \verb{--from gradients} on the plotted slice with this geometry report's declared information, evaluated at that report's point and used unchanged at every row}
+\item{metric}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--metric}). Raise a differential on the plotted slice with this geometry report's declared information, evaluated at that report's point and used unchanged at every row}
 
 \item{sense}{A string (\code{--sense}). One of \code{ascent}, \code{descent}. The direction a raised differential is drawn in; required with \code{--metric}}
 
@@ -49,9 +49,9 @@ mantra_plot_vectors(
 
 \item{length_px}{A number (\code{--length-px}). The arrows' length in CSS pixels under \verb{--length direction} or \code{fixed} (default 28)}
 
-\item{anchor}{A string (\code{--anchor}). CLI default \code{tail}. One of \code{tail}, \code{middle}, \code{tip}.}
+\item{anchor}{A string (\code{--anchor}). One of \code{tail}, \code{middle}, \code{tip}. Where each arrow sits on its point (default tail; middle over a \verb{plot slice} or \verb{plot surface} surface)}
 
-\item{head_px}{A number (\code{--head-px}). CLI default \code{7}. The head's length in CSS pixels}
+\item{head_px}{A number (\code{--head-px}). The head's length in CSS pixels (default 7)}
 
 \item{ids}{A string (\code{--ids}). Draw these rows only, by id (\verb{ID,ID,...})}
 

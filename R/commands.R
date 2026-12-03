@@ -377,6 +377,49 @@ mantra_inspect_occasions <- function(
   )
 }
 
+#' Segment an inferred occasion process at the model's parameters
+#'
+#' Runs `mantra inspect-segmentation` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A segmented occasion analysis at the model's parameters (issue #293, `docs/segmented-iov.md`): for a model with an `inferred_occasion` block and a `mantra.segmentation-request/v1alpha1`, each subject's candidate cuts (echoed with their provenance; `boundary_support = compiled_record_cuts`), configurations by count, prior and posterior of the count, cut inclusion probabilities, the top segmentations with cumulative mass, entropy, the best segmentation with its ties and its gap to the mixture, and each declared series event's cut mass (descriptive). The request's `analysis` names the objective (`SegmentedIovMixtureLaplace` or the comparator `SegmentedIovProfileMap`); both numbers are reported. A subject past the request's configuration cap is refused by name
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param segmentation_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--segmentation-request`). Required.
+#' @param top A whole number (`--top`). CLI default `5`. How many segmentations of largest posterior each subject lists
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_inspect_segmentation`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"inspect-segmentation"`.
+#' @export
+mantra_inspect_segmentation <- function(
+    model,
+    events,
+    segmentation_request,
+    top = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("inspect-segmentation",
+    list(
+    model = model,
+    events = events,
+    segmentation_request = segmentation_request,
+    top = top,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Trace the events a model's rules generate
 #'
 #' Runs `mantra model-events` in process: the CLI's own parser and command, so the report

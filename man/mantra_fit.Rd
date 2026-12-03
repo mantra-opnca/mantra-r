@@ -75,6 +75,7 @@ mantra_fit(
   inexact_inner_max_iterations = NULL,
   occasion_metric = NULL,
   logdet_finite_difference_step = NULL,
+  occasion_logdet = NULL,
   output = NULL,
   bundle = NULL,
   overwrite = FALSE,
@@ -223,6 +224,8 @@ mantra_fit(
 \item{occasion_metric}{A string (\code{--occasion-metric}). One of \code{block-diagonal}, \code{dense}. Issue #185: the occasion-level fit's expected-information metric: \code{block-diagonal} (the default; every cross block dropped) or \code{dense} (the cross blocks among Omega, Pi, Rho and the residual kept). Refused for a plan without an occasion-level block, for an optimizer that steps in no metric (issue #314), and \code{dense} for a plan whose metric is a Monte Carlo score outer product. See \code{validation/occasion_metric_density/README.md}}
 
 \item{logdet_finite_difference_step}{A number (\code{--logdet-finite-difference-step}). Issue #185: the central finite-difference step of the Laplace log-determinant's gradient in the occasion- and group-level fits (default 1e-4; the occasion fit differences along the mode's linearized path, issue #257). Refused for a single-level plan}
+
+\item{occasion_logdet}{A string (\code{--occasion-logdet}). One of \code{linearized-finite-difference}, \code{exact}. Issue #293 (gate G1): how the occasion-level fit takes the Laplace log-determinant's gradient and curvature: \code{linearized-finite-difference} (the default: a central difference along the mode's linearized path and a secant curvature) or \code{exact} (the exact gradient and Hessian from a fourth-order pass, for few occasions per subject; refused by name where it does not cover the plan). Refused for a plan without an occasion-level block. See \code{validation/occasion_exact_closure/README.md}}
 
 \item{output}{A path the command writes (\code{--output}).}
 

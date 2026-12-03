@@ -18,6 +18,20 @@ mantra_plot_slice(
   contour_missing = NULL,
   strip_height = NULL,
   aspect = NULL,
+  vectors = FALSE,
+  representation = NULL,
+  metric = NULL,
+  sense = NULL,
+  length = NULL,
+  scale = NULL,
+  length_px = NULL,
+  anchor = NULL,
+  head_px = NULL,
+  ids = NULL,
+  budget = NULL,
+  seed = NULL,
+  stride = NULL,
+  offset = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -50,6 +64,34 @@ mantra_plot_slice(
 \item{strip_height}{A number (\code{--strip-height}). The gradient view's strip height in CSS pixels (default 1)}
 
 \item{aspect}{A string (\code{--aspect}). One of \code{equal}. A surface's panel proportioned so a unit of each axis is drawn the same length; both axes must be on one chart (default: each axis sized to its space)}
+
+\item{vectors}{\code{TRUE} or \code{FALSE} (\code{--vectors}). CLI default \code{false}. Draw the differentials the exploration retained (its \code{grid_differential} or \code{gradient_activity} summary) over its surface, each at its grid point, joined by point id; shown under \code{--representation} or raised by \code{--metric}, sized and selected as \verb{plot vectors} does (default \verb{--length direction}, \verb{--anchor middle})}
+
+\item{representation}{A string (\code{--representation}). One of \code{identity-chart-euclidean}. Draw a differential's covectors under this declared representation}
+
+\item{metric}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--metric}). Raise a differential on the plotted slice with this geometry report's declared information, evaluated at that report's point and used unchanged at every row}
+
+\item{sense}{A string (\code{--sense}). One of \code{ascent}, \code{descent}. The direction a raised differential is drawn in; required with \code{--metric}}
+
+\item{length}{A string (\code{--length}). One of \code{signed}, \code{direction}, \code{fixed}. How long the arrows are (default: fixed for tangents and axes, direction for a sampled field; a displacement always runs to its end)}
+
+\item{scale}{A number (\code{--scale}). The factor of \verb{--length signed}: axis units per unit component. Never chosen from the rows drawn}
+
+\item{length_px}{A number (\code{--length-px}). The arrows' length in CSS pixels under \verb{--length direction} or \code{fixed} (default 28)}
+
+\item{anchor}{A string (\code{--anchor}). One of \code{tail}, \code{middle}, \code{tip}. Where each arrow sits on its point (default tail; middle over a \verb{plot slice} or \verb{plot surface} surface)}
+
+\item{head_px}{A number (\code{--head-px}). The head's length in CSS pixels (default 7)}
+
+\item{ids}{A string (\code{--ids}). Draw these rows only, by id (\verb{ID,ID,...})}
+
+\item{budget}{A whole number (\code{--budget}). Draw at most this many rows, ranked by the digest of \code{--seed} and each row's id: the rows kept do not depend on any row's value or state}
+
+\item{seed}{A whole number (\code{--seed}). The seed of \code{--budget} (default 0)}
+
+\item{stride}{A string (\code{--stride}). Draw every \verb{I,J}-th row of a regular grid by grid index}
+
+\item{offset}{A string (\code{--offset}). The first grid index of \code{--stride} on each axis, \verb{I,J} (default \verb{0,0})}
 
 \item{output}{A path the command writes (\code{--output}).}
 

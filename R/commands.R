@@ -473,6 +473,7 @@ mantra_model_events <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param replicates A whole number (`--replicates`). CLI default `1`.
 #' @param seed A whole number (`--seed`).
+#' @param segmentation_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--segmentation-request`). The segmentation request of a model with an `inferred_occasion` block (issue #293): each replicate's subject draws its segmentation from its prior over the segmentations the request admits on its design, recorded in the report's `segmentations`. Required to simulate such a model stochastically; refused for every other
 #' @param with_variability `TRUE` or `FALSE` (`--with-variability`). CLI default `false`.
 #' @param no_random_effects `TRUE` or `FALSE` (`--no-random-effects`). CLI default `false`.
 #' @param no_residual_noise `TRUE` or `FALSE` (`--no-residual-noise`). CLI default `false`.
@@ -504,6 +505,7 @@ mantra_simulate <- function(
     events,
     replicates = NULL,
     seed = NULL,
+    segmentation_request = NULL,
     with_variability = FALSE,
     no_random_effects = FALSE,
     no_residual_noise = FALSE,
@@ -533,6 +535,7 @@ mantra_simulate <- function(
     events = events,
     replicates = replicates,
     seed = seed,
+    segmentation_request = segmentation_request,
     with_variability = with_variability,
     no_random_effects = no_random_effects,
     no_residual_noise = no_residual_noise,

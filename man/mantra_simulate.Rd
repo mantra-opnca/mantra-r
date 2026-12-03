@@ -9,6 +9,7 @@ mantra_simulate(
   events,
   replicates = NULL,
   seed = NULL,
+  segmentation_request = NULL,
   with_variability = FALSE,
   no_random_effects = FALSE,
   no_residual_noise = FALSE,
@@ -42,6 +43,8 @@ mantra_simulate(
 \item{replicates}{A whole number (\code{--replicates}). CLI default \code{1}.}
 
 \item{seed}{A whole number (\code{--seed}).}
+
+\item{segmentation_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--segmentation-request}). The segmentation request of a model with an \code{inferred_occasion} block (issue #293): each replicate's subject draws its segmentation from its prior over the segmentations the request admits on its design, recorded in the report's \code{segmentations}. Required to simulate such a model stochastically; refused for every other}
 
 \item{with_variability}{\code{TRUE} or \code{FALSE} (\code{--with-variability}). CLI default \code{false}.}
 

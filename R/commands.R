@@ -1927,6 +1927,7 @@ mantra_sir <- function(
 #' @param inexact_inner_max_iterations A whole number (`--inexact-inner-max-iterations`). The mode-search cap of `--inner-treatment inexact-inner`; refused without it
 #' @param occasion_metric A string (`--occasion-metric`). One of `block-diagonal`, `dense`. Issue #185: the occasion-level fit's expected-information metric: `block-diagonal` (the default; every cross block dropped) or `dense` (the cross blocks among Omega, Pi, Rho and the residual kept). Refused for a plan without an occasion-level block, for an optimizer that steps in no metric (issue #314), and `dense` for a plan whose metric is a Monte Carlo score outer product. See `validation/occasion_metric_density/README.md`
 #' @param logdet_finite_difference_step A number (`--logdet-finite-difference-step`). Issue #185: the central finite-difference step of the Laplace log-determinant's gradient in the occasion- and group-level fits (default 1e-4; the occasion fit differences along the mode's linearized path, issue #257). Refused for a single-level plan
+#' @param occasion_logdet A string (`--occasion-logdet`). One of `linearized-finite-difference`, `exact`. Issue #293 (gate G1): how the occasion-level fit takes the Laplace log-determinant's gradient and curvature: `linearized-finite-difference` (the default: a central difference along the mode's linearized path and a secant curvature) or `exact` (the exact gradient and Hessian from a fourth-order pass, for few occasions per subject; refused by name where it does not cover the plan). Refused for a plan without an occasion-level block. See `validation/occasion_exact_closure/README.md`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -2007,6 +2008,7 @@ mantra_fit <- function(
     inexact_inner_max_iterations = NULL,
     occasion_metric = NULL,
     logdet_finite_difference_step = NULL,
+    occasion_logdet = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -2085,6 +2087,7 @@ mantra_fit <- function(
     inexact_inner_max_iterations = inexact_inner_max_iterations,
     occasion_metric = occasion_metric,
     logdet_finite_difference_step = logdet_finite_difference_step,
+    occasion_logdet = occasion_logdet,
     output = output,
     bundle = bundle,
     overwrite = overwrite

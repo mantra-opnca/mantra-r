@@ -68,6 +68,7 @@ mantra_fit(
   importance_em_request = NULL,
   sampling_request = NULL,
   support_request = NULL,
+  segmentation_request = NULL,
   latent_seed = NULL,
   stage_request = NULL,
   population_prior = NULL,
@@ -210,6 +211,8 @@ mantra_fit(
 \item{sampling_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--sampling-request}). A posterior sampler's declared rules (\code{nuts}, \code{metropolis-gibbs}), a JSON \code{PosteriorSamplingPolicy} (seed, chains, warm-up and retained draws, starts, latent retention, the output model, the qualification rule, the kernel's settings); omitted, the defaults. Needs \code{--population-prior} (issue #304)}
 
 \item{support_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--support-request}). NPAG's declared rules, a JSON \code{SupportDistributionPolicy}: the box of random-effect coordinates the support lives in (required), the initial grid, the grid and interior-point settings, the shared parameters' rounds, the subject limit, the probes and an optional bootstrap (issue #304, docs/nonparametric.md)}
+
+\item{segmentation_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--segmentation-request}). The segmentation request of a model with an \code{inferred_occasion} block (issue #293, \code{docs/segmented-iov.md}), a \code{mantra.segmentation-request/v1alpha1}: candidate cuts, admissibility, the configuration cap and the analysis (\code{mixture}, the \code{SegmentedIovMixtureLaplace} objective; or \code{profile_map}, a comparator). Required to fit such a model; refused by name for every other}
 
 \item{latent_seed}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--latent-seed}). A latent seed (\code{mantra.stage-result}'s \code{header.latent_seed}: whitened modes with the factor they are whitened by, by effect id) to start each subject's first mode search from (issue #307). Every search still runs. What a project's pipeline stage passes on from an iterative two-stage source}
 

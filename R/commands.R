@@ -420,6 +420,52 @@ mantra_inspect_segmentation <- function(
   )
 }
 
+#' Filter each subject over a frozen support by the sequential IMM
+#'
+#' Runs `mantra imm` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' The sequential interacting multiple-model filter (issue #293, `docs/segmented-iov.md` section 10; Bayard and Jelliffe 2004): each subject filtered over the frozen support of an NPAG stage (`mantra fit --optimizer npag`), mass moving between support points at each update by the request's declared transition law (`stay_or_jump` or a matrix), at the declared update grid (`each_observation` or `each_dose_interval`), under the stage's fitted parameters. Per subject and update: the filtered probabilities over the support, the filtered mean of each random effect, the one-step-ahead predictive log density of the interval's records before they are seen, and each record's predictive and filtered means. The mixed compartment amounts are IMM's approximation, named in the report; `p_jump = 0` is the exact multiple-model filter. A subject whose propagation fails is kept with its reason. An analysis of a frozen population, never a fit
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param imm_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--imm-request`). Required. A `mantra.imm-request/v1alpha1` document
+#' @param support_distribution A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--support-distribution`). Required. The NPAG stage result whose support the filter runs over; its digest must be the request's `support_digest`
+#' @param threads A whole number (`--threads`).
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_imm`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"imm"`.
+#' @export
+mantra_imm <- function(
+    model,
+    events,
+    imm_request,
+    support_distribution,
+    threads = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("imm",
+    list(
+    model = model,
+    events = events,
+    imm_request = imm_request,
+    support_distribution = support_distribution,
+    threads = threads,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Trace the events a model's rules generate
 #'
 #' Runs `mantra model-events` in process: the CLI's own parser and command, so the report

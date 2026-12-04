@@ -25,6 +25,7 @@ titles <- c(
   "units" = "Parse and compare UCUM units",
   "inspect-occasions" = "Resolve a model's occasion rule against events",
   "inspect-segmentation" = "Segment an inferred occasion process at the model's parameters",
+  "imm" = "Filter each subject over a frozen support by the sequential IMM",
   "model-events" = "Trace the events a model's rules generate",
   "simulate" = "Simulate a model",
   "metrics" = "Compute derived exposure metrics",

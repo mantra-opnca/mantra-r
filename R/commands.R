@@ -387,7 +387,9 @@ mantra_inspect_occasions <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
-#' @param segmentation_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--segmentation-request`). Required.
+#' @param segmentation_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--segmentation-request`). The request of a Stage 1 analysis (finite candidate cuts)
+#' @param ordered_time A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--ordered-time`). Stage 3 instead (`SegmentedIovOrderedTimeLaplace`, `docs/segmented-iov.md` section 7): an ordered-time request (`window_start`, `min_separation`). Each count is desugared into a single-level model whose cut times are the latent `u` pushed onto the window's uniform order statistics, evaluated from seeded searches; the report gives each subject's Laplace term, cut times, failed seeds and separated timing modes per count, and the mixture over counts
+#' @param agq_nodes A whole number (`--agq-nodes`). With --ordered-time: adaptive Gauss-Hermite over every latent effect, this many nodes per effect, in place of the Laplace term (the qualification reference)
 #' @param top A whole number (`--top`). CLI default `5`. How many segmentations of largest posterior each subject lists
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -399,7 +401,9 @@ mantra_inspect_occasions <- function(
 mantra_inspect_segmentation <- function(
     model,
     events,
-    segmentation_request,
+    segmentation_request = NULL,
+    ordered_time = NULL,
+    agq_nodes = NULL,
     top = NULL,
     output = NULL,
     solver = NULL,
@@ -410,6 +414,8 @@ mantra_inspect_segmentation <- function(
     model = model,
     events = events,
     segmentation_request = segmentation_request,
+    ordered_time = ordered_time,
+    agq_nodes = agq_nodes,
     top = top,
     output = output
     ),

@@ -7,7 +7,9 @@
 mantra_inspect_segmentation(
   model,
   events,
-  segmentation_request,
+  segmentation_request = NULL,
+  ordered_time = NULL,
+  agq_nodes = NULL,
   top = NULL,
   output = NULL,
   solver = NULL,
@@ -20,7 +22,11 @@ mantra_inspect_segmentation(
 
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
-\item{segmentation_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--segmentation-request}). Required.}
+\item{segmentation_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--segmentation-request}). The request of a Stage 1 analysis (finite candidate cuts)}
+
+\item{ordered_time}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--ordered-time}). Stage 3 instead (\code{SegmentedIovOrderedTimeLaplace}, \code{docs/segmented-iov.md} section 7): an ordered-time request (\code{window_start}, \code{min_separation}). Each count is desugared into a single-level model whose cut times are the latent \code{u} pushed onto the window's uniform order statistics, evaluated from seeded searches; the report gives each subject's Laplace term, cut times, failed seeds and separated timing modes per count, and the mixture over counts}
+
+\item{agq_nodes}{A whole number (\code{--agq-nodes}). With --ordered-time: adaptive Gauss-Hermite over every latent effect, this many nodes per effect, in place of the Laplace term (the qualification reference)}
 
 \item{top}{A whole number (\code{--top}). CLI default \code{5}. How many segmentations of largest posterior each subject lists}
 

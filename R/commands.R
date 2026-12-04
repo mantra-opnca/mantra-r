@@ -7237,6 +7237,311 @@ mantra_postre_check <- function(
   )
 }
 
+#' Deal subjects into cross-fitting folds and write each fold's training events (research)
+#'
+#' Runs `mantra propose-effect folds` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Deal the subjects into cross-fitting folds (sorted, shuffled by a draw keyed by the seed and the events' fingerprint, dealt round robin) and write each fold's training events (`fold_<k>.train.events.json`: every subject outside fold k). A cross-fitted teacher is the same model fitted on each by an ordinary `mantra fit`
+#'
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param folds A whole number (`--folds`). Required.
+#' @param seed A whole number (`--seed`). Required.
+#' @param output_dir A path the command writes (`--output-dir`). Required. Where the training events are written
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_propose_effect_folds`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"propose-effect folds"`.
+#' @export
+mantra_propose_effect_folds <- function(
+    events,
+    folds,
+    seed,
+    output_dir,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("propose-effect folds",
+    list(
+    events = events,
+    folds = folds,
+    seed = seed,
+    output_dir = output_dir,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Sample a fitted teacher's effect function into typed samples (research)
+#'
+#' Runs `mantra propose-effect sample` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Sample a fitted teacher's effect function into typed samples (`mantra.effect-samples/v1alpha1`): the request's target slot and inputs evaluated by the model's own evaluators at each subject's baseline, at declared design points, or at each selected event from the state before it is applied. A row is a value or a named state, never a number standing for one. An event-scoped target evaluated after its own event is refused as `circular_evaluation_context`. With `--fold-fit`, each subject's rows come from the teacher fitted without that subject's fold
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The teacher's model package, as it was fitted from
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.effect-sample-request/v1alpha1`
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required. The teacher's fit on every subject: a fit result or a fit's run bundle, of `model`
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
+#' @param threads A whole number (`--threads`).
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param fold_fits A string (several allowed) (`--fold-fit`). `K=PATH`: the fit of `model` on fold K's training events. Repeat per fold; a fold without one has no teacher, and its rows say so
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_propose_effect_sample`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"propose-effect sample"`.
+#' @export
+mantra_propose_effect_sample <- function(
+    model,
+    events,
+    request,
+    fit,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    fold_fits = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("propose-effect sample",
+    list(
+    model = model,
+    events = events,
+    request = request,
+    fit = fit,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    fold_fits = fold_fits,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Propose sparse library expressions for sampled effect values (research)
+#'
+#' Runs `mantra propose-effect propose` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Propose compact expressions for sampled effect values (`mantra.effect-proposal/v1alpha1`): the request's library (no default), each solver's path (sequentially thresholded least squares, LASSO), the declared complexity rule, and the same selection on bootstrap resamples of the units, so correlated terms show as competing supports with their frequencies. Coefficients are unpenalized least squares on the surrogate `SparseLibraryLeastSquares`, a start for a refit and never a population estimate. Reads no model, events or fit. Not SINDy: no dynamics are identified
+#'
+#' @param samples A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.effect-proposal-request/v1alpha1`
+#' @param threads A whole number (`--threads`). Worker threads; never changes a result
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_propose_effect_propose`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"propose-effect propose"`.
+#' @export
+mantra_propose_effect_propose <- function(
+    samples,
+    request,
+    threads = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("propose-effect propose",
+    list(
+    samples = samples,
+    request = request,
+    threads = threads,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Write a proposed expression into its model slot (research)
+#'
+#' Runs `mantra propose-effect lower` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Lower one proposal into a model package: an `add_parameter` per coefficient and one `set_expression` on the target slot, applied under the compile gate. The expression must print and parse back to the same graph; a term the grammar has no form for is refused. Writes the new package; the source is never changed
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The package to lower into
+#' @param proposal A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param shape A string (`--shape`). Required. One of `held`, `estimated`. `held` keeps a saturating term's declared kappa as a literal; `estimated` makes it a positive parameter
+#' @param index A whole number (`--proposal`). CLI default `0`. The proposal's index in the document
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Lower into `model` at this fit's estimates
+#' @param operations A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--operations`). Where the operations are written, as `mantra model apply --op` reads them
+#' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Where the held-parameter request a fit of the lowered model needs is written: the reference and scale of an input with a unit are parameters in that unit, held at their declared values. Required where the lowering adds one
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_propose_effect_lower`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"propose-effect lower"`.
+#' @export
+mantra_propose_effect_lower <- function(
+    model,
+    proposal,
+    shape,
+    index = NULL,
+    fit = NULL,
+    operations = NULL,
+    held_request = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("propose-effect lower",
+    list(
+    model = model,
+    proposal = proposal,
+    shape = shape,
+    index = index,
+    fit = fit,
+    operations = operations,
+    held_request = held_request,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Refit lowered proposals beside declared comparators (research)
+#'
+#' Runs `mantra propose-effect refit` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Refit lowered proposals and declared comparators (the teacher, the null, conventional forms) as `LaplaceContinuous` by `rtr` (`mantra.effect-refit-report/v1alpha1`), every other parameter started at the teacher fit's estimate, with held-out scores over folds of the subjects where the request declares them. A failed or unconverged refit is kept and named. Where the proposal read a discovery split, only the confirmation subjects are refitted; otherwise the report is labelled exploratory
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param proposal A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.effect-refit-request/v1alpha1`
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
+#' @param threads A whole number (`--threads`).
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param fold_fits A string (several allowed) (`--fold-fit`). `K=PATH`: the teacher's fit on fold K's training events, read by the `teacher` comparator's held-out score
+#' @param models A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--models`). Where each entry's model package and fit result are written
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_propose_effect_refit`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"propose-effect refit"`.
+#' @export
+mantra_propose_effect_refit <- function(
+    model,
+    events,
+    proposal,
+    request,
+    fit,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    fold_fits = NULL,
+    models = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("propose-effect refit",
+    list(
+    model = model,
+    events = events,
+    proposal = proposal,
+    request = request,
+    fit = fit,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    fold_fits = fold_fits,
+    models = models,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Resolve a population prior against a model and report each factor
 #'
 #' Runs `mantra prior check` in process: the CLI's own parser and command, so the report

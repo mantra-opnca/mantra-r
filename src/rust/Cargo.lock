@@ -1297,6 +1297,7 @@ dependencies = [
  "mantra-causal-er",
  "mantra-data",
  "mantra-design",
+ "mantra-effect-discovery",
  "mantra-engine",
  "mantra-evidence",
  "mantra-exec",
@@ -1415,6 +1416,24 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "mantra-effect-discovery"
+version = "0.1.0"
+dependencies = [
+ "mantra-authoring",
+ "mantra-data",
+ "mantra-engine",
+ "mantra-exec",
+ "mantra-fit",
+ "mantra-model",
+ "mantra-types",
+ "schemars",
+ "serde",
+ "serde_json",
+ "serde_json_canonicalizer",
+ "sha2",
 ]
 
 [[package]]

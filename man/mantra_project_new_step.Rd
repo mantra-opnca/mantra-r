@@ -6,7 +6,7 @@
 \usage{
 mantra_project_new_step(
   name,
-  args,
+  args = NULL,
   project,
   revision,
   view,
@@ -22,7 +22,7 @@ mantra_project_new_step(
 \arguments{
 \item{name}{A string (positional). Required.}
 
-\item{args}{A string (several allowed) (positional). Required.}
+\item{args}{A string (several allowed) (positional).}
 
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
 

@@ -5,7 +5,7 @@
 \title{Record a plot theme in a project}
 \usage{
 mantra_project_add_theme(
-  theme,
+  theme = NULL,
   project,
   base = NULL,
   patches = NULL,
@@ -17,7 +17,7 @@ mantra_project_add_theme(
 )
 }
 \arguments{
-\item{theme}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. A theme file; or \code{--base}}
+\item{theme}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). A theme file; or \code{--base}}
 
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
 

@@ -5,7 +5,7 @@
 \title{Find the figure a short id, ref or detached file names}
 \usage{
 mantra_project_resolve_figure(
-  figure,
+  figure = NULL,
   project,
   file = NULL,
   solver = NULL,
@@ -14,7 +14,7 @@ mantra_project_resolve_figure(
 )
 }
 \arguments{
-\item{figure}{A string (positional). Required.}
+\item{figure}{A string (positional).}
 
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
 

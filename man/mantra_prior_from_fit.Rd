@@ -5,7 +5,7 @@
 \title{Make a population prior from an earlier fit, by digest}
 \usage{
 mantra_prior_from_fit(
-  bundle,
+  bundle = NULL,
   model,
   transport,
   data_overlap,
@@ -26,7 +26,7 @@ mantra_prior_from_fit(
 )
 }
 \arguments{
-\item{bundle}{A path the command writes (positional). Required. A run bundle directory written by \verb{mantra fit} with its uncertainty; or omit and give \code{--project} and \code{--attempt}}
+\item{bundle}{A path the command writes (positional). A run bundle directory written by \verb{mantra fit} with its uncertainty; or omit and give \code{--project} and \code{--attempt}}
 
 \item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--model}). Required. The model package the prior will be read with}
 

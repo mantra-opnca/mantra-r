@@ -9,6 +9,11 @@ mantra_model_remove_endpoint(
   id,
   output = NULL,
   dry_run = FALSE,
+  require = NULL,
+  summary = FALSE,
+  to_batch = NULL,
+  preview = FALSE,
+  expect_digest = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -22,6 +27,16 @@ mantra_model_remove_endpoint(
 \item{output}{A path the command writes (\code{--output}). Write the edited package here and leave MODEL as it is}
 
 \item{dry_run}{\code{TRUE} or \code{FALSE} (\code{--dry-run}). CLI default \code{false}. Print the report and write nothing}
+
+\item{require}{A string (\code{--require}). One of \code{compiles}. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): \code{compiles} requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's \code{status.ready} says which}
+
+\item{summary}{\code{TRUE} or \code{FALSE} (\code{--summary}). CLI default \code{false}. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way}
+
+\item{to_batch}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--to-batch}). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with \code{apply --op @FILE}}
+
+\item{preview}{\code{TRUE} or \code{FALSE} (\code{--preview}). CLI default \code{false}. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write}
+
+\item{expect_digest}{A string (\code{--expect-digest}). Refuse the edit unless the bytes it would write have this digest (a preview's \code{result_digest}): what is committed is what was previewed}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

@@ -180,6 +180,8 @@ command_argv <- function(command, arguments, values, scratch) {
     value <- values[[arg$id]]
     if (is.null(value)) {
       if (trailing[[match(arg$id, vapply(positional, function(a) a$id, ""))]]) return(character())
+      # A positional the parser does not require is left out.
+      if (identical(arg$required, FALSE)) return(character())
       stop(sprintf("`%s` is required", arg$id), call. = FALSE)
     }
     if (arg$value_type == "path") {

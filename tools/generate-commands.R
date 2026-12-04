@@ -152,6 +152,13 @@ titles <- c(
   "model add-parameter" = "Declare a population parameter",
   "model set-parameter" = "Change a population parameter's value, unit or domain",
   "model remove-parameter" = "Remove a population parameter",
+  "model status" = "Report what a model under construction still lacks",
+  "model explain" = "Say what a component, likelihood, expression node or operation takes",
+  "model review" = "Review what a model means before it is fit",
+  "model add-structural" = "Declare a structural parameter with its individual parameter and random effect",
+  "model set-residual-error" = "Replace an endpoint's residual error with a built-in normal kind",
+  "model add-covariate-effect" = "Add a power, linear or exponential covariate effect",
+  "model add-covariate-term" = "Add a covariate term on a chart with one coefficient per function",
   "model add-effect" = "Add a random effect to a block",
   "model remove-effect" = "Remove a random effect",
   "model set-covariance" = "Set a covariance cell of a random-effect block",
@@ -256,7 +263,7 @@ describe <- function(arg) {
   } else {
     ""
   }
-  required <- if (isTRUE(arg$required) || !is.null(arg$positional)) " Required." else ""
+  required <- if (isTRUE(arg$required) || (!is.null(arg$positional) && !identical(arg$required, FALSE))) " Required." else ""
   help <- if (is.null(arg$help)) "" else paste0(" ", arg$help)
   paste0(kind, " (", flag, ").", required, default, values, help)
 }
@@ -273,7 +280,9 @@ generate <- function(entry) {
   optional <- Filter(function(arg) is.null(arg$positional) && !isTRUE(arg$required), arguments)
   ordered <- c(positional, required, optional)
   formal <- vapply(ordered, function(arg) {
-    if (!is.null(arg$positional) || isTRUE(arg$required)) {
+    # A positional the parser does not require (`model explain`'s KIND, `model set-covariance`'s
+    # VALUE beside `--correlation`) is left out when `NULL`.
+    if (isTRUE(arg$required) || (!is.null(arg$positional) && !identical(arg$required, FALSE))) {
       arg$id
     } else if (identical(arg$action, "set_true")) {
       paste0(arg$id, " = FALSE")

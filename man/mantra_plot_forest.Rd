@@ -5,7 +5,7 @@
 \title{Build a figure of estimates with qualified intervals from uncertainty reports}
 \usage{
 mantra_plot_forest(
-  sources,
+  sources = NULL,
   level = NULL,
   scale = NULL,
   relative_to = NULL,
@@ -18,7 +18,7 @@ mantra_plot_forest(
 )
 }
 \arguments{
-\item{sources}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (several allowed) (positional). Required. Uncertainty reports or run bundles; a run is named by its file or bundle}
+\item{sources}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (several allowed) (positional). Uncertainty reports or run bundles; a run is named by its file or bundle}
 
 \item{level}{A number (\code{--level}). CLI default \code{0.95}.}
 

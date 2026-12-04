@@ -11,8 +11,14 @@ mantra_model_add_endpoint(
   prediction,
   output = NULL,
   dry_run = FALSE,
+  require = NULL,
+  summary = FALSE,
+  to_batch = NULL,
+  preview = FALSE,
+  expect_digest = NULL,
   likelihood = NULL,
   residuals = NULL,
+  new_residuals = NULL,
   likelihood_json = NULL,
   unit = NULL,
   solver = NULL,
@@ -33,9 +39,21 @@ mantra_model_add_endpoint(
 
 \item{dry_run}{\code{TRUE} or \code{FALSE} (\code{--dry-run}). CLI default \code{false}. Print the report and write nothing}
 
+\item{require}{A string (\code{--require}). One of \code{compiles}. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): \code{compiles} requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's \code{status.ready} says which}
+
+\item{summary}{\code{TRUE} or \code{FALSE} (\code{--summary}). CLI default \code{false}. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way}
+
+\item{to_batch}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--to-batch}). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with \code{apply --op @FILE}}
+
+\item{preview}{\code{TRUE} or \code{FALSE} (\code{--preview}). CLI default \code{false}. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write}
+
+\item{expect_digest}{A string (\code{--expect-digest}). Refuse the edit unless the bytes it would write have this digest (a preview's \code{result_digest}): what is committed is what was previewed}
+
 \item{likelihood}{A string (\code{--likelihood}).}
 
 \item{residuals}{\code{KEY=ID} strings, or a named vector (several allowed) (\code{--residual}).}
+
+\item{new_residuals}{\verb{FIELD=ID=VALUE:UNIT[:DOMAIN]} strings, or a named vector (several allowed) (\code{--new-residual}). Declares a residual parameter and names it in the likelihood in the same edit (issue #336)}
 
 \item{likelihood_json}{A string (\code{--likelihood-json}).}
 

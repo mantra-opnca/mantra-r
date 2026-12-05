@@ -59,6 +59,7 @@ titles <- c(
   "fit-pipeline" = "Fit ordered stages, each from the one before",
   "screen-models" = "Screen a bounded candidate model space",
   "screen-covariates" = "Screen covariate terms by a score test at a fitted null",
+  "search-covariates" = "Build a covariate model by COSSAC, SAMBA or covSAMBA on exact fits",
   "verify-bundle" = "Verify a run bundle",
   "objective-decomposition" = "An objective decomposed by endpoint and shared term",
   "optimizers" = "The population optimizer catalog",

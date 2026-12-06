@@ -1681,6 +1681,7 @@ version = "0.1.0"
 dependencies = [
  "mantra-authoring",
  "mantra-data",
+ "mantra-effect-discovery",
  "mantra-engine",
  "mantra-exec",
  "mantra-fit",

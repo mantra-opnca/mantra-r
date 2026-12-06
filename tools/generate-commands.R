@@ -111,6 +111,7 @@ titles <- c(
   "postre search" = "COSSAC-like or SAMBA-like covariate selection on a PostRe draw bank (research)",
   "postre full-model" = "Read the full covariate model on a PostRe bank as effect sizes (research)",
   "postre frem" = "Fit FREM on a PostRe draw bank (research)",
+  "postre library" = "Search a sparse effect-function library on a PostRe draw bank (research)",
   "postre projpred" = "Projection predictive covariate selection on a PostRe draw bank (research)",
   "postre refit" = "Refit the structures a PostRe selection names under LaplaceContinuous",
   "frem report" = "Report a fitted FREM model's covariate subsets",

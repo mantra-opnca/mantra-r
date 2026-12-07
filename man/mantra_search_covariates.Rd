@@ -22,6 +22,8 @@ mantra_search_covariates(
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
   output = NULL,
+  bundle = NULL,
+  overwrite = FALSE,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -61,6 +63,10 @@ mantra_search_covariates(
 \item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}.}
 
 \item{output}{A path the command writes (\code{--output}).}
+
+\item{bundle}{A path the command writes (\code{--bundle}). Write a run bundle holding the report, its request and the base fit: what a project plotset reads (issue #380)}
+
+\item{overwrite}{\code{TRUE} or \code{FALSE} (\code{--overwrite}). CLI default \code{false}.}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

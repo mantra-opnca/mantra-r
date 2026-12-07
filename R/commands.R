@@ -2501,6 +2501,8 @@ mantra_screen_covariates <- function(
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
 #' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the base fit: what a project plotset reads (issue #380)
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -2525,6 +2527,8 @@ mantra_search_covariates <- function(
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
     output = NULL,
+    bundle = NULL,
+    overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -2546,7 +2550,9 @@ mantra_search_covariates <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
-    output = output
+    output = output,
+    bundle = bundle,
+    overwrite = overwrite
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -4022,19 +4028,25 @@ mantra_project_render_plotset <- function(
   )
 }
 
-#' Write a starter plotset of a fit's diagnostic figures and its VPC
+#' Write a starter plotset: a fit's diagnostics, a FREM analysis's figures or a covariate search's
 #'
 #' Runs `mantra project starter-plotset` in process: the CLI's own parser and command, so the report
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Writes a starter plotset for a fit (an attempt, run or ref name): the diagnostic figures its run holds the artifacts for, and with `--simulation` and `--vpc-request` a VPC. Record it with `add-plotset`
+#' Writes a starter plotset from runs of the project (each an attempt, run or ref name). `fit-diagnostics` (the default): the diagnostic figures a fit's run holds the artifacts for, and with `--simulation` and `--vpc-request` a VPC. `covariate-frem`: a FREM report's effects (forest, ridgeline, combined, profiles), remaining variability and correlations, and a stratified VPC. `covariate-search`: a search's path and candidate evidence, the selected model's effects, and the base and selected models' estimates and matched, stratified VPC. A figure the inputs cannot supply is listed in the plotset's `omitted` with the reason. Record it with `add-plotset`
 #'
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
-#' @param fit A string (`--fit`). Required.
+#' @param kind A string (`--kind`). CLI default `fit-diagnostics`. One of `fit-diagnostics`, `covariate-frem`, `covariate-search`.
+#' @param fit A string (`--fit`). The fit: the one diagnosed, the response model whose VPC stands beside a FREM analysis (a FREM model itself is not simulated), or a search's base model
 #' @param simulation A string (`--simulation`). A simulation of the fitted model on the fit's events (`simulate --fit`), recorded in the project
 #' @param vpc_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--vpc-request`). A VPC request, kept in the plotset as a document
-#' @param plotset_name A string (`--plotset-name`). CLI default `diagnostics`.
+#' @param frem_report A string (`--frem-report`). `covariate-frem`: the run `mantra frem report --bundle` wrote
+#' @param search A string (`--search`). `covariate-search`: the run of a search, a stepwise search or a score screen
+#' @param refit A string (`--refit`). `covariate-search`: the fit of the selected model
+#' @param refit_simulation A string (`--refit-simulation`). `covariate-search`: a simulation of the selected model's fit on the same events
+#' @param full_model A string (`--full-model`). `covariate-search`: the run `mantra postre full-model --bundle` wrote
+#' @param plotset_name A string (`--plotset-name`). The plotset's name (default: `diagnostics`, `covariates-frem` or `covariates-search`)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -4044,9 +4056,15 @@ mantra_project_render_plotset <- function(
 #' @export
 mantra_project_starter_plotset <- function(
     project,
-    fit,
+    kind = NULL,
+    fit = NULL,
     simulation = NULL,
     vpc_request = NULL,
+    frem_report = NULL,
+    search = NULL,
+    refit = NULL,
+    refit_simulation = NULL,
+    full_model = NULL,
     plotset_name = NULL,
     output = NULL,
     solver = NULL,
@@ -4055,9 +4073,15 @@ mantra_project_starter_plotset <- function(
   mantra_run("project starter-plotset",
     list(
     project = project,
+    kind = kind,
     fit = fit,
     simulation = simulation,
     vpc_request = vpc_request,
+    frem_report = frem_report,
+    search = search,
+    refit = refit,
+    refit_simulation = refit_simulation,
+    full_model = full_model,
     plotset_name = plotset_name,
     output = output
     ),
@@ -6351,8 +6375,11 @@ mantra_frem_construct <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required. The `mantra fit` result
 #' @param uncertainty A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--uncertainty`). A `mantra uncertainty` report of the fit, in place of the fit's own
-#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). A `mantra.frem-report-request/v1alpha1` document: more subsets, contrast values
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). A `mantra.frem-report-request/v1alpha1` document: more subsets, contrast values, and `retain_draws` to keep every contrast's value at each draw as an artifact
 #' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`). Write a run bundle: the report, its request, the fit and uncertainty report it read and, where the request retains them, the contrast draws (`mantra.frem-contrast-draws/v1alpha1`). What a project plotset reads
+#' @param draws_output A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--draws-output`). Where the retained contrast draws are written without a bundle
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -6366,6 +6393,9 @@ mantra_frem_report <- function(
     uncertainty = NULL,
     request = NULL,
     output = NULL,
+    bundle = NULL,
+    draws_output = NULL,
+    overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -6376,7 +6406,10 @@ mantra_frem_report <- function(
     fit_result = fit_result,
     uncertainty = uncertainty,
     request = request,
-    output = output
+    output = output,
+    bundle = bundle,
+    draws_output = draws_output,
+    overwrite = overwrite
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -6632,6 +6665,8 @@ mantra_postre_surface <- function(
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
 #' @param bank_output A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank-output`). Where the bank the selection ran on is written, when the request's `augmentation_loop` extends it (required then)
 #' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -6658,6 +6693,8 @@ mantra_postre_select <- function(
     no_retry_captured_subjects = FALSE,
     bank_output = NULL,
     output = NULL,
+    bundle = NULL,
+    overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -6681,7 +6718,9 @@ mantra_postre_select <- function(
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
     bank_output = bank_output,
-    output = output
+    output = output,
+    bundle = bundle,
+    overwrite = overwrite
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -6717,6 +6756,8 @@ mantra_postre_select <- function(
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -6743,6 +6784,8 @@ mantra_postre_stepwise <- function(
     no_retry_captured_subjects = FALSE,
     exact = FALSE,
     output = NULL,
+    bundle = NULL,
+    overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -6766,7 +6809,9 @@ mantra_postre_stepwise <- function(
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
     exact = exact,
-    output = output
+    output = output,
+    bundle = bundle,
+    overwrite = overwrite
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -6802,6 +6847,8 @@ mantra_postre_stepwise <- function(
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -6828,6 +6875,8 @@ mantra_postre_lasso <- function(
     no_retry_captured_subjects = FALSE,
     exact = FALSE,
     output = NULL,
+    bundle = NULL,
+    overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -6851,7 +6900,9 @@ mantra_postre_lasso <- function(
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
     exact = exact,
-    output = output
+    output = output,
+    bundle = bundle,
+    overwrite = overwrite
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -6886,6 +6937,8 @@ mantra_postre_lasso <- function(
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
 #' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -6911,6 +6964,8 @@ mantra_postre_full_model <- function(
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
     output = NULL,
+    bundle = NULL,
+    overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -6933,7 +6988,9 @@ mantra_postre_full_model <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
-    output = output
+    output = output,
+    bundle = bundle,
+    overwrite = overwrite
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -6968,6 +7025,8 @@ mantra_postre_full_model <- function(
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
 #' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -6993,6 +7052,8 @@ mantra_postre_frem <- function(
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
     output = NULL,
+    bundle = NULL,
+    overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -7015,7 +7076,9 @@ mantra_postre_frem <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
-    output = output
+    output = output,
+    bundle = bundle,
+    overwrite = overwrite
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -7051,6 +7114,8 @@ mantra_postre_frem <- function(
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -7077,6 +7142,8 @@ mantra_postre_search <- function(
     no_retry_captured_subjects = FALSE,
     exact = FALSE,
     output = NULL,
+    bundle = NULL,
+    overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -7100,7 +7167,9 @@ mantra_postre_search <- function(
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
     exact = exact,
-    output = output
+    output = output,
+    bundle = bundle,
+    overwrite = overwrite
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -7135,6 +7204,8 @@ mantra_postre_search <- function(
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
 #' @param output A path the command writes (`--output`).
+#' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
+#' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -7160,6 +7231,8 @@ mantra_postre_projpred <- function(
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
     output = NULL,
+    bundle = NULL,
+    overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -7182,7 +7255,9 @@ mantra_postre_projpred <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
-    output = output
+    output = output,
+    bundle = bundle,
+    overwrite = overwrite
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -9086,6 +9161,184 @@ mantra_plot_vectors <- function(
   )
 }
 
+#' Build a figure of covariate effects: a forest, a ridgeline of draws, both combined, or an effect profile
+#'
+#' Runs `mantra plot covariate-effects` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Covariate effects (issue #380): the labelled contrasts of a covariate analysis as a forest, a ridgeline of their draws, the two side by side on the same rows and effect axis, or one continuous covariate's effect profile. Reads a FREM report (marginal and mutually adjusted effects apart), a PostRe full model or a PostRe selection's reference draws; effects of different estimands are different series and share a row only where covariate, value, reference and scale are the same
+#'
+#' @param sources A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (positional). Required. Reports with covariate effects, or run bundles holding one: a FREM report (`mantra frem report`), a PostRe full model (`mantra postre full-model`) or a PostRe selection (`mantra postre select`, its reference's coefficient draws)
+#' @param view A string (`--view`). CLI default `forest`. One of `forest`, `ridgeline`, `combined`, `profile`.
+#' @param scale A string (`--scale`). CLI default `ratio`. One of `ratio`, `shift`. The scale every row is drawn on; a row its source cannot give on it is named and left out, never converted
+#' @param interval A string (`--interval`). CLI default `auto`. One of `auto`, `delta`, `draws`. Which of a FREM report's uncertainties its intervals are
+#' @param level A number (`--level`). CLI default `0.95`. The level of a delta-method or reference-draw interval
+#' @param draws A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--draws`). The FREM report's retained contrast draws (`mantra.frem-contrast-draws/v1alpha1`), where the report is a file; a bundle's own are read from it
+#' @param covariate A string (`--covariate`). `--view profile`: the continuous covariate
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--events`). `--view profile`: the events the observed range of the covariate is read from, where the source is a file; a bundle's own are read from it
+#' @param parameters A string (several allowed) (`--parameter`). Only these parameters (default: every parameter the sources report)
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_covariate_effects`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot covariate-effects"`.
+#' @export
+mantra_plot_covariate_effects <- function(
+    sources,
+    view = NULL,
+    scale = NULL,
+    interval = NULL,
+    level = NULL,
+    draws = NULL,
+    covariate = NULL,
+    events = NULL,
+    parameters = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot covariate-effects",
+    list(
+    sources = sources,
+    view = view,
+    scale = scale,
+    interval = interval,
+    level = level,
+    draws = draws,
+    covariate = covariate,
+    events = events,
+    parameters = parameters,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of a FREM model's remaining variability by conditioning subset
+#'
+#' Runs `mantra plot frem-variability` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A fitted FREM model's remaining variability (issue #380): for each response effect and conditioning subset of the covariates, the fraction of its variance the subset explains or the variance that remains, with the report's interval
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A FREM report, or the run bundle `mantra frem report --bundle` wrote
+#' @param show A string (`--show`). CLI default `fraction-explained`. One of `fraction-explained`, `remaining-variance`.
+#' @param interval A string (`--interval`). CLI default `auto`. One of `auto`, `delta`, `draws`.
+#' @param level A number (`--level`). CLI default `0.95`.
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_frem_variability`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot frem-variability"`.
+#' @export
+mantra_plot_frem_variability <- function(
+    source,
+    show = NULL,
+    interval = NULL,
+    level = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot frem-variability",
+    list(
+    source = source,
+    show = show,
+    interval = interval,
+    level = level,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of a covariate search's path or candidate evidence
+#'
+#' Runs `mantra plot covariate-search` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A covariate search's path and candidate evidence (issue #380): the steps in order, each candidate's statistic against the threshold it was read against, and what became of it (chosen, met its threshold and not chosen, did not meet it, unqualified, failed, refused; a candidate with no statistic is named, never drawn). A LASSO is drawn as its penalty path and a projection as its held-out score by size
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A structure search (`mantra search-covariates`, `mantra postre search|stepwise`), a score screen (`mantra screen-covariates`), a LASSO (`mantra postre lasso`) or a projection path (`mantra postre projpred`): the report, or the run bundle holding it
+#' @param view A string (`--view`). CLI default `path`. One of `path`, `candidates`.
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_covariate_search`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot covariate-search"`.
+#' @export
+mantra_plot_covariate_search <- function(
+    source,
+    view = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot covariate-search",
+    list(
+    source = source,
+    view = view,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a correlation matrix of observed covariates or of a FREM model's joint block
+#'
+#' Runs `mantra plot covariate-correlation` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A covariate analysis's correlation matrix (issue #380): the observed baseline covariates of the events, each pair over the subjects with both values and its support named, or a fitted FREM model's joint correlation of its response effects and covariate coordinates. (The estimates' correlations are `plot correlation`.)
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. `--view covariates`: an event document, or a run bundle holding one. `--view joint`: a FREM report whose request set `joint_covariance`, or a `mantra postre frem` report (or the run bundle holding either)
+#' @param view A string (`--view`). Required. One of `covariates`, `joint`.
+#' @param covariates A string (several allowed) (`--covariate`). `--view covariates`: only these covariates (default: every declared covariate with a baseline value)
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_covariate_correlation`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot covariate-correlation"`.
+#' @export
+mantra_plot_covariate_correlation <- function(
+    source,
+    view,
+    covariates = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot covariate-correlation",
+    list(
+    source = source,
+    view = view,
+    covariates = covariates,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Build a 3-D surface figure of a quantity over a complete grid: an exploration's objective or a decision criterion
 #'
 #' Runs `mantra plot surface` in process: the CLI's own parser and command, so the report
@@ -9502,6 +9755,8 @@ mantra_plot_ridgeline <- function(
 #' @param censored_fraction `TRUE` or `FALSE` (`--censored-fraction`). CLI default `false`. The fraction of records below the limit per bin, observed against simulated
 #' @param unit A string (`--unit`). The endpoint's unit (the time unit is the events')
 #' @param view A string (`--view`). For a derived-metric check, the view drawn, by name (the first where absent)
+#' @param against A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--against`). A second summary of the same check under another model (issue #380): the two are drawn side by side, a column per model and a row per stratum. Refused unless request, observed events, endpoint and strata are the same
+#' @param labels A string (`--labels`). The two models' names, `SOURCE's,AGAINST's` (`base,refit`)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -9516,6 +9771,8 @@ mantra_plot_vpc <- function(
     censored_fraction = FALSE,
     unit = NULL,
     view = NULL,
+    against = NULL,
+    labels = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -9528,6 +9785,8 @@ mantra_plot_vpc <- function(
     censored_fraction = censored_fraction,
     unit = unit,
     view = view,
+    against = against,
+    labels = labels,
     output = output
     ),
     solver = solver,

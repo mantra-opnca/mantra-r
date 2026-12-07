@@ -11,6 +11,8 @@ mantra_plot_vpc(
   censored_fraction = FALSE,
   unit = NULL,
   view = NULL,
+  against = NULL,
+  labels = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -29,6 +31,10 @@ mantra_plot_vpc(
 \item{unit}{A string (\code{--unit}). The endpoint's unit (the time unit is the events')}
 
 \item{view}{A string (\code{--view}). For a derived-metric check, the view drawn, by name (the first where absent)}
+
+\item{against}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--against}). A second summary of the same check under another model (issue #380): the two are drawn side by side, a column per model and a row per stratum. Refused unless request, observed events, endpoint and strata are the same}
+
+\item{labels}{A string (\code{--labels}). The two models' names, \verb{SOURCE's,AGAINST's} (\verb{base,refit})}
 
 \item{output}{A path the command writes (\code{--output}).}
 

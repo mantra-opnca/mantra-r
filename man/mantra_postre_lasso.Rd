@@ -24,6 +24,8 @@ mantra_postre_lasso(
   no_retry_captured_subjects = FALSE,
   exact = FALSE,
   output = NULL,
+  bundle = NULL,
+  overwrite = FALSE,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -67,6 +69,10 @@ mantra_postre_lasso(
 \item{exact}{\code{TRUE} or \code{FALSE} (\code{--exact}). CLI default \code{false}. Run the method on the production objective (\code{LaplaceContinuous}), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only}
 
 \item{output}{A path the command writes (\code{--output}).}
+
+\item{bundle}{A path the command writes (\code{--bundle}). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest}
+
+\item{overwrite}{\code{TRUE} or \code{FALSE} (\code{--overwrite}). CLI default \code{false}.}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

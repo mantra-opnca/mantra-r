@@ -11,6 +11,9 @@ mantra_frem_report(
   uncertainty = NULL,
   request = NULL,
   output = NULL,
+  bundle = NULL,
+  draws_output = NULL,
+  overwrite = FALSE,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -25,9 +28,15 @@ mantra_frem_report(
 
 \item{uncertainty}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--uncertainty}). A \verb{mantra uncertainty} report of the fit, in place of the fit's own}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). A \code{mantra.frem-report-request/v1alpha1} document: more subsets, contrast values}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). A \code{mantra.frem-report-request/v1alpha1} document: more subsets, contrast values, and \code{retain_draws} to keep every contrast's value at each draw as an artifact}
 
 \item{output}{A path the command writes (\code{--output}).}
+
+\item{bundle}{A path the command writes (\code{--bundle}). Write a run bundle: the report, its request, the fit and uncertainty report it read and, where the request retains them, the contrast draws (\code{mantra.frem-contrast-draws/v1alpha1}). What a project plotset reads}
+
+\item{draws_output}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--draws-output}). Where the retained contrast draws are written without a bundle}
+
+\item{overwrite}{\code{TRUE} or \code{FALSE} (\code{--overwrite}). CLI default \code{false}.}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

@@ -1543,11 +1543,11 @@ dependencies = [
  "mantra-fit",
  "mantra-manifolds",
  "mantra-model",
- "mantra-plot",
  "mantra-types",
  "schemars",
  "serde",
  "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -1654,12 +1654,15 @@ dependencies = [
  "mantra-engine",
  "mantra-explore",
  "mantra-fit",
+ "mantra-frem",
  "mantra-geometry",
  "mantra-information",
  "mantra-model",
  "mantra-plot-spec",
+ "mantra-postre",
  "mantra-predictive-check",
  "mantra-project",
+ "mantra-screening",
  "mantra-types",
  "rand 0.9.5",
  "rand_chacha",

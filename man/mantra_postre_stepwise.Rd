@@ -8,7 +8,6 @@ mantra_postre_stepwise(
   model,
   events,
   fit_result,
-  bank,
   request,
   eta_optimizer = NULL,
   laplace_gradient_backend = NULL,
@@ -22,6 +21,7 @@ mantra_postre_stepwise(
   capture_failures = FALSE,
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
+  bank = NULL,
   exact = FALSE,
   output = NULL,
   bundle = NULL,
@@ -37,8 +37,6 @@ mantra_postre_stepwise(
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
 \item{fit_result}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit-result}). Required.}
-
-\item{bank}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--bank}). Required.}
 
 \item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required.}
 
@@ -65,6 +63,8 @@ mantra_postre_stepwise(
 \item{retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--retry-captured-subjects}). CLI default \code{true}. One of \code{true}, \code{false}.}
 
 \item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}.}
+
+\item{bank}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--bank}). The bank. Without one, the commands that read only the candidate dictionary (\code{export}, \code{decide --posterior-sample}, \code{lasso --exact}, \code{stepwise --exact}) build the structure from the fit and the request alone, and say so in what they write}
 
 \item{exact}{\code{TRUE} or \code{FALSE} (\code{--exact}). CLI default \code{false}. Run the method on the production objective (\code{LaplaceContinuous}), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only}
 

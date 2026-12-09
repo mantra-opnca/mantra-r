@@ -1985,7 +1985,7 @@ mantra_sir <- function(
 #' @param saddle_radius A number (`--saddle-radius`). The first escape trial's radius in the metric's units (default 1)
 #' @param saddle_min_radius A number (`--saddle-min-radius`). The radius below which no escape trial is made (default 1e-6)
 #' @param saddle_max_trials A whole number (`--saddle-max-trials`). Trial radii per escape attempt, each refusal quartering the radius (default 8)
-#' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`, `gage`, `cma-es`, `multistart`, `full-fisher-rao-trust-region`, `iterative-two-stage`, `saem`, `importance-sampling`, `importance-em`, `nuts`, `metropolis-gibbs`, `npag`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (`mantra optimizers`, `latent_structures`; issue #314); any other is refused by name. See `validation/structured_optimizers/README.md`
+#' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`, `gage`, `cma-es`, `multistart`, `full-fisher-rao-trust-region`, `iterative-two-stage`, `saem`, `importance-sampling`, `importance-em`, `nuts`, `metropolis-gibbs`, `npag`, `group-lasso`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (`mantra optimizers`, `latent_structures`; issue #314); any other is refused by name. See `validation/structured_optimizers/README.md`
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
@@ -2008,6 +2008,7 @@ mantra_sir <- function(
 #' @param output_trace_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--output-trace-request`). Issue #100: a `mantra.output-trace-request/v1alpha1` document evaluated at the fitted model (fitted estimates, conditional modes from this fit's own evaluation). The report is written into the run bundle beside the request, which it echoes by hash; it needs `--bundle`, and is computed only when asked for. Repeatable (issue #327): the first request and report are `output-trace-request.json` and `output-traces.json`, the `n`-th `output-trace-request-n.json` and `output-traces-n.json` (an individual and a typical profile from one fit)
 #' @param search_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-request`). Issue #306: a `mantra.global-search-request/v1alpha1` document, required by the global searches (`--optimizer gage`, `cma-es` or `multistart`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and `gage` and `cma-es` test no gradient; see `docs/global-start.md`. The bundle carries the request and every candidate (`search-archive.ndjson`)
 #' @param search_project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-project`). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit
+#' @param group_lasso_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--group-lasso-request`). Issue #368: a group-LASSO request, required by `--optimizer group-lasso` and refused for every other optimizer: groups of real-domain fixed effects, the penalty `lambda`, each group's weight (the root of its size unless given) and each parameter's unit. The fit minimizes `LaplaceContinuous` plus `lambda sum_g w_g ||u_g theta_g||` on a single-level plan; its estimate is `lasso(<objective>)`, recorded with the likelihood and the penalty apart, and is refused by every reader of a marginal fit (uncertainty, SIR, the score screen, PostRe's banks, information criteria). See `docs/group-lasso.md`. The bundle carries the request
 #' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`, `first-order-conditional-gaussian-continuous`, `prior-moment-gaussian-continuous`, `iterative-two-stage-gaussian`, `stochastic-approximation-em`, `importance-sampling-continuous`, `importance-sampling-em`, `bayesian-joint-continuous`, `discrete-mixing-continuous`. The population objective (issues #305, #222): `marginal-integral` (the default; the `LaplaceContinuous`, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by `--optimizer full-fisher-rao-trust-region`: `first-order-gaussian-continuous` (linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode), or `prior-moment-gaussian-continuous` (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; a research pilot, issue #222, `--prior-moment-nodes`). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a `mantra.stage-result` (`docs/lower-laplace.md`); it is never an estimate of a marginal objective. `iterative-two-stage-gaussian` is the iterative two-stage recovery stage, run only by `--optimizer iterative-two-stage` (issue #307, `docs/iterative-two-stage.md`), whose iterates `LaplaceContinuous` evaluates; it too is a recovery stage with no uncertainty
 #' @param first_order_information A string (`--first-order-information`). One of `full`, `block-diagonal`. The first-order objective's Fisher information: `full` (the default) or the experimental `block-diagonal` comparator
 #' @param prior_moment_nodes A string (`--prior-moment-nodes`). One of `3`, `5`. The points per dimension of `prior-moment-gaussian-continuous`'s fixed Gauss-Hermite rule (issue #222, research pilot): 3 (the default) or 5
@@ -2090,6 +2091,7 @@ mantra_fit <- function(
     output_trace_request = NULL,
     search_request = NULL,
     search_project = NULL,
+    group_lasso_request = NULL,
     population_objective = NULL,
     first_order_information = NULL,
     prior_moment_nodes = NULL,
@@ -2170,6 +2172,7 @@ mantra_fit <- function(
     output_trace_request = output_trace_request,
     search_request = search_request,
     search_project = search_project,
+    group_lasso_request = group_lasso_request,
     population_objective = population_objective,
     first_order_information = first_order_information,
     prior_moment_nodes = prior_moment_nodes,
@@ -2627,6 +2630,88 @@ mantra_objective_decomposition <- function(
     against = against,
     format = format,
     subjects = subjects,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Held-out subjects' log predictive density under a posterior sample or a fit
+#'
+#' Runs `mantra held-out-density` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' The log predictive density of subjects a fit never read (issue #379, `mantra.held-out-density/v1alpha1`): per subject, `ln` of the average over parameter draws and random-effect draws of `p(y | eta) N(eta; 0, Omega) / q(eta)`, each subject's proposal `q` placed at its conditional mode under the reference parameters. With `--posterior-sample` the parameters are the sample's retained draws (`PosteriorPredictiveHeldOutDensity`); with `--fit` they are the fit's point (`PlugInHeldOutDensity`), so a Bayesian and a point-estimate arm are scored on one scale. Reports each subject's Monte Carlo standard error, effective sample size and Pareto k; a failed draw stays in its denominator. Never a marginal fit objective
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package the fit or the sample was made from
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The held-out subjects' events
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.held-out-density-request/v1alpha1`
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
+#' @param threads A whole number (`--threads`).
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param posterior_sample A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--posterior-sample`). A posterior sample: a stage result or its run bundle
+#' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). A fit result or its run bundle: the plug-in density at its estimates
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_held_out_density`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"held-out-density"`.
+#' @export
+mantra_held_out_density <- function(
+    model,
+    events,
+    request,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    posterior_sample = NULL,
+    fit_result = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("held-out-density",
+    list(
+    model = model,
+    events = events,
+    request = request,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    posterior_sample = posterior_sample,
+    fit_result = fit_result,
     output = output
     ),
     solver = solver,
@@ -6740,7 +6825,6 @@ mantra_postre_select <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
-#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
@@ -6754,6 +6838,7 @@ mantra_postre_select <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). The bank. Without one, the commands that read only the candidate dictionary (`export`, `decide --posterior-sample`, `lasso --exact`, `stepwise --exact`) build the structure from the fit and the request alone, and say so in what they write
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
@@ -6768,7 +6853,6 @@ mantra_postre_stepwise <- function(
     model,
     events,
     fit_result,
-    bank,
     request,
     eta_optimizer = NULL,
     laplace_gradient_backend = NULL,
@@ -6782,6 +6866,7 @@ mantra_postre_stepwise <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    bank = NULL,
     exact = FALSE,
     output = NULL,
     bundle = NULL,
@@ -6794,7 +6879,6 @@ mantra_postre_stepwise <- function(
     model = model,
     events = events,
     fit_result = fit_result,
-    bank = bank,
     request = request,
     eta_optimizer = eta_optimizer,
     laplace_gradient_backend = laplace_gradient_backend,
@@ -6808,6 +6892,7 @@ mantra_postre_stepwise <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    bank = bank,
     exact = exact,
     output = output,
     bundle = bundle,
@@ -6831,7 +6916,6 @@ mantra_postre_stepwise <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
-#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
@@ -6845,6 +6929,7 @@ mantra_postre_stepwise <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). The bank. Without one, the commands that read only the candidate dictionary (`export`, `decide --posterior-sample`, `lasso --exact`, `stepwise --exact`) build the structure from the fit and the request alone, and say so in what they write
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
@@ -6859,7 +6944,6 @@ mantra_postre_lasso <- function(
     model,
     events,
     fit_result,
-    bank,
     request,
     eta_optimizer = NULL,
     laplace_gradient_backend = NULL,
@@ -6873,6 +6957,7 @@ mantra_postre_lasso <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    bank = NULL,
     exact = FALSE,
     output = NULL,
     bundle = NULL,
@@ -6885,7 +6970,6 @@ mantra_postre_lasso <- function(
     model = model,
     events = events,
     fit_result = fit_result,
-    bank = bank,
     request = request,
     eta_optimizer = eta_optimizer,
     laplace_gradient_backend = laplace_gradient_backend,
@@ -6899,6 +6983,7 @@ mantra_postre_lasso <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    bank = bank,
     exact = exact,
     output = output,
     bundle = bundle,
@@ -7098,7 +7183,6 @@ mantra_postre_frem <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
-#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
@@ -7112,6 +7196,7 @@ mantra_postre_frem <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). The bank. Without one, the commands that read only the candidate dictionary (`export`, `decide --posterior-sample`, `lasso --exact`, `stepwise --exact`) build the structure from the fit and the request alone, and say so in what they write
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
@@ -7126,7 +7211,6 @@ mantra_postre_search <- function(
     model,
     events,
     fit_result,
-    bank,
     request,
     eta_optimizer = NULL,
     laplace_gradient_backend = NULL,
@@ -7140,6 +7224,7 @@ mantra_postre_search <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    bank = NULL,
     exact = FALSE,
     output = NULL,
     bundle = NULL,
@@ -7152,7 +7237,6 @@ mantra_postre_search <- function(
     model = model,
     events = events,
     fit_result = fit_result,
-    bank = bank,
     request = request,
     eta_optimizer = eta_optimizer,
     laplace_gradient_backend = laplace_gradient_backend,
@@ -7166,6 +7250,7 @@ mantra_postre_search <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    bank = bank,
     exact = exact,
     output = output,
     bundle = bundle,
@@ -7424,6 +7509,125 @@ mantra_postre_refit <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Write a selected structure's model, shrinkage prior and held request for a direct fit (research)
+#'
+#' Runs `mantra postre export` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Export a structure for a direct Bayesian fit (`mantra.postre-export/v1alpha1`, issue #379): the structure's model package, a population prior of the request's declared shrinkage family over its coefficient groups (the groups and units a bank reference reads) with explicit flat factors on what is sampled beside them, and a held request for what the request's `nuisance` holds. The structure is the full dictionary, or the one `--report` selected (a `projpred` or `stepwise` report of this bank), whose coefficients start the fit. Only the structure and the starts transfer: no posterior of the recycled objective is written as a prior. Fit the export with `mantra fit --optimizer nuts` or `metropolis-gibbs`, `--population-prior`, `--held-request` and a sampling request
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
+#' @param output_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--output-model`). Required. Where the structure's model package is written
+#' @param output_prior A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--output-prior`). Required. Where the population prior is written
+#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). The bank. Without one, the commands that read only the candidate dictionary (`export`, `decide --posterior-sample`, `lasso --exact`, `stepwise --exact`) build the structure from the fit and the request alone, and say so in what they write
+#' @param report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--report`). The report whose selected structure is exported; without one, the full dictionary
+#' @param group A string (several allowed) (`--group`). A dictionary group of the exported structure, by id (`CL_i~WT`), at its first form; repeat it for each. For a structure another method selected (`search-covariates`, a LASSO): its coefficients start at zero
+#' @param output_held A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--output-held`). Where the held request is written, when the export holds anything
+#' @param output A path the command writes (`--output`). The export record
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_postre_export`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"postre export"`.
+#' @export
+mantra_postre_export <- function(
+    model,
+    events,
+    fit_result,
+    request,
+    output_model,
+    output_prior,
+    bank = NULL,
+    report = NULL,
+    group = NULL,
+    output_held = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("postre export",
+    list(
+    model = model,
+    events = events,
+    fit_result = fit_result,
+    request = request,
+    output_model = output_model,
+    output_prior = output_prior,
+    bank = bank,
+    report = report,
+    group = group,
+    output_held = output_held,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' A declared selection decision from a posterior sample's draws (research)
+#'
+#' Runs `mantra postre decide` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Read a declared decision from posterior draws (`mantra.postre-decision/v1alpha1`, issue #379): per candidate group, whether a coefficient's central interval at the request's level excludes zero, and the share of draws whose effect ratio at each contrast lies below, inside and above the clinical relevance band. The draws are a direct fit's (`--posterior-sample` of the package `--exported-model`, with its `--export` record) or a bank reference's retained ones (`--reference`, a `projpred` report). A decision is kept apart from the posterior and carries no post-selection p-value
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
+#' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required.
+#' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). The bank. Without one, the commands that read only the candidate dictionary (`export`, `decide --posterior-sample`, `lasso --exact`, `stepwise --exact`) build the structure from the fit and the request alone, and say so in what they write
+#' @param posterior_sample A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--posterior-sample`). A direct fit's posterior sample: a stage result or its run bundle
+#' @param export A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--export`). The export record the direct fit was made from
+#' @param exported_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--exported-model`). The exported model package the direct fit sampled
+#' @param reference A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--reference`). A `projpred` report whose reference retained its draws
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_postre_decide`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"postre decide"`.
+#' @export
+mantra_postre_decide <- function(
+    model,
+    events,
+    fit_result,
+    request,
+    bank = NULL,
+    posterior_sample = NULL,
+    export = NULL,
+    exported_model = NULL,
+    reference = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("postre decide",
+    list(
+    model = model,
+    events = events,
+    fit_result = fit_result,
+    request = request,
+    bank = bank,
+    posterior_sample = posterior_sample,
+    export = export,
+    exported_model = exported_model,
+    reference = reference,
     output = output
     ),
     solver = solver,

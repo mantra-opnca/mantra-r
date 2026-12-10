@@ -49,15 +49,15 @@ mantra_model_add_endpoint(
 
 \item{expect_digest}{A string (\code{--expect-digest}). Refuse the edit unless the bytes it would write have this digest (a preview's \code{result_digest}): what is committed is what was previewed}
 
-\item{likelihood}{A string (\code{--likelihood}).}
+\item{likelihood}{A string (\code{--likelihood}). The likelihood's kind (\code{additive_normal}, \code{proportional_normal}, ...; see \verb{mantra model explain likelihood}), its residual parameters named by \code{--residual} or declared by \code{--new-residual}. Exactly one of \code{--likelihood} and \code{--likelihood-json} is given}
 
-\item{residuals}{\code{KEY=ID} strings, or a named vector (several allowed) (\code{--residual}).}
+\item{residuals}{\code{KEY=ID} strings, or a named vector (several allowed) (\code{--residual}). A residual parameter of \code{--likelihood}'s kind: its field and the population parameter it names (\code{sigma_prop=SIGMA_PROP})}
 
 \item{new_residuals}{\verb{FIELD=ID=VALUE:UNIT[:DOMAIN]} strings, or a named vector (several allowed) (\code{--new-residual}). Declares a residual parameter and names it in the likelihood in the same edit (issue #336)}
 
-\item{likelihood_json}{A string (\code{--likelihood-json}).}
+\item{likelihood_json}{A string (\code{--likelihood-json}). The likelihood as JSON or \verb{@FILE}, for any kind the grammar has, an expression field as the grammar's typed graph}
 
-\item{unit}{A string (\code{--unit}).}
+\item{unit}{A string (\code{--unit}). The endpoint's unit symbol, checked against its prediction's; without one the endpoint's unit is reported unverified}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

@@ -6062,11 +6062,11 @@ mantra_model_add_component <- function(
 #' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
 #' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
 #' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
-#' @param likelihood A string (`--likelihood`).
-#' @param residuals `KEY=ID` strings, or a named vector (several allowed) (`--residual`).
+#' @param likelihood A string (`--likelihood`). The likelihood's kind (`additive_normal`, `proportional_normal`, ...; see `mantra model explain likelihood`), its residual parameters named by `--residual` or declared by `--new-residual`. Exactly one of `--likelihood` and `--likelihood-json` is given
+#' @param residuals `KEY=ID` strings, or a named vector (several allowed) (`--residual`). A residual parameter of `--likelihood`'s kind: its field and the population parameter it names (`sigma_prop=SIGMA_PROP`)
 #' @param new_residuals `FIELD=ID=VALUE:UNIT[:DOMAIN]` strings, or a named vector (several allowed) (`--new-residual`). Declares a residual parameter and names it in the likelihood in the same edit (issue #336)
-#' @param likelihood_json A string (`--likelihood-json`).
-#' @param unit A string (`--unit`).
+#' @param likelihood_json A string (`--likelihood-json`). The likelihood as JSON or `@FILE`, for any kind the grammar has, an expression field as the grammar's typed graph
+#' @param unit A string (`--unit`). The endpoint's unit symbol, checked against its prediction's; without one the endpoint's unit is reported unverified
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -6111,6 +6111,506 @@ mantra_model_add_endpoint <- function(
     new_residuals = new_residuals,
     likelihood_json = likelihood_json,
     unit = unit
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Declare an output port of the model's interface from an expression
+#'
+#' Runs `mantra model add-output` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Declares an output port of the model's interface (issue #396): a named quantity written as text over the model's states, parameters, effects and covariates. An endpoint observes it with `--prediction output=ID`, and a composition may link it. A closed-form component's states are read by the names of the `generic_ode` it solves (`central`, `depot`, `peripheral_1`, ...), which it then compiles as
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param expression A string (`--expression`). Required. `central / V_i`: names are the model's declarations
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param unit A string (`--unit`). The output's unit symbol; without one the output's unit is reported unverified
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_output`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-output"`.
+#' @export
+mantra_model_add_output <- function(
+    model,
+    id,
+    expression,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    unit = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-output",
+    list(
+    model = model,
+    id = id,
+    expression = expression,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest,
+    unit = unit
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Remove an output port no endpoint observes
+#'
+#' Runs `mantra model remove-output` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Removes an output port; one an endpoint observes is refused, naming the endpoint
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_remove_output`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model remove-output"`.
+#' @export
+mantra_model_remove_output <- function(
+    model,
+    id,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model remove-output",
+    list(
+    model = model,
+    id = id,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Declare an input port naming a covariate the model reads
+#'
+#' Runs `mantra model add-input` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Declares an input port of the model's interface (issue #396): the covariate COVARIATE in UNIT, named as a place a composition may connect a signal. Standalone the model reads the covariate from the data as it would without the port
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param covariate A string (`--covariate`). Required.
+#' @param unit A string (`--unit`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_input`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-input"`.
+#' @export
+mantra_model_add_input <- function(
+    model,
+    id,
+    covariate,
+    unit,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-input",
+    list(
+    model = model,
+    id = id,
+    covariate = covariate,
+    unit = unit,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Remove an input port
+#'
+#' Runs `mantra model remove-input` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Removes an input port
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param id A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_remove_input`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model remove-input"`.
+#' @export
+mantra_model_remove_input <- function(
+    model,
+    id,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model remove-input",
+    list(
+    model = model,
+    id = id,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Declare or remove a block-diagonal structure of a random-effect block
+#'
+#' Runs `mantra model set-block-structure` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Declares a subject-level block's covariance block-diagonal in the groups `--group` gives, which partition its effects, or with `--dense` removes the structure (issue #396). Every covariance between two groups must already be exactly zero; a nonzero one is refused by its cell, never set to zero
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param block A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param groups A string (several allowed) (`--group`). One group of effects, `E1,E2,...`; given once per group
+#' @param dense `TRUE` or `FALSE` (`--dense`). CLI default `false`. Every cell of the block estimated: no structure
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_set_block_structure`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model set-block-structure"`.
+#' @export
+mantra_model_set_block_structure <- function(
+    model,
+    block,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    groups = NULL,
+    dense = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model set-block-structure",
+    list(
+    model = model,
+    block = block,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest,
+    groups = groups,
+    dense = dense
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Declare how a covariate is imputed between its series values
+#'
+#' Runs `mantra model set-imputation` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Declares how a covariate is imputed between its series values (issue #396): `step_forward`, `step_backward`, `smooth` (linear), `smooth:linear` or `smooth:log`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param covariate A string (positional). Required.
+#' @param imputation A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_set_imputation`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model set-imputation"`.
+#' @export
+mantra_model_set_imputation <- function(
+    model,
+    covariate,
+    imputation,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model set-imputation",
+    list(
+    model = model,
+    covariate = covariate,
+    imputation = imputation,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Set the level a random-effect block is drawn at
+#'
+#' Runs `mantra model set-level` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Sets the level a random-effect block is drawn at (issue #396): `subject`, `group:COVARIATE[:PARENT]`, `occasion` or `period` (each with its rule's flags), or `inferred_occasion` (with `--process`). A model has one occasion-level block
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param block A string (positional). Required.
+#' @param level A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param trigger A string (`--trigger`). What opens an occasion: `dose`, `dose:every_nth=N`, `dose:administration_change`, `dose:tag_change=TAG`, `series_occurrence:SERIES` or `series_change:SERIES`
+#' @param sharing A string (`--sharing`). Whether occasions share a draw: `independent`, `pooled_by_key:series_value=SERIES`, `pooled_by_key:dose_tag=TAG` or `pooled_by_key:administration`
+#' @param before_first_boundary A string (`--before-first-boundary`). Records before a subject's first boundary: `reject`, `own_occasion` or `join_first`
+#' @param missing_value A string (`--missing-value`). A consumed record in a declared missing state: `reject` or `as_level`. Given only where the trigger or key reads a series or tag that admits one
+#' @param process A string (`--process`). An inferred occasion's process as JSON or `@FILE` (`docs/segmented-iov.md` section 2)
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_set_level`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model set-level"`.
+#' @export
+mantra_model_set_level <- function(
+    model,
+    block,
+    level,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    trigger = NULL,
+    sharing = NULL,
+    before_first_boundary = NULL,
+    missing_value = NULL,
+    process = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model set-level",
+    list(
+    model = model,
+    block = block,
+    level = level,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest,
+    trigger = trigger,
+    sharing = sharing,
+    before_first_boundary = before_first_boundary,
+    missing_value = missing_value,
+    process = process
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Add an occasion-level random effect on an individual parameter
+#'
+#' Runs `mantra model add-occasion-effect` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Adds an occasion-level random effect EFFECT with `--variance` to `--block` (issue #52), declared under the rule's flags if the model has no occasion block, and multiplies the individual parameter INDIVIDUAL by `exp(EFFECT)`. An existing occasion block keeps its rule, which the flags must state
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
+#' @param effect A string (positional). Required.
+#' @param individual A string (positional). Required.
+#' @param block A string (`--block`). Required.
+#' @param variance A number (`--variance`). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param trigger A string (`--trigger`). What opens an occasion: `dose`, `dose:every_nth=N`, `dose:administration_change`, `dose:tag_change=TAG`, `series_occurrence:SERIES` or `series_change:SERIES`
+#' @param sharing A string (`--sharing`). Whether occasions share a draw: `independent`, `pooled_by_key:series_value=SERIES`, `pooled_by_key:dose_tag=TAG` or `pooled_by_key:administration`
+#' @param before_first_boundary A string (`--before-first-boundary`). Records before a subject's first boundary: `reject`, `own_occasion` or `join_first`
+#' @param missing_value A string (`--missing-value`). A consumed record in a declared missing state: `reject` or `as_level`. Given only where the trigger or key reads a series or tag that admits one
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_occasion_effect`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-occasion-effect"`.
+#' @export
+mantra_model_add_occasion_effect <- function(
+    model,
+    effect,
+    individual,
+    block,
+    variance,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    trigger = NULL,
+    sharing = NULL,
+    before_first_boundary = NULL,
+    missing_value = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-occasion-effect",
+    list(
+    model = model,
+    effect = effect,
+    individual = individual,
+    block = block,
+    variance = variance,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest,
+    trigger = trigger,
+    sharing = sharing,
+    before_first_boundary = before_first_boundary,
+    missing_value = missing_value
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -6349,7 +6849,7 @@ mantra_model_add_trajectory <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path
 #' @param from A string (positional). Required.
 #' @param to A string (positional). Required.
-#' @param class A string (`--class`). Required. One of `parameter`, `random_effect`, `individual`, `block`, `state`, `component`, `endpoint`, `covariate`.
+#' @param class A string (`--class`). Required. One of `parameter`, `random_effect`, `individual`, `block`, `state`, `component`, `endpoint`, `covariate`, `output`, `model`.
 #' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
 #' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
 #' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which

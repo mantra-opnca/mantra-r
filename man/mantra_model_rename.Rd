@@ -28,7 +28,7 @@ mantra_model_rename(
 
 \item{to}{A string (positional). Required.}
 
-\item{class}{A string (\code{--class}). Required. One of \code{parameter}, \code{random_effect}, \code{individual}, \code{block}, \code{state}, \code{component}, \code{endpoint}, \code{covariate}.}
+\item{class}{A string (\code{--class}). Required. One of \code{parameter}, \code{random_effect}, \code{individual}, \code{block}, \code{state}, \code{component}, \code{endpoint}, \code{covariate}, \code{output}, \code{model}.}
 
 \item{output}{A path the command writes (\code{--output}). Write the edited package here and leave MODEL as it is}
 

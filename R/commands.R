@@ -10956,6 +10956,7 @@ mantra_plot_ridgeline <- function(
 #' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Strata in a panel each, or in one panel told apart by colour (`overlay`)
 #' @param censored_fraction `TRUE` or `FALSE` (`--censored-fraction`). CLI default `false`. The fraction of records below the limit per bin, observed against simulated
 #' @param unit A string (`--unit`). The endpoint's unit (the time unit is the events')
+#' @param y_scale A string (`--y-scale`). CLI default `linear`. One of `linear`, `log10`. The y axis of a continuous check (issue #395): `log10` draws a concentration on a log scale; a percentile, interval bound or record at or below zero is then not drawn and is counted in a note, never clipped. Refused with `--censored-fraction` and for a categorical, Kaplan-Meier or derived-metric check
 #' @param view A string (`--view`). For a derived-metric check, the view drawn, by name (the first where absent)
 #' @param against A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--against`). A second summary of the same check under another model (issue #380): the two are drawn side by side, a column per model and a row per stratum. Refused unless request, observed events, endpoint and strata are the same
 #' @param labels A string (`--labels`). The two models' names, `SOURCE's,AGAINST's` (`base,refit`)
@@ -10972,6 +10973,7 @@ mantra_plot_vpc <- function(
     layout = NULL,
     censored_fraction = FALSE,
     unit = NULL,
+    y_scale = NULL,
     view = NULL,
     against = NULL,
     labels = NULL,
@@ -10986,6 +10988,7 @@ mantra_plot_vpc <- function(
     layout = layout,
     censored_fraction = censored_fraction,
     unit = unit,
+    y_scale = y_scale,
     view = view,
     against = against,
     labels = labels,

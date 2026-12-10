@@ -10,6 +10,7 @@ mantra_plot_vpc(
   layout = NULL,
   censored_fraction = FALSE,
   unit = NULL,
+  y_scale = NULL,
   view = NULL,
   against = NULL,
   labels = NULL,
@@ -29,6 +30,8 @@ mantra_plot_vpc(
 \item{censored_fraction}{\code{TRUE} or \code{FALSE} (\code{--censored-fraction}). CLI default \code{false}. The fraction of records below the limit per bin, observed against simulated}
 
 \item{unit}{A string (\code{--unit}). The endpoint's unit (the time unit is the events')}
+
+\item{y_scale}{A string (\code{--y-scale}). CLI default \code{linear}. One of \code{linear}, \code{log10}. The y axis of a continuous check (issue #395): \code{log10} draws a concentration on a log scale; a percentile, interval bound or record at or below zero is then not drawn and is counted in a note, never clipped. Refused with \code{--censored-fraction} and for a categorical, Kaplan-Meier or derived-metric check}
 
 \item{view}{A string (\code{--view}). For a derived-metric check, the view drawn, by name (the first where absent)}
 

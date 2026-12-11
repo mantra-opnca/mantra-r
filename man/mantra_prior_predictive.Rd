@@ -19,13 +19,13 @@ mantra_prior_predictive(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required.}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. Reads \code{population-prior} (\code{mantra_document_show()}).}
 
-\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}).}
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
 
 \item{replicates}{A whole number (\code{--replicates}). CLI default \code{100}.}
 

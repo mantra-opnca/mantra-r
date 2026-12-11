@@ -31,13 +31,13 @@ mantra_propose_effect_refit(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{proposal}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.effect-refit-request/v1alpha1}}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.effect-refit-request/v1alpha1}. Reads \code{effect-refit-request} (\code{mantra_document_show()}).}
 
 \item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). Required.}
 

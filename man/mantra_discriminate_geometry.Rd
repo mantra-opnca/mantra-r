@@ -28,13 +28,13 @@ mantra_discriminate_geometry(
 )
 }
 \arguments{
-\item{model_a}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Model A's package}
+\item{model_a}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Model A's package. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{model_b}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Model B's package}
+\item{model_b}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Model B's package. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The events: the observed dataset for \code{apply}, the design template for \code{study}}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The events: the observed dataset for \code{apply}, the design template for \code{study}. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.model-discrimination-request/v1alpha1}; the paths it names are read beside it}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.model-discrimination-request/v1alpha1}; the paths it names are read beside it. Reads \code{model-discrimination-request} (\code{mantra_document_show()}).}
 
 \item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}.}
 

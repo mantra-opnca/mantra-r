@@ -15,7 +15,7 @@ mantra_model_new(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{id}{A string (\code{--id}). The scientific model's id; the file's stem when absent}
 

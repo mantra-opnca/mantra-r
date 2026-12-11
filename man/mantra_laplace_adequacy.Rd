@@ -20,9 +20,9 @@ mantra_laplace_adequacy(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
 

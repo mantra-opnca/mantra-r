@@ -17,7 +17,7 @@ mantra_propose_effect_propose(
 \arguments{
 \item{samples}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.effect-proposal-request/v1alpha1}}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.effect-proposal-request/v1alpha1}. Reads \code{effect-proposal-request} (\code{mantra_document_show()}).}
 
 \item{threads}{A whole number (\code{--threads}). Worker threads; never changes a result}
 

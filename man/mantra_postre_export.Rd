@@ -22,13 +22,13 @@ mantra_postre_export(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{fit_result}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit-result}). Required.}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required.}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. Reads \code{postre-request} (\code{mantra_document_show()}).}
 
 \item{output_model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--output-model}). Required. Where the structure's model package is written}
 

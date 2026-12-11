@@ -14,9 +14,9 @@ mantra_compose_rebind_events(
 )
 }
 \arguments{
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--model}). Required. The flattened package \verb{mantra compose} wrote}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--model}). Required. The flattened package \verb{mantra compose} wrote. Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 

@@ -13,7 +13,7 @@ mantra_plot_migrate(
 )
 }
 \arguments{
-\item{spec}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{spec}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{plot-spec} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 

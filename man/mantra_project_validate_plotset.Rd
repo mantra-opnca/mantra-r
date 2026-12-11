@@ -13,7 +13,7 @@ mantra_project_validate_plotset(
 )
 }
 \arguments{
-\item{plotset}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{plotset}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{plotset} (\code{mantra_document_show()}).}
 
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
 

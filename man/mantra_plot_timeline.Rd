@@ -14,7 +14,7 @@ mantra_plot_timeline(
 )
 }
 \arguments{
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. An event document or a run bundle directory}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. An event document or a run bundle directory. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{subject}{A string (\code{--subject}).}
 

@@ -21,7 +21,7 @@ mantra_plot_vpc(
 )
 }
 \arguments{
-\item{source}{A path, or a data frame (written as CSV) (positional). Required. A \code{mantra.vpc-summary/v1alpha1}, or a categorical, Kaplan-Meier or derived-metric check's summary}
+\item{source}{A path, or a data frame (written as CSV) (positional). Required. A \code{mantra.vpc-summary/v1alpha1}, or a categorical, Kaplan-Meier or derived-metric check's summary. Reads \code{vpc-summary} (\code{mantra_document_show()}).}
 
 \item{points}{\code{TRUE} or \code{FALSE} (\code{--points}). CLI default \code{false}. The compared records themselves, beneath the statistics}
 
@@ -35,7 +35,7 @@ mantra_plot_vpc(
 
 \item{view}{A string (\code{--view}). For a derived-metric check, the view drawn, by name (the first where absent)}
 
-\item{against}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--against}). A second summary of the same check under another model (issue #380): the two are drawn side by side, a column per model and a row per stratum. Refused unless request, observed events, endpoint and strata are the same}
+\item{against}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--against}). A second summary of the same check under another model (issue #380): the two are drawn side by side, a column per model and a row per stratum. Refused unless request, observed events, endpoint and strata are the same. Reads \code{vpc-summary} (\code{mantra_document_show()}).}
 
 \item{labels}{A string (\code{--labels}). The two models' names, \verb{SOURCE's,AGAINST's} (\verb{base,refit})}
 

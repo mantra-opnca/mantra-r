@@ -18,13 +18,13 @@ mantra_bind_data(
 \arguments{
 \item{source}{A path, or a data frame (written as CSV) (positional). Required.}
 
-\item{binding}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--binding}). Required.}
+\item{binding}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--binding}). Required. Reads \code{data-binding} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 
 \item{report_output}{A path the command writes (\code{--report-output}).}
 
-\item{unit_definitions}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--unit-definitions}). The \code{mantra.unit-definitions/v1alpha1} document the profile names by digest (issue #240): a conversion crossing a molar mass or a potency equivalence is checked against it, and the bound events carry it}
+\item{unit_definitions}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--unit-definitions}). The \code{mantra.unit-definitions/v1alpha1} document the profile names by digest (issue #240): a conversion crossing a molar mass or a potency equivalence is checked against it, and the bound events carry it. Reads \code{unit-definitions} (\code{mantra_document_show()}).}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

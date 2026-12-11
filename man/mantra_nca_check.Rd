@@ -19,13 +19,13 @@ mantra_nca_check(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{simulation}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--simulation}). Required. The simulation of the model on these events: a report or a run bundle, with or without parameter uncertainty}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. The \code{mantra.nca-check-request/v1alpha1}}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. The \code{mantra.nca-check-request/v1alpha1}. Reads \code{nca-check-request} (\code{mantra_document_show()}).}
 
 \item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). The fit the simulation is of: a fit result (\code{estimates.json}) or a fit's run bundle. Without it the simulation must be of the package as given}
 

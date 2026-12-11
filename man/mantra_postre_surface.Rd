@@ -17,7 +17,7 @@ mantra_postre_surface(
 \arguments{
 \item{bank}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required.}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. Reads \code{postre-request} (\code{mantra_document_show()}).}
 
 \item{threads}{A whole number (\code{--threads}). Worker threads; never changes a result}
 

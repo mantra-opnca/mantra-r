@@ -134,6 +134,23 @@ titles <- c(
   "prior check" = "Resolve a population prior against a model and report each factor",
   "prior predictive" = "Simulate what a population prior implies for the data",
   "prior from-fit" = "Make a population prior from an earlier fit, by digest",
+  "document schemas" = "List the registered contracts and the commands that read them",
+  "document show" = "Explain a contract, or show a document beside its contract",
+  "document check" = "Check a document by layer: schema, typed reader, owner, context",
+  "document new" = "Start a draft of a contract",
+  "document open" = "Start a draft from an existing document",
+  "document set" = "Write one value at a pointer of a draft",
+  "document unset" = "Remove a field from a draft",
+  "document choose" = "Choose an alternative of a union in a draft",
+  "document insert" = "Insert an array element in a draft",
+  "document remove" = "Remove an array element or a field from a draft",
+  "document move" = "Move a value within a draft",
+  "document import" = "Place a JSON value whole at a pointer of a draft",
+  "document apply" = "Apply a list of draft operations, all or none",
+  "document status" = "Report what a draft lacks and the commands that move it on",
+  "document prompt" = "Take one step of guided entry on a draft",
+  "document export" = "Write a draft's document through the check gate",
+  "document migrate" = "Rewrite a document of an older version as the current one",
   "plot timeline" = "Build an event-timeline figure from an event document or run bundle",
   "plot observations" = "Build an observations figure, with a fit's predictions drawn over it",
   "plot residuals" = "Build a residual figure from a diagnostics report or run bundle",
@@ -304,7 +321,16 @@ describe <- function(arg) {
   }
   required <- if (isTRUE(arg$required) || (!is.null(arg$positional) && !identical(arg$required, FALSE))) " Required." else ""
   help <- if (is.null(arg$help)) "" else paste0(" ", arg$help)
-  paste0(kind, " (", flag, ").", required, default, values, help)
+  # The contracts the argument reads, from the document catalog (issue #384).
+  reads <- if (length(arg$documents)) {
+    # The sentence before it ends with its stop.
+    if (nzchar(help) && !grepl("[.!?]$", help)) help <- paste0(help, ".")
+    sprintf(" Reads %s (`mantra_document_show()`).",
+      paste0("`", unlist(arg$documents), "`", collapse = ", "))
+  } else {
+    ""
+  }
+  paste0(kind, " (", flag, ").", required, default, values, help, reads)
 }
 
 # A command group's leaf is named by two words in the spec (`project init`); its function is

@@ -18,13 +18,13 @@ mantra_frem_construct(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The base model package (no \code{frem} section)}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The base model package (no \code{frem} section). Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required.}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. Reads \code{frem-construction-request} (\code{mantra_document_show()}).}
 
-\item{package}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--package}). Required. Where the FREM package is written}
+\item{package}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--package}). Required. Where the FREM package is written. Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{held_output}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-output}). Where the held-parameter request is written, when the request holds anything}
 

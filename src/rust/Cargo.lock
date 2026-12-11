@@ -1393,6 +1393,7 @@ dependencies = [
  "jsonschema",
  "libc",
  "mantra-api",
+ "mantra-document",
  "mantra-sites",
  "mantra-types",
  "schemars",
@@ -1454,6 +1455,18 @@ dependencies = [
  "schemars",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "mantra-document"
+version = "0.1.0"
+dependencies = [
+ "jsonschema",
+ "regex",
+ "schemars",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]

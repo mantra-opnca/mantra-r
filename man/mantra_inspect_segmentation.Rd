@@ -18,13 +18,13 @@ mantra_inspect_segmentation(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{segmentation_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--segmentation-request}). The request of a Stage 1 analysis (finite candidate cuts)}
+\item{segmentation_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--segmentation-request}). The request of a Stage 1 analysis (finite candidate cuts). Reads \code{segmentation-request} (\code{mantra_document_show()}).}
 
-\item{ordered_time}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--ordered-time}). Stage 3 instead (\code{SegmentedIovOrderedTimeLaplace}, \code{docs/segmented-iov.md} section 7): an ordered-time request (\code{window_start}, \code{min_separation}). Each count is desugared into a single-level model whose cut times are the latent \code{u} pushed onto the window's uniform order statistics, evaluated from seeded searches; the report gives each subject's Laplace term, cut times, failed seeds and separated timing modes per count, and the mixture over counts}
+\item{ordered_time}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--ordered-time}). Stage 3 instead (\code{SegmentedIovOrderedTimeLaplace}, \code{docs/segmented-iov.md} section 7): an ordered-time request (\code{window_start}, \code{min_separation}). Each count is desugared into a single-level model whose cut times are the latent \code{u} pushed onto the window's uniform order statistics, evaluated from seeded searches; the report gives each subject's Laplace term, cut times, failed seeds and separated timing modes per count, and the mixture over counts. Reads \code{ordered-time-request} (\code{mantra_document_show()}).}
 
 \item{agq_nodes}{A whole number (\code{--agq-nodes}). With --ordered-time: adaptive Gauss-Hermite over every latent effect, this many nodes per effect, in place of the Laplace term (the qualification reference)}
 

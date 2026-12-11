@@ -19,15 +19,15 @@ mantra_design_sampling(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{experimental-design-request} (\code{mantra_document_show()}).}
 
 \item{threads}{A whole number (\code{--threads}).}
 
-\item{certificates}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (several allowed) (\code{--certificate}). A design-comparison certificate (\code{mantra.design-comparison-certificate/v1alpha1}, for example the PopED or PFIM comparison a reference design came from) to attach to the bundle; repeatable. It is checked against its type, never interpreted}
+\item{certificates}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (several allowed) (\code{--certificate}). A design-comparison certificate (\code{mantra.design-comparison-certificate/v1alpha1}, for example the PopED or PFIM comparison a reference design came from) to attach to the bundle; repeatable. It is checked against its type, never interpreted. Reads \code{design-comparison-certificate} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 

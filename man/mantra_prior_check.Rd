@@ -15,11 +15,11 @@ mantra_prior_check(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. The prior document}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. The prior document. Reads \code{population-prior} (\code{mantra_document_show()}).}
 
-\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). A held-parameter request, as the fit will declare it}
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). A held-parameter request, as the fit will declare it. Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 

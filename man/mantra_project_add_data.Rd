@@ -19,7 +19,7 @@ mantra_project_add_data(
 )
 }
 \arguments{
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
 
@@ -29,7 +29,7 @@ mantra_project_add_data(
 
 \item{source}{A path, or a data frame (written as CSV) (\code{--source}).}
 
-\item{binding}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--binding}).}
+\item{binding}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--binding}). Reads \code{data-binding} (\code{mantra_document_show()}).}
 
 \item{report}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--report}).}
 

@@ -22,11 +22,11 @@ mantra_metrics(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{derived-metric-request} (\code{mantra_document_show()}).}
 
 \item{bundle}{A path the command writes (\code{--bundle}). Write a hash-verified run bundle (the request, the report and the EBE artifact read, if any) to this directory}
 
@@ -40,7 +40,7 @@ mantra_metrics(
 
 \item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}.}
 
-\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Simulate}'s own doc comment}
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Simulate}'s own doc comment. Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 

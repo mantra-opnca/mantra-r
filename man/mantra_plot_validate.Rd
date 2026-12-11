@@ -12,7 +12,7 @@ mantra_plot_validate(
 )
 }
 \arguments{
-\item{spec}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{spec}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{plot-spec} (\code{mantra_document_show()}).}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

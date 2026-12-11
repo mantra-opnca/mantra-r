@@ -18,7 +18,7 @@ mantra_project_tune(
 \arguments{
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. The \code{mantra.tuning-request/v1alpha1} document; the base request files it pins sit beside it}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. The \code{mantra.tuning-request/v1alpha1} document; the base request files it pins sit beside it. Reads \code{tuning-request} (\code{mantra_document_show()}).}
 
 \item{dry_run}{\code{TRUE} or \code{FALSE} (\code{--dry-run}). CLI default \code{false}. Print the plan (\code{mantra.tuning-plan/v1alpha1}): record nothing, run nothing}
 

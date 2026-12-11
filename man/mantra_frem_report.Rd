@@ -20,15 +20,15 @@ mantra_frem_report(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The FREM package the fit was made on}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The FREM package the fit was made on. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{fit_result}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit-result}). Required. The \verb{mantra fit} result}
 
 \item{uncertainty}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--uncertainty}). A \verb{mantra uncertainty} report of the fit, in place of the fit's own}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). A \code{mantra.frem-report-request/v1alpha1} document: more subsets, contrast values, and \code{retain_draws} to keep every contrast's value at each draw as an artifact}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). A \code{mantra.frem-report-request/v1alpha1} document: more subsets, contrast values, and \code{retain_draws} to keep every contrast's value at each draw as an artifact. Reads \code{frem-report-request} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 

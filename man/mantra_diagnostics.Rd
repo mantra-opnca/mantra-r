@@ -26,9 +26,9 @@ mantra_diagnostics(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
 
@@ -40,13 +40,13 @@ mantra_diagnostics(
 
 \item{disable_shash}{\code{TRUE} or \code{FALSE} (\code{--disable-shash}). CLI default \code{false}.}
 
-\item{occasion_diagnostics_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--occasion-diagnostics-request}). Occasion-level kappa shrinkage diagnostics request (issue #52 Stage 4). Only consulted when the model declares an occasion-level random-effect block; ignored otherwise. Defaults to \code{KappaShrinkageCandidate::default_candidates()} (every candidate except the expensive \code{geometry_first}) with no per-subject detail when omitted}
+\item{occasion_diagnostics_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--occasion-diagnostics-request}). Occasion-level kappa shrinkage diagnostics request (issue #52 Stage 4). Only consulted when the model declares an occasion-level random-effect block; ignored otherwise. Defaults to \code{KappaShrinkageCandidate::default_candidates()} (every candidate except the expensive \code{geometry_first}) with no per-subject detail when omitted. Reads \code{occasion-diagnostics-request} (\code{mantra_document_show()}).}
 
-\item{group_diagnostics_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--group-diagnostics-request}). Group-level kappa shrinkage diagnostics request (issue #81 axis 1 item C, phase C-xv). Only consulted when the model declares a group-level block and no occasion- level block; ignored otherwise. Defaults to \code{GroupKappaShrinkageCandidate::default_candidates()} with no per-group detail}
+\item{group_diagnostics_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--group-diagnostics-request}). Group-level kappa shrinkage diagnostics request (issue #81 axis 1 item C, phase C-xv). Only consulted when the model declares a group-level block and no occasion- level block; ignored otherwise. Defaults to \code{GroupKappaShrinkageCandidate::default_candidates()} with no per-group detail. Reads \code{group-diagnostics-request} (\code{mantra_document_show()}).}
 
-\item{group_occasion_diagnostics_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--group-occasion-diagnostics-request}). Group+occasion(+period) kappa shrinkage diagnostics request (issue #81 axis 1 item C, phase C-xv). Only consulted when the model declares both a group-level and an occasion-level block; ignored otherwise}
+\item{group_occasion_diagnostics_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--group-occasion-diagnostics-request}). Group+occasion(+period) kappa shrinkage diagnostics request (issue #81 axis 1 item C, phase C-xv). Only consulted when the model declares both a group-level and an occasion-level block; ignored otherwise. Reads \code{group-occasion-diagnostics-request} (\code{mantra_document_show()}).}
 
-\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Simulate}'s own doc comment}
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Simulate}'s own doc comment. Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 

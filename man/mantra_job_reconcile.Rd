@@ -24,7 +24,7 @@ mantra_job_reconcile(
 
 \item{reason}{A string (\code{--reason}).}
 
-\item{profile}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--profile}). The execution profile, where it is not the one the job was submitted with}
+\item{profile}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--profile}). The execution profile, where it is not the one the job was submitted with. Reads \code{execution-profile} (\code{mantra_document_show()}).}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

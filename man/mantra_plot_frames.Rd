@@ -18,7 +18,7 @@ mantra_plot_frames(
 )
 }
 \arguments{
-\item{spec}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. A \code{mantra.plot-spec} figure with a frame axis}
+\item{spec}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. A \code{mantra.plot-spec} figure with a frame axis. Reads \code{plot-spec} (\code{mantra_document_show()}).}
 
 \item{format}{A string (\code{--format}). Required. One of \code{svg}, \code{png}, \code{html}.}
 

@@ -28,7 +28,7 @@ mantra_plot_random_effects(
 
 \item{covariate}{A string (\code{--covariate}). The declared covariate of \verb{--view covariate}}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--events}). The event document the covariate is read from (default: the bundle's events)}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--events}). The event document the covariate is read from (default: the bundle's events). Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{standardized}{\code{TRUE} or \code{FALSE} (\code{--standardized}). CLI default \code{false}. Each estimate over its prior SD (the QQ view always is)}
 

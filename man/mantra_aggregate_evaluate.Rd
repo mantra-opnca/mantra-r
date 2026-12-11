@@ -28,13 +28,13 @@ mantra_aggregate_evaluate(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The individual-level model package}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The individual-level model package. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The events: each arm a subject with \code{aggregate_observation} records and a declared sample size, each individual a subject with ordinary observations}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The events: each arm a subject with \code{aggregate_observation} records and a declared sample size, each individual a subject with ordinary observations. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{population}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--population}). Required. The \code{mantra.population-description/v1alpha1}: each arm's covariate law}
+\item{population}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--population}). Required. The \code{mantra.population-description/v1alpha1}: each arm's covariate law. Reads \code{population-description} (\code{mantra_document_show()}).}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. The \code{mantra.aggregation-request/v1alpha1}: the method, its budget and the rules}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. The \code{mantra.aggregation-request/v1alpha1}: the method, its budget and the rules. Reads \code{aggregation-request} (\code{mantra_document_show()}).}
 
 \item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}.}
 

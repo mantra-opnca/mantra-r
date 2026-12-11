@@ -16,7 +16,7 @@ mantra_propose_effect_folds(
 )
 }
 \arguments{
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{folds}{A whole number (\code{--folds}). Required.}
 

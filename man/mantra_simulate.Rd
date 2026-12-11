@@ -36,15 +36,15 @@ mantra_simulate(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{replicates}{A whole number (\code{--replicates}). CLI default \code{1}.}
 
 \item{seed}{A whole number (\code{--seed}).}
 
-\item{segmentation_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--segmentation-request}). The segmentation request of a model with an \code{inferred_occasion} block (issue #293): each replicate's subject draws its segmentation from its prior over the segmentations the request admits on its design, recorded in the report's \code{segmentations}. Required to simulate such a model stochastically; refused for every other}
+\item{segmentation_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--segmentation-request}). The segmentation request of a model with an \code{inferred_occasion} block (issue #293): each replicate's subject draws its segmentation from its prior over the segmentations the request admits on its design, recorded in the report's \code{segmentations}. Required to simulate such a model stochastically; refused for every other. Reads \code{segmentation-request} (\code{mantra_document_show()}).}
 
 \item{with_variability}{\code{TRUE} or \code{FALSE} (\code{--with-variability}). CLI default \code{false}.}
 
@@ -68,7 +68,7 @@ mantra_simulate(
 
 \item{guard_reads}{A string (\code{--guard-reads}). What a model event rule's guard reads of an endpoint it assesses (issue #326): its \code{prediction} (the default, as evaluation and fitting read it) or, in simulation only, its \code{measured} value, the prediction with a residual draw (the draw of the subject's own record at that instant where it has one, so the guard and the record read one draw). A stochastic simulation only}
 
-\item{supplied_draws}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--supplied-draws}). Draws to simulate with (\code{mantra.simulation-draws/v1alpha1}, issue #326): per subject, the random effects in place of a draw and residual draws at \verb{(time, endpoint)}, \code{standardized} or \code{measured}, which replace the draw of the record (and guard) there. One replicate. Recorded in a bundle as its own artifact}
+\item{supplied_draws}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--supplied-draws}). Draws to simulate with (\code{mantra.simulation-draws/v1alpha1}, issue #326): per subject, the random effects in place of a draw and residual draws at \verb{(time, endpoint)}, \code{standardized} or \code{measured}, which replace the draw of the record (and guard) there. One replicate. Recorded in a bundle as its own artifact. Reads \code{simulation-draws} (\code{mantra_document_show()}).}
 
 \item{posterior_sample}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--posterior-sample}). Simulate at the retained draws of a posterior sample (issue #304): a \verb{mantra fit} run bundle of \code{nuts} or \code{metropolis-gibbs}, or a stage result, its draws inline or in the artifact beside it, read under the digest the result records. One replicate per draw the thinning rule selects (\code{--replicates} is not read); every chart coordinate is the draw's, under the sample's held request. The report names the sample, its qualification and each replicate's draw}
 
@@ -78,7 +78,7 @@ mantra_simulate(
 
 \item{posterior_thin}{A whole number (\code{--posterior-thin}). Every K-th retained draw of each chain, from its first (default 1)}
 
-\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Fit}'s own doc comment. \code{simulate}/\code{evaluate-population}/ \code{diagnostics} are the entry points a held-\emph{zero} (deterministic) Omega group actually reaches — unlike \code{fit}, which rejects it — so this is where that boundary case is exercised from the CLI}
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Fit}'s own doc comment. \code{simulate}/\code{evaluate-population}/ \code{diagnostics} are the entry points a held-\emph{zero} (deterministic) Omega group actually reaches — unlike \code{fit}, which rejects it — so this is where that boundary case is exercised from the CLI. Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 

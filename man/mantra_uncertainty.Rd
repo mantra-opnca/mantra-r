@@ -22,13 +22,13 @@ mantra_uncertainty(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{fit_result}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit-result}). Required.}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}).}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Reads \code{parameter-uncertainty-request}, \code{occasion-parameter-uncertainty-request}, \code{group-parameter-uncertainty-request}, \code{group-occasion-parameter-uncertainty-request} (\code{mantra_document_show()}).}
 
 \item{draws}{A integer, or \code{TRUE} for the bare flag (\code{--draws}). Draw this many parameter samples; the flag alone draws 1000}
 

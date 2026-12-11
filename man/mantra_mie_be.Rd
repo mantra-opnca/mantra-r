@@ -31,15 +31,15 @@ mantra_mie_be(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The observed study the fit was run on}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The observed study the fit was run on. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.mie-bioequivalence-request/v1alpha1}}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.mie-bioequivalence-request/v1alpha1}. Reads \code{mie-bioequivalence-request} (\code{mantra_document_show()}).}
 
 \item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). Required. The fit: a fit result (\code{estimates.json}) or a fit's run bundle, of \code{model}}
 
-\item{scenario}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--scenario}). Required. The counterfactual template: the events of one or more single-period virtual subjects carrying the formulation, period and sequence records the analysis sets}
+\item{scenario}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--scenario}). Required. The counterfactual template: the events of one or more single-period virtual subjects carrying the formulation, period and sequence records the analysis sets. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}.}
 

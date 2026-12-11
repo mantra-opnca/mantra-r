@@ -19,17 +19,17 @@ mantra_vpc(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{simulation}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--simulation}). Required. The simulation of the fitted model on these events: a report or a run bundle, with or without parameter uncertainty}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. The \code{mantra.vpc-request/v1alpha1}}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). Required. The \code{mantra.vpc-request/v1alpha1}. Reads \code{vpc-request}, \code{categorical-vpc-request}, \code{survival-vpc-request}, \code{derived-metric-vpc-request} (\code{mantra_document_show()}).}
 
 \item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). The fit the simulation is of: a fit result (\code{estimates.json}) or a fit's run bundle. Without it the simulation must be of the package as given}
 
-\item{reference_events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--reference-events}). A reference-corrected check's reference dataset, record-matched to the events}
+\item{reference_events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--reference-events}). A reference-corrected check's reference dataset, record-matched to the events. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{reference_simulation}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--reference-simulation}). A simulation of the fitted model on the reference dataset (the variability correction)}
 

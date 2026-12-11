@@ -15,9 +15,9 @@ mantra_model_review(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--events}). A canonical event document to read the model's data against}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--events}). A canonical event document to read the model's data against. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{evaluate}{\code{TRUE} or \code{FALSE} (\code{--evaluate}). CLI default \code{false}. With \code{--events}: evaluate the model on them (random effects at zero, no residual)}
 

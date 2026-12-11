@@ -27,7 +27,7 @@ mantra_plot_observations(
 )
 }
 \arguments{
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. An event document or a run bundle directory}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. An event document or a run bundle directory. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{subject}{A string (several allowed) (\code{--subject}). The subject drawn; with \verb{--curve-source trace}, repeat it to declare a set}
 

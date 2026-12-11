@@ -29,9 +29,9 @@ mantra_evaluate_population(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
 
@@ -41,7 +41,7 @@ mantra_evaluate_population(
 
 \item{identifiability_threshold}{A number (\code{--identifiability-threshold}). CLI default \code{0.01}.}
 
-\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Simulate}'s own doc comment}
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: see \code{Command::Simulate}'s own doc comment. Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
 
 \item{population_objective}{A string (\code{--population-objective}). CLI default \code{marginal-integral}. One of \code{marginal-integral}, \code{first-order-gaussian-continuous}, \code{first-order-conditional-gaussian-continuous}, \code{prior-moment-gaussian-continuous}. The population objective to evaluate (issues #305, #222): \code{marginal-integral} (the conditional modes and \code{LaplaceContinuous} objective, the default), \code{first-order-gaussian-continuous} (the Gaussian law linearized at eta = 0) or \code{first-order-conditional-gaussian-continuous} (linearized at each subject's conditional mode) or \code{prior-moment-gaussian-continuous} (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; research pilot, issue #222): the law's value, exact score and Fisher information, reported as \code{mantra.first-order-evaluation}}
 

@@ -17,13 +17,13 @@ mantra_compose_stage(
 )
 }
 \arguments{
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{composition-stage} (\code{mantra_document_show()}).}
 
-\item{composition}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--composition}). Required.}
+\item{composition}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--composition}). Required. Reads \code{model-composition} (\code{mantra_document_show()}).}
 
 \item{children}{\code{NAMESPACE=PATH} strings, or a named vector (several allowed) (\code{--child}). Required.}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--events}). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--events}). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{out_dir}{A path the command writes (\code{--out-dir}). Required.}
 

@@ -17,11 +17,11 @@ mantra_imm(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{imm_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--imm-request}). Required. A \code{mantra.imm-request/v1alpha1} document}
+\item{imm_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--imm-request}). Required. A \code{mantra.imm-request/v1alpha1} document. Reads \code{imm-request} (\code{mantra_document_show()}).}
 
 \item{support_distribution}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--support-distribution}). Required. The NPAG stage result whose support the filter runs over; its digest must be the request's \code{support_digest}}
 

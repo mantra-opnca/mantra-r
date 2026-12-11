@@ -15,7 +15,7 @@ mantra_plot_model_map(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. A model package, or a model map document it was projected to: a map (\code{mantra.model-map/v1alpha2}, or \code{v1alpha1} migrated on reading) or its flat tables (\code{mantra.model-map-tables/v1alpha2} or \code{v1alpha1})}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. A model package, or a model map document it was projected to: a map (\code{mantra.model-map/v1alpha2}, or \code{v1alpha1} migrated on reading) or its flat tables (\code{mantra.model-map-tables/v1alpha2} or \code{v1alpha1}). Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{tile_columns}{A whole number (\code{--tile-columns}). Columns per tile; the whole matrix where absent}
 

@@ -16,7 +16,7 @@ mantra_compose(
 )
 }
 \arguments{
-\item{composition}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{composition}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-composition} (\code{mantra_document_show()}).}
 
 \item{children}{\code{NAMESPACE=PATH} strings, or a named vector (several allowed) (\code{--child}). Required.}
 

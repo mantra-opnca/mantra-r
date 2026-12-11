@@ -13,7 +13,7 @@ mantra_model_status(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{format}{A string (\code{--format}). CLI default \code{json}. One of \code{json}, \code{text}.}
 

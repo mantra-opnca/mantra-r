@@ -16,7 +16,7 @@ mantra_plot_nca_check(
 )
 }
 \arguments{
-\item{source}{A path, or a data frame (written as CSV) (positional). Required. A \code{mantra.nca-check-summary/v1alpha1}}
+\item{source}{A path, or a data frame (written as CSV) (positional). Required. A \code{mantra.nca-check-summary/v1alpha1}. Reads \code{nca-check-summary} (\code{mantra_document_show()}).}
 
 \item{view}{A string (\code{--view}). CLI default \code{statistics}. One of \code{statistics}, \code{percentiles}.}
 

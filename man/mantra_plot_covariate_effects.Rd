@@ -35,7 +35,7 @@ mantra_plot_covariate_effects(
 
 \item{covariate}{A string (\code{--covariate}). \verb{--view profile}: the continuous covariate}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--events}). \verb{--view profile}: the events the observed range of the covariate is read from, where the source is a file; a bundle's own are read from it}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--events}). \verb{--view profile}: the events the observed range of the covariate is read from, where the source is a file; a bundle's own are read from it. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{parameters}{A string (several allowed) (\code{--parameter}). Only these parameters (default: every parameter the sources report)}
 

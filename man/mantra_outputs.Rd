@@ -19,17 +19,17 @@ mantra_outputs(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{output-trace-request} (\code{mantra_document_show()}).}
 
 \item{evaluation}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--evaluation}).}
 
 \item{threads}{A whole number (\code{--threads}).}
 
-\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}).}
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
 
 \item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). Issue #327: evaluate the request at the fitted model of a single-level fit (a fit result or its verified run bundle, fitted from MODEL), with that fit's own conditional modes as the \code{conditional_modes} context and its held set; nothing is refitted. The report names the fit in \code{provenance.fit}}
 

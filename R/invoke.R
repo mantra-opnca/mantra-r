@@ -105,6 +105,12 @@ materialize <- function(value, id, scratch) {
   if (inherits(value, "mantra_model")) {
     return(value$path)
   }
+  # A document draft (issue #384) is its path where a draft is read, and elsewhere the document
+  # exported through the check gate.
+  if (inherits(value, "mantra_document")) {
+    if (identical(id, "draft")) return(value$draft)
+    return(export_document(value, scratch))
+  }
   if (is.data.frame(value)) {
     path <- tempfile(fileext = ".csv")
     utils::write.csv(value, path, row.names = FALSE, na = "")
@@ -321,6 +327,11 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
     command = command,
     argv = args[-1]
   )
+  # A document edit (issue #384) is the draft it wrote: it passes on to the next edit as
+  # `draft`, and to a command that reads the document, exported through the gate.
+  if (identical(report$schema_version, document_edit_schema)) {
+    class(report) <- c("mantra_document", class(report))
+  }
   # An edit that wrote a package is the package: it passes as `model` to every command and on
   # to the next edit (`mantra_model_new(...) |> mantra_model_add_parameter(...)`).
   if (identical(kind, "model") && !is.null(report$output)) {

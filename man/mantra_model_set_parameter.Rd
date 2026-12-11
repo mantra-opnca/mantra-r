@@ -23,7 +23,7 @@ mantra_model_set_parameter(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The model package to edit; rewritten in place unless \code{--output} names another path}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The model package to edit; rewritten in place unless \code{--output} names another path. Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{id}{A string (positional). Required.}
 

@@ -23,7 +23,7 @@ mantra_plot_render(
 )
 }
 \arguments{
-\item{spec}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. A \code{mantra.plot-spec} figure (v1alpha2, or v1alpha1 migrated on reading)}
+\item{spec}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. A \code{mantra.plot-spec} figure (v1alpha2, or v1alpha1 migrated on reading). Reads \code{plot-spec} (\code{mantra_document_show()}).}
 
 \item{format}{A string (\code{--format}). Required. One of \code{svg}, \code{png}, \code{html}.}
 

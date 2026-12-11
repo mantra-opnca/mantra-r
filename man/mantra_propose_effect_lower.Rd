@@ -19,7 +19,7 @@ mantra_propose_effect_lower(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The package to lower into}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The package to lower into. Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{proposal}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
 
@@ -31,7 +31,7 @@ mantra_propose_effect_lower(
 
 \item{operations}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--operations}). Where the operations are written, as \verb{mantra model apply --op} reads them}
 
-\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Where the held-parameter request a fit of the lowered model needs is written: the reference and scale of an input with a unit are parameters in that unit, held at their declared values. Required where the lowering adds one}
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Where the held-parameter request a fit of the lowered model needs is written: the reference and scale of an input with a unit are parameters in that unit, held at their declared values. Required where the lowering adds one. Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 

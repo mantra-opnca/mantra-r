@@ -17,7 +17,7 @@ mantra_model_show(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{format}{A string (\code{--format}). CLI default \code{text}. One of \code{text}, \code{json}, \code{tables}. \code{tables} (with \verb{--view map}) prints the map as flat tables of rows, one per node, relation, omission, detail, read and annotation (\code{mantra.model-map-tables/v1alpha2})}
 

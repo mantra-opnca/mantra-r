@@ -17,7 +17,7 @@ mantra_project_add_theme(
 )
 }
 \arguments{
-\item{theme}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). A theme file; or \code{--base}}
+\item{theme}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). A theme file; or \code{--base}. Reads \code{plot-theme} (\code{mantra_document_show()}).}
 
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
 

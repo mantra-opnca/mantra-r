@@ -21,7 +21,7 @@ mantra_job_retrieve(
 
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}).}
 
-\item{profile}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--profile}).}
+\item{profile}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--profile}). Reads \code{execution-profile} (\code{mantra_document_show()}).}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 

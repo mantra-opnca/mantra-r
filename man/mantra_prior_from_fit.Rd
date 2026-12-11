@@ -28,7 +28,7 @@ mantra_prior_from_fit(
 \arguments{
 \item{bundle}{A path the command writes (positional). A run bundle directory written by \verb{mantra fit} with its uncertainty; or omit and give \code{--project} and \code{--attempt}}
 
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--model}). Required. The model package the prior will be read with}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--model}). Required. The model package the prior will be read with. Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{transport}{A string (\code{--transport}). Required. One of \code{chart}, \code{natural}. \code{chart} (the report's coordinate covariance, a chart-measure Gaussian) or \code{natural} (the delta-method natural covariance, a lossy re-expression)}
 
@@ -38,7 +38,7 @@ mantra_prior_from_fit(
 
 \item{attempt}{A string (\code{--attempt}).}
 
-\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). A held-parameter request, as the fit that reads the prior will declare it}
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). A held-parameter request, as the fit that reads the prior will declare it. Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
 
 \item{map}{A string (several allowed) (\code{--map}). \code{SOURCE=TARGET}, one per fixed-effect or residual parameter carried}
 

@@ -30,11 +30,11 @@ mantra_benchmark_fit(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required.}
+\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The bound events; for a synthetic request, the design template (doses, sampling times, covariates), never a source of observations}
+\item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The bound events; for a synthetic request, the design template (doses, sampling times, covariates), never a source of observations. Reads \code{events} (\code{mantra_document_show()}).}
 
-\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.fit-benchmark-request/v1alpha1} document}
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.fit-benchmark-request/v1alpha1} document. Reads \code{fit-benchmark-request} (\code{mantra_document_show()}).}
 
 \item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
 
@@ -62,9 +62,9 @@ mantra_benchmark_fit(
 
 \item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}.}
 
-\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). The parameters the fit holds (\code{mantra.held-parameter-request/v1alpha1})}
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). The parameters the fit holds (\code{mantra.held-parameter-request/v1alpha1}). Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
 
-\item{start_package}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--start-package}). A start package for a synthetic request whose \code{start.source} is \code{package}}
+\item{start_package}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--start-package}). A start package for a synthetic request whose \code{start.source} is \code{package}. Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}). Where the report is written; without it the report is the JSON on stdout. With it, a concise table is printed on stdout beside the file}
 

@@ -28,7 +28,7 @@ mantra_model_add_parameter(
 
 \item{id}{A string (positional). Required.}
 
-\item{value}{A number (positional). Required.}
+\item{value}{A number (positional). Required. The value; a negative one is read as a number (\code{-0.7}), never a flag}
 
 \item{unit}{A string (\code{--unit}). Required. The unit symbol (\code{L/h}; \code{1} for a dimensionless parameter)}
 

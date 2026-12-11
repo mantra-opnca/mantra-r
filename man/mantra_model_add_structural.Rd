@@ -33,7 +33,7 @@ mantra_model_add_structural(
 
 \item{id}{A string (positional). Required.}
 
-\item{value}{A number (positional). Required.}
+\item{value}{A number (positional). Required. The value; a negative one (a \code{real} domain) is read as a number, never a flag}
 
 \item{unit}{A string (\code{--unit}). Required.}
 

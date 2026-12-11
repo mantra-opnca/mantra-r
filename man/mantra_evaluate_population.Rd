@@ -17,6 +17,7 @@ mantra_evaluate_population(
   prior_moment_nodes = NULL,
   agq_nodes = NULL,
   agq_grid_factor = NULL,
+  agq_anchor = NULL,
   max_quadrature_points = NULL,
   expected_curvature = FALSE,
   output = NULL,
@@ -51,6 +52,8 @@ mantra_evaluate_population(
 \item{agq_nodes}{A whole number (\code{--agq-nodes}). Adaptive Gauss-Hermite nodes per random-effect dimension: fit \code{AdaptiveGaussHermiteContinuous} (\code{n^q} nodes per subject, centred at each subject's conditional mode and scaled by its exact conditional Hessian) instead of \code{LaplaceContinuous}. \code{1} is the Laplace objective itself. Plain single-level subject random effects only}
 
 \item{agq_grid_factor}{A string (\code{--agq-grid-factor}). One of \code{lower-cholesky-of-inverse}, \code{inverse-transpose-cholesky}. The factor \code{A} with \verb{A A^T = H^-1} that scales the adaptive grid (default \code{lower-cholesky-of-inverse}; \code{inverse-transpose-cholesky} is \code{L_H^-T}, the convention of FeRx). A tensor grid is not rotation-invariant, so the two give different finite-\code{n} objectives; compare objective values and likelihood-ratio statistics only at the same node count, factor and random-effect order. Requires \code{--agq-nodes} of at least 2}
+
+\item{agq_anchor}{A string (\code{--agq-anchor}). One of \code{conditional-hessian}, \code{prior-floored}. The matrix the grid factor is taken of (default \code{conditional-hessian}). \code{prior-floored} raises every eigenvalue of the prior-whitened conditional Hessian below one to one, so the grid is never wider than the random-effect prior along any direction; it is the default grid, bit for bit, for every subject whose observation term is convex at its mode, and differs only where the conditional-Hessian audit reads an eigenvalue below one (a mode near a fold, where the Hessian-scaled grid overstates the subject's likelihood). A different finite-\code{n} objective: compare values only at the same anchor. Requires \code{--agq-nodes}}
 
 \item{max_quadrature_points}{A whole number (\code{--max-quadrature-points}). Refuse an adaptive grid larger than this many nodes per subject (default 100000). A refusal guard only: it never reduces the requested node count}
 

@@ -29,7 +29,7 @@ mantra_model_set_covariance(
 
 \item{column}{A string (positional). Required.}
 
-\item{value}{A number (positional). The covariance. Exactly one of VALUE and \code{--correlation} is given}
+\item{value}{A number (positional). The covariance (a negative one is read as a number). Exactly one of VALUE and \code{--correlation} is given}
 
 \item{output}{A path the command writes (\code{--output}). Write the edited package here and leave MODEL as it is}
 

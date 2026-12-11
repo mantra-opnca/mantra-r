@@ -10,6 +10,7 @@ mantra_laplace_adequacy(
   exclude_zero_variance_records = FALSE,
   agq_nodes = NULL,
   agq_grid_factor = NULL,
+  agq_anchor = NULL,
   threads = NULL,
   capture_failures = FALSE,
   output = NULL,
@@ -28,6 +29,8 @@ mantra_laplace_adequacy(
 \item{agq_nodes}{A whole number (\code{--agq-nodes}). Also evaluate an \code{N}-node adaptive Gauss-Hermite grid and report the measured \code{ln(L_N / L_1)} beside each prediction (\code{N >= 2})}
 
 \item{agq_grid_factor}{A string (\code{--agq-grid-factor}). One of \code{lower-cholesky-of-inverse}, \code{inverse-transpose-cholesky}. The grid factor of the measured grid (see \code{fit --agq-grid-factor}); the prediction itself does not depend on it}
+
+\item{agq_anchor}{A string (\code{--agq-anchor}). One of \code{conditional-hessian}, \code{prior-floored}. The anchor of the measured grid (see \code{fit --agq-anchor})}
 
 \item{threads}{A whole number (\code{--threads}).}
 

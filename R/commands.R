@@ -9222,6 +9222,49 @@ mantra_aggregate_simulate <- function(
   )
 }
 
+#' Compile a QSP protocol, its measurements and a calibration request into one event document
+#'
+#' Runs `mantra qsp compile` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Compile the model, protocol, measurements and request into one event document, one subject per experiment and replicate (`events.json`), and the compilation report (`compilation.json`, `mantra.qsp-compilation/v1alpha1`): every subject, every record's origin, the conditions and the digests. Every refusal is by name
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package: `mantra.model-package/v1alpha5` with no random effect. Reads `model-package` (`mantra_document_show()`).
+#' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`: conditions, experiments, interventions. Reads `qsp-protocol` (`mantra_document_show()`).
+#' @param out_dir A path the command writes (`--out-dir`). Required. The directory to write `events.json` and `compilation.json` to
+#' @param measurements A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--measurements`). The `mantra.qsp-measurements/v1alpha1` taken under the protocol. Reads `qsp-measurements` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). The `mantra.qsp-calibration-request/v1alpha1`. Reads `qsp-calibration-request` (`mantra_document_show()`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_qsp_compile`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"qsp compile"`.
+#' @export
+mantra_qsp_compile <- function(
+    model,
+    protocol,
+    out_dir,
+    measurements = NULL,
+    request = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("qsp compile",
+    list(
+    model = model,
+    protocol = protocol,
+    out_dir = out_dir,
+    measurements = measurements,
+    request = request
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Check a model-discrimination request against two models and the events (research)
 #'
 #' Runs `mantra discriminate check` in process: the CLI's own parser and command, so the report

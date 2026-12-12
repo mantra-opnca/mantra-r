@@ -1334,6 +1334,7 @@ dependencies = [
  "mantra-postre",
  "mantra-predictive-check",
  "mantra-project",
+ "mantra-qsp",
  "mantra-screening",
  "mantra-tuning",
  "mantra-types",
@@ -1784,6 +1785,22 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_json_canonicalizer",
+ "sha2",
+]
+
+[[package]]
+name = "mantra-qsp"
+version = "0.1.0"
+dependencies = [
+ "mantra-data",
+ "mantra-engine",
+ "mantra-exec",
+ "mantra-fit",
+ "mantra-model",
+ "mantra-types",
+ "schemars",
+ "serde",
+ "serde_json",
  "sha2",
 ]
 

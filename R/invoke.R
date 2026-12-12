@@ -268,8 +268,8 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
   scratch$paths <- character()
   on.exit(unlink(scratch$paths), add = TRUE)
 
-  # The report goes to `--output`, so it is the file the CLI writes. `compose` and
-  # `compose-stage` write to the places they are given, and an editing arm of `mantra model`
+  # The report goes to `--output`, so it is the file the CLI writes. `compose`, `compose-stage`
+  # and `qsp compile` write to the places they are given, and an editing arm of `mantra model`
   # writes the package there (in place when absent) and prints its report.
   # `[[` matches names exactly: `values$output` would read `output_dir` where there is no `output`.
   kind <- command_result_kind(command)
@@ -280,6 +280,7 @@ mantra_run <- function(command, values = list(), solver = NULL, solver_telemetry
     values[["output"]] <- report_path
   }
   if (command == "compose-stage") report_path <- file.path(values[["out_dir"]], "stage.json")
+  if (command == "qsp compile") report_path <- file.path(values[["out_dir"]], "compilation.json")
 
   status <- progress_plan(progress)
   args <- c(

@@ -77,7 +77,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Fit the protocol's calibration experiments under \code{DeterministicMechanisticLikelihood} (\code{mantra.qsp-fit-result/v1alpha1}): the existing fit of the compiled pair, unchanged, with its parameter uncertainty and a ledger of every experiment and endpoint. A trial at which an experiment fails is refused; where one fails at the start no fit runs, the result names every failed experiment with no total, and the command exits with a failure
+Fit the protocol's calibration experiments under the request's objective (\code{mantra.qsp-fit-result/v1alpha1}) with a ledger of every experiment and endpoint: \code{DeterministicMechanisticLikelihood} by the existing fit of the compiled pair, unchanged, with its parameter uncertainty; \code{WeightedResidualCost} by its own trust region, with the uncertainty its weights' declared meaning supports. A trial at which an experiment fails is refused; where one fails at the start no fit runs, the result names every failed experiment with no total, and the command exits with a failure
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"qsp fit"}.

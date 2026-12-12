@@ -118,6 +118,7 @@ titles <- c(
   "aggregate fit" = "Fit a model to arm means and individual records by the nested aggregate objective (research)",
   "aggregate simulate" = "Simulate arm means and individual records from a population description (research)",
   "qsp compile" = "Compile a QSP protocol, its measurements and a calibration request into one event document",
+  "qsp simulate" = "Simulate each experiment of a QSP protocol at its output times",
   "discriminate check" = "Check a model-discrimination request against two models and the events (research)",
   "discriminate apply" = "Judge one observed dataset between two models by the request's rule (research)",
   "discriminate study" = "Simulate and refit a model pair's operating characteristics (research)",

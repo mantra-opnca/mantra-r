@@ -29,7 +29,7 @@ mantra_qsp_simulate(
 \arguments{
 \item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The model package: \code{mantra.model-package/v1alpha5} with no random effect. Reads \code{model-package} (\code{mantra_document_show()}).}
 
-\item{protocol}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.qsp-protocol/v1alpha1}}
+\item{protocol}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.qsp-protocol/v1alpha1}. Reads \code{qsp-protocol} (\code{mantra_document_show()}).}
 
 \item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}.}
 

@@ -2,7 +2,7 @@
 % Please edit documentation in R/commands.R
 \name{mantra_qsp_fit}
 \alias{mantra_qsp_fit}
-\title{Fit a QSP protocol's calibration experiments under DeterministicMechanisticLikelihood}
+\title{Fit a QSP protocol's calibration experiments under its declared objective}
 \usage{
 mantra_qsp_fit(
   model,

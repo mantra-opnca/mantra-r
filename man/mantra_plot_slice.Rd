@@ -39,7 +39,7 @@ mantra_plot_slice(
 )
 }
 \arguments{
-\item{source}{A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with \code{--points}), or a geometry report with profile probes (or a run bundle holding one)}
+\item{source}{A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with \code{--points}), a \verb{mantra qsp profile} result (with \code{--points}), or a geometry report with profile probes (or a run bundle holding one)}
 
 \item{points}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--points}). The exploration's point table (\code{points.ndjson}), where SOURCE is its report}
 

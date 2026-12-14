@@ -11606,7 +11606,7 @@ mantra_plot_comparison <- function(
 #'
 #' The objective along declared directions: a surface exploration's tensor-grid slice (a curve over one coordinate, held or profiled, a surface over two), or a geometry report's profile probes along its weak eigendirections beside their quadratic prediction
 #'
-#' @param source A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with `--points`), or a geometry report with profile probes (or a run bundle holding one)
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with `--points`), a `mantra qsp profile` result (with `--points`), or a geometry report with profile probes (or a run bundle holding one)
 #' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). The exploration's point table (`points.ndjson`), where SOURCE is its report
 #' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. A geometry report's directions in a panel each, or overlaid in their own colours
 #' @param view A string (`--view`). CLI default `tiles`. One of `tiles`, `contours`, `filled-contours`, `tiles-contours`, `gradient-contours`. How a surface over two coordinates is drawn: tiles, or a contour view of its complete tensor grid (`docs/plotting.md`, "Contour and field views")

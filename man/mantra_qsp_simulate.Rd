@@ -2,7 +2,7 @@
 % Please edit documentation in R/commands.R
 \name{mantra_qsp_simulate}
 \alias{mantra_qsp_simulate}
-\title{Simulate each experiment of a QSP protocol at its output times}
+\title{Simulate each experiment of a QSP protocol at its output times, or a fit's residual and trajectory view}
 \usage{
 mantra_qsp_simulate(
   model,
@@ -20,6 +20,12 @@ mantra_qsp_simulate(
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
   grid = NULL,
+  fit = NULL,
+  measurements = NULL,
+  request = NULL,
+  band_level = NULL,
+  band_draws = NULL,
+  seed = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -57,6 +63,18 @@ mantra_qsp_simulate(
 
 \item{grid}{A whole number (\code{--grid}). Add this many evenly spaced times, from each experiment's state start to its last declared output time, to every requested output}
 
+\item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). A \code{mantra.qsp-fit-result/v1alpha1} of this model, protocol, measurements and request}
+
+\item{measurements}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--measurements}). The \code{mantra.qsp-measurements/v1alpha1} the fit read. Reads \code{qsp-measurements} (\code{mantra_document_show()}).}
+
+\item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--request}). The \code{mantra.qsp-calibration-request/v1alpha1} the fit ran under. Reads \code{qsp-calibration-request} (\code{mantra_document_show()}).}
+
+\item{band_level}{A number (\code{--band-level}). The central probability of each record's prediction band. Under \code{DeterministicMechanisticLikelihood} it is read from keyed draws of the endpoint's residual law; under \code{WeightedResidualCost} only with \code{known_inverse_variance} weights, in closed form, and refused otherwise}
+
+\item{band_draws}{A whole number (\code{--band-draws}). CLI default \code{2000}. Draws per record for a band under the likelihood objective}
+
+\item{seed}{A whole number (\code{--seed}). CLI default \code{329}. The seed of those draws}
+
 \item{output}{A path the command writes (\code{--output}).}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
@@ -74,7 +92,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Each experiment's requested endpoints at its declared output times under the package's values (\code{mantra.qsp-trajectories/v1alpha1}), residual-free: nothing is drawn. Both splits are simulated and labelled; an experiment that fails keeps its place with its failure
+Each experiment's requested endpoints at its declared output times under the package's values (\code{mantra.qsp-trajectories/v1alpha1}), residual-free: nothing is drawn. Both splits are simulated and labelled; an experiment that fails keeps its place with its failure. With \code{--fit} (and the \code{--measurements} and \code{--request} it was fitted from) the values are the fit's estimates, and every measured record is written with its prediction and residual, a validation experiment's labelled a held-out protocol prediction; \code{--band-level} adds each record's interval under the declared measurement law
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"qsp simulate"}.

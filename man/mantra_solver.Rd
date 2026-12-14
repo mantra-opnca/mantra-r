@@ -14,7 +14,9 @@ mantra_solver(
   guard_margin = NULL,
   generic_ode_atol = NULL,
   generic_ode_deriv_atol_factor = NULL,
-  generic_ode_state_atol = NULL
+  generic_ode_state_atol = NULL,
+  generic_ode_step_budget = NULL,
+  generic_ode_sensitivity_error_control = NULL
 )
 }
 \arguments{
@@ -37,6 +39,10 @@ mantra_solver(
 \item{generic_ode_deriv_atol_factor}{A number (\code{--generic-ode-deriv-atol-factor}). Factor applied to \code{--generic-ode-atol} for the derivative slots of the second- and higher-order \code{generic_ode} solves (issue #256, gate C); value slots keep the plain \code{atol}. Default \code{1e2} (derivative atol \code{1e-8} at the default \code{atol}). \code{1} reproduces the earlier behaviour bit for bit. Must be at least 1}
 
 \item{generic_ode_state_atol}{\code{STATE=ATOL} strings, or a named vector (several allowed) (\code{--generic-ode-state-atol}). Absolute tolerance of one named state of every \code{generic_ode} solve, in place of \code{--generic-ode-atol} for that state (issue #34), as \code{STATE=ATOL}; repeat for several. Its derivative slots take that times \code{--generic-ode-deriv-atol-factor}. A name that is not a state of the solved model is an error. For a state whose natural size is far from the others', such as a composite's PK amounts beside a PD response (\code{docs/model-composition.md})}
+
+\item{generic_ode_step_budget}{A whole number (\code{--generic-ode-step-budget}). The most steps one drive of a \code{generic_ode} integrator may take before the solve fails by name as \code{StepBudgetExceeded} (issue #414); also how many Newton failures one solve, and error-test failures one implicit step, may meet. Default \code{5000}. Must be at least 1. A trial point that exceeds it is refused and stays in the fit's trace}
+
+\item{generic_ode_sensitivity_error_control}{A string (\code{--generic-ode-sensitivity-error-control}). Whether the forward sensitivities of a first-order \code{generic_ode} solve take part in its step-size control (issue #414): \code{included} (the default) or \code{excluded}, which tests each step on the state alone and carries the sensitivities along those steps, as forward-mode differentiation through a solver does. Applies to the first-order solves of \code{bdf}, \code{esdirk34} and \code{tsit45}; the sensitivities' own accuracy is then not controlled}
 }
 \value{
 A \code{mantra_solver} list.

@@ -59,6 +59,8 @@ mantra_fit(
   output_trace_request = NULL,
   search_request = NULL,
   search_project = NULL,
+  trust_region_step = NULL,
+  trust_region_bounds = NULL,
   group_lasso_request = NULL,
   population_objective = NULL,
   first_order_information = NULL,
@@ -195,6 +197,10 @@ mantra_fit(
 \item{search_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--search-request}). Issue #306: a \code{mantra.global-search-request/v1alpha1} document, required by the global searches (\verb{--optimizer gage}, \code{cma-es} or \code{multistart}) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and \code{gage} and \code{cma-es} test no gradient; see \code{docs/global-start.md}. The bundle carries the request and every candidate (\code{search-archive.ndjson}). Reads \code{global-search-request} (\code{mantra_document_show()}).}
 
 \item{search_project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--search-project}). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit}
+
+\item{trust_region_step}{A string (\code{--trust-region-step}). CLI default \code{riemannian}. One of \code{riemannian}, \code{conventional}. Issue #413: the trust-region step \code{rtr} takes, on a plan of any latent structure but a segmented one. \code{riemannian} (the default) is rtr's own: the truncated conjugate-gradient solve in the fit's metric, unchanged bit for bit. \code{conventional} is Coleman and Li's interior trust region over a declared box of chart coordinates (\code{--trust-region-bounds}), in chart units, with fides's acceptance and radius rules; it stops on the scaled gradient, which vanishes at an optimum on a side. The result's optimizer names it (\verb{[trust_region=conventional]}), a coordinate the box holds at a side is named \code{estimate_at_declared_bound} and leaves the uncertainty unqualified, and every other optimizer refuses it by name. See \code{docs/conventional-trust-region.md}}
+
+\item{trust_region_bounds}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--trust-region-bounds}). Issue #413: the box and units of \verb{--trust-region-step conventional}, a JSON document \verb{\{"bounds": [...], "scales": [...]\}}: each bound a chart coordinate's label with an \code{absolute} or \code{offset} range (a population search's coordinate box), each scale the unit of an unbounded coordinate with none of its own. A coordinate not named is unbounded; absent, every coordinate is. A start not strictly inside is refused, never clipped. Reads \code{conventional-trust-region} (\code{mantra_document_show()}).}
 
 \item{group_lasso_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--group-lasso-request}). Issue #368: a group-LASSO request, required by \verb{--optimizer group-lasso} and refused for every other optimizer: groups of real-domain fixed effects, the penalty \code{lambda}, each group's weight (the root of its size unless given) and each parameter's unit. The fit minimizes \code{LaplaceContinuous} plus \verb{lambda sum_g w_g ||u_g theta_g||} on a single-level plan; its estimate is \verb{lasso(<objective>)}, recorded with the likelihood and the penalty apart, and is refused by every reader of a marginal fit (uncertainty, SIR, the score screen, PostRe's banks, information criteria). See \code{docs/group-lasso.md}. The bundle carries the request. Reads \code{group-lasso-request} (\code{mantra_document_show()}).}
 

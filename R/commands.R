@@ -16,6 +16,8 @@
 #' @param generic_ode_atol A number (`--generic-ode-atol`). Absolute error tolerance of every `generic_ode` solve. Default `1e-10`. Must be positive
 #' @param generic_ode_deriv_atol_factor A number (`--generic-ode-deriv-atol-factor`). Factor applied to `--generic-ode-atol` for the derivative slots of the second- and higher-order `generic_ode` solves (issue #256, gate C); value slots keep the plain `atol`. Default `1e2` (derivative atol `1e-8` at the default `atol`). `1` reproduces the earlier behaviour bit for bit. Must be at least 1
 #' @param generic_ode_state_atol `STATE=ATOL` strings, or a named vector (several allowed) (`--generic-ode-state-atol`). Absolute tolerance of one named state of every `generic_ode` solve, in place of `--generic-ode-atol` for that state (issue #34), as `STATE=ATOL`; repeat for several. Its derivative slots take that times `--generic-ode-deriv-atol-factor`. A name that is not a state of the solved model is an error. For a state whose natural size is far from the others', such as a composite's PK amounts beside a PD response (`docs/model-composition.md`)
+#' @param generic_ode_step_budget A whole number (`--generic-ode-step-budget`). The most steps one drive of a `generic_ode` integrator may take before the solve fails by name as `StepBudgetExceeded` (issue #414); also how many Newton failures one solve, and error-test failures one implicit step, may meet. Default `5000`. Must be at least 1. A trial point that exceeds it is refused and stays in the fit's trace
+#' @param generic_ode_sensitivity_error_control A string (`--generic-ode-sensitivity-error-control`). Whether the forward sensitivities of a first-order `generic_ode` solve take part in its step-size control (issue #414): `included` (the default) or `excluded`, which tests each step on the state alone and carries the sensitivities along those steps, as forward-mode differentiation through a solver does. Applies to the first-order solves of `bdf`, `esdirk34` and `tsit45`; the sensitivities' own accuracy is then not controlled
 #' @return A `mantra_solver` list.
 #' @export
 mantra_solver <- function(
@@ -28,8 +30,10 @@ mantra_solver <- function(
     guard_margin = NULL,
     generic_ode_atol = NULL,
     generic_ode_deriv_atol_factor = NULL,
-    generic_ode_state_atol = NULL) {
-  settings <- list(generic_ode_solver_value_only = generic_ode_solver_value_only, generic_ode_solver_first_order = generic_ode_solver_first_order, generic_ode_solver_second_order = generic_ode_solver_second_order, generic_ode_solver_higher_order = generic_ode_solver_higher_order, generic_ode_rtol = generic_ode_rtol, generic_ode_backend = generic_ode_backend, guard_margin = guard_margin, generic_ode_atol = generic_ode_atol, generic_ode_deriv_atol_factor = generic_ode_deriv_atol_factor, generic_ode_state_atol = generic_ode_state_atol)
+    generic_ode_state_atol = NULL,
+    generic_ode_step_budget = NULL,
+    generic_ode_sensitivity_error_control = NULL) {
+  settings <- list(generic_ode_solver_value_only = generic_ode_solver_value_only, generic_ode_solver_first_order = generic_ode_solver_first_order, generic_ode_solver_second_order = generic_ode_solver_second_order, generic_ode_solver_higher_order = generic_ode_solver_higher_order, generic_ode_rtol = generic_ode_rtol, generic_ode_backend = generic_ode_backend, guard_margin = guard_margin, generic_ode_atol = generic_ode_atol, generic_ode_deriv_atol_factor = generic_ode_deriv_atol_factor, generic_ode_state_atol = generic_ode_state_atol, generic_ode_step_budget = generic_ode_step_budget, generic_ode_sensitivity_error_control = generic_ode_sensitivity_error_control)
   structure(settings[!vapply(settings, is.null, logical(1))], class = "mantra_solver")
 }
 
@@ -2015,6 +2019,8 @@ mantra_sir <- function(
 #' @param output_trace_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--output-trace-request`). Issue #100: a `mantra.output-trace-request/v1alpha1` document evaluated at the fitted model (fitted estimates, conditional modes from this fit's own evaluation). The report is written into the run bundle beside the request, which it echoes by hash; it needs `--bundle`, and is computed only when asked for. Repeatable (issue #327): the first request and report are `output-trace-request.json` and `output-traces.json`, the `n`-th `output-trace-request-n.json` and `output-traces-n.json` (an individual and a typical profile from one fit). Reads `output-trace-request` (`mantra_document_show()`).
 #' @param search_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-request`). Issue #306: a `mantra.global-search-request/v1alpha1` document, required by the global searches (`--optimizer gage`, `cma-es` or `multistart`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and `gage` and `cma-es` test no gradient; see `docs/global-start.md`. The bundle carries the request and every candidate (`search-archive.ndjson`). Reads `global-search-request` (`mantra_document_show()`).
 #' @param search_project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-project`). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit
+#' @param trust_region_step A string (`--trust-region-step`). CLI default `riemannian`. One of `riemannian`, `conventional`. Issue #413: the trust-region step `rtr` takes, on a plan of any latent structure but a segmented one. `riemannian` (the default) is rtr's own: the truncated conjugate-gradient solve in the fit's metric, unchanged bit for bit. `conventional` is Coleman and Li's interior trust region over a declared box of chart coordinates (`--trust-region-bounds`), in chart units, with fides's acceptance and radius rules; it stops on the scaled gradient, which vanishes at an optimum on a side. The result's optimizer names it (`[trust_region=conventional]`), a coordinate the box holds at a side is named `estimate_at_declared_bound` and leaves the uncertainty unqualified, and every other optimizer refuses it by name. See `docs/conventional-trust-region.md`
+#' @param trust_region_bounds A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--trust-region-bounds`). Issue #413: the box and units of `--trust-region-step conventional`, a JSON document `{"bounds": [...], "scales": [...]}`: each bound a chart coordinate's label with an `absolute` or `offset` range (a population search's coordinate box), each scale the unit of an unbounded coordinate with none of its own. A coordinate not named is unbounded; absent, every coordinate is. A start not strictly inside is refused, never clipped. Reads `conventional-trust-region` (`mantra_document_show()`).
 #' @param group_lasso_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--group-lasso-request`). Issue #368: a group-LASSO request, required by `--optimizer group-lasso` and refused for every other optimizer: groups of real-domain fixed effects, the penalty `lambda`, each group's weight (the root of its size unless given) and each parameter's unit. The fit minimizes `LaplaceContinuous` plus `lambda sum_g w_g ||u_g theta_g||` on a single-level plan; its estimate is `lasso(<objective>)`, recorded with the likelihood and the penalty apart, and is refused by every reader of a marginal fit (uncertainty, SIR, the score screen, PostRe's banks, information criteria). See `docs/group-lasso.md`. The bundle carries the request. Reads `group-lasso-request` (`mantra_document_show()`).
 #' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`, `first-order-conditional-gaussian-continuous`, `prior-moment-gaussian-continuous`, `iterative-two-stage-gaussian`, `stochastic-approximation-em`, `importance-sampling-continuous`, `importance-sampling-em`, `bayesian-joint-continuous`, `discrete-mixing-continuous`. The population objective (issues #305, #222): `marginal-integral` (the default; the `LaplaceContinuous`, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by `--optimizer full-fisher-rao-trust-region`: `first-order-gaussian-continuous` (linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode), or `prior-moment-gaussian-continuous` (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; a research pilot, issue #222, `--prior-moment-nodes`). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a `mantra.stage-result` (`docs/lower-laplace.md`); it is never an estimate of a marginal objective. `iterative-two-stage-gaussian` is the iterative two-stage recovery stage, run only by `--optimizer iterative-two-stage` (issue #307, `docs/iterative-two-stage.md`), whose iterates `LaplaceContinuous` evaluates; it too is a recovery stage with no uncertainty
 #' @param first_order_information A string (`--first-order-information`). One of `full`, `block-diagonal`. The first-order objective's Fisher information: `full` (the default) or the experimental `block-diagonal` comparator
@@ -2099,6 +2105,8 @@ mantra_fit <- function(
     output_trace_request = NULL,
     search_request = NULL,
     search_project = NULL,
+    trust_region_step = NULL,
+    trust_region_bounds = NULL,
     group_lasso_request = NULL,
     population_objective = NULL,
     first_order_information = NULL,
@@ -2181,6 +2189,8 @@ mantra_fit <- function(
     output_trace_request = output_trace_request,
     search_request = search_request,
     search_project = search_project,
+    trust_region_step = trust_region_step,
+    trust_region_bounds = trust_region_bounds,
     group_lasso_request = group_lasso_request,
     population_objective = population_objective,
     first_order_information = first_order_information,
@@ -9265,13 +9275,13 @@ mantra_qsp_compile <- function(
   )
 }
 
-#' Simulate each experiment of a QSP protocol at its output times
+#' Simulate each experiment of a QSP protocol at its output times, or a fit's residual and trajectory view
 #'
 #' Runs `mantra qsp simulate` in process: the CLI's own parser and command, so the report
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Each experiment's requested endpoints at its declared output times under the package's values (`mantra.qsp-trajectories/v1alpha1`), residual-free: nothing is drawn. Both splits are simulated and labelled; an experiment that fails keeps its place with its failure
+#' Each experiment's requested endpoints at its declared output times under the package's values (`mantra.qsp-trajectories/v1alpha1`), residual-free: nothing is drawn. Both splits are simulated and labelled; an experiment that fails keeps its place with its failure. With `--fit` (and the `--measurements` and `--request` it was fitted from) the values are the fit's estimates, and every measured record is written with its prediction and residual, a validation experiment's labelled a held-out protocol prediction; `--band-level` adds each record's interval under the declared measurement law
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package: `mantra.model-package/v1alpha5` with no random effect. Reads `model-package` (`mantra_document_show()`).
 #' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`. Reads `qsp-protocol` (`mantra_document_show()`).
@@ -9288,6 +9298,12 @@ mantra_qsp_compile <- function(
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
 #' @param grid A whole number (`--grid`). Add this many evenly spaced times, from each experiment's state start to its last declared output time, to every requested output
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). A `mantra.qsp-fit-result/v1alpha1` of this model, protocol, measurements and request
+#' @param measurements A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--measurements`). The `mantra.qsp-measurements/v1alpha1` the fit read. Reads `qsp-measurements` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). The `mantra.qsp-calibration-request/v1alpha1` the fit ran under. Reads `qsp-calibration-request` (`mantra_document_show()`).
+#' @param band_level A number (`--band-level`). The central probability of each record's prediction band. Under `DeterministicMechanisticLikelihood` it is read from keyed draws of the endpoint's residual law; under `WeightedResidualCost` only with `known_inverse_variance` weights, in closed form, and refused otherwise
+#' @param band_draws A whole number (`--band-draws`). CLI default `2000`. Draws per record for a band under the likelihood objective
+#' @param seed A whole number (`--seed`). CLI default `329`. The seed of those draws
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -9311,6 +9327,12 @@ mantra_qsp_simulate <- function(
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
     grid = NULL,
+    fit = NULL,
+    measurements = NULL,
+    request = NULL,
+    band_level = NULL,
+    band_draws = NULL,
+    seed = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -9332,6 +9354,12 @@ mantra_qsp_simulate <- function(
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
     grid = grid,
+    fit = fit,
+    measurements = measurements,
+    request = request,
+    band_level = band_level,
+    band_draws = band_draws,
+    seed = seed,
     output = output
     ),
     solver = solver,
@@ -12176,6 +12204,40 @@ mantra_plot_sensitivity <- function(
     metric = metric,
     quantity = quantity,
     layout = layout,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build a figure of a QSP fit's trajectories, records and bands
+#'
+#' Runs `mantra plot qsp-fit` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A QSP calibration's fitted view (`mantra qsp simulate --fit`, issue #329): a panel per experiment and endpoint with the fitted trajectory, each observed record (a validation experiment's as a held-out protocol prediction), each record's band when one was written, and every missing, excluded or censored record at its prediction
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. The `mantra.qsp-trajectories/v1alpha1` written with `--fit`
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_qsp_fit`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot qsp-fit"`.
+#' @export
+mantra_plot_qsp_fit <- function(
+    source,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot qsp-fit",
+    list(
+    source = source,
     output = output
     ),
     solver = solver,

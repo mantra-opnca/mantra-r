@@ -11,6 +11,7 @@ mantra_laplace_adequacy(
   agq_nodes = NULL,
   agq_grid_factor = NULL,
   agq_anchor = NULL,
+  information = FALSE,
   threads = NULL,
   capture_failures = FALSE,
   output = NULL,
@@ -32,6 +33,8 @@ mantra_laplace_adequacy(
 
 \item{agq_anchor}{A string (\code{--agq-anchor}). One of \code{conditional-hessian}, \code{prior-floored}. The anchor of the measured grid (see \code{fit --agq-anchor})}
 
+\item{information}{\code{TRUE} or \code{FALSE} (\code{--information}). CLI default \code{false}. Also compare the observed information of the Laplace objective with that of the \code{--agq-nodes} grid, itself checked against a grid of twice the nodes (issue #53): relative eigenvalues, standard-error ratios and the weakest direction. Observed at these records and this point, never an expected information}
+
 \item{threads}{A whole number (\code{--threads}).}
 
 \item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}.}
@@ -43,6 +46,8 @@ mantra_laplace_adequacy(
 \item{solver_telemetry}{A path for the CLI's \code{--solver-telemetry} output.}
 
 \item{progress}{Live status settings from \code{\link[=mantra_progress]{mantra_progress()}}; see \code{\link[=mantra_run]{mantra_run()}}.}
+
+\item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). Read the report at a fit's estimates: a fit result (\code{estimates.json}) or a fit's run bundle, verified, whose estimates replace the package's values, as \code{simulate --fit} does. A bundle fitted from another package is refused; the report records the estimates' digest, bundle and objective. Ask at a \code{LaplaceContinuous} fit to judge the standard errors it reports}
 }
 \value{
 A \code{mantra_result} of class \code{mantra_laplace_adequacy}; see \code{\link[=mantra_run]{mantra_run()}}.
@@ -53,7 +58,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Per-subject adequacy of the one-node Laplace approximation from the geometry of the conditional posterior (issue #252): the first-order Shun-McCullagh correction built from the third and fourth derivatives of the conditional objective at each subject's mode, in the Hessian-whitened chart, with the value-only \code{LaplaceSecondOrderCorrectedContinuous} objective. \verb{--agq-nodes N} adds the measured adaptive-grid gain beside the prediction. A diagnostic, not a bound and not a node-count selector
+Per-subject adequacy of the one-node Laplace approximation from the geometry of the conditional posterior (issue #252): the first-order Shun-McCullagh correction built from the third and fourth derivatives of the conditional objective at each subject's mode, in the Hessian-whitened chart, with the value-only \code{LaplaceSecondOrderCorrectedContinuous} objective. \verb{--agq-nodes N} adds the measured adaptive-grid gain beside the prediction, and \code{--information} what the approximation does to the population's observed information. A diagnostic, not a bound and not a node-count selector
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"laplace-adequacy"}.

@@ -1487,7 +1487,7 @@ mantra_geometry <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Per-subject adequacy of the one-node Laplace approximation from the geometry of the conditional posterior (issue #252): the first-order Shun-McCullagh correction built from the third and fourth derivatives of the conditional objective at each subject's mode, in the Hessian-whitened chart, with the value-only `LaplaceSecondOrderCorrectedContinuous` objective. `--agq-nodes N` adds the measured adaptive-grid gain beside the prediction. A diagnostic, not a bound and not a node-count selector
+#' Per-subject adequacy of the one-node Laplace approximation from the geometry of the conditional posterior (issue #252): the first-order Shun-McCullagh correction built from the third and fourth derivatives of the conditional objective at each subject's mode, in the Hessian-whitened chart, with the value-only `LaplaceSecondOrderCorrectedContinuous` objective. `--agq-nodes N` adds the measured adaptive-grid gain beside the prediction, and `--information` what the approximation does to the population's observed information. A diagnostic, not a bound and not a node-count selector
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
@@ -1495,6 +1495,8 @@ mantra_geometry <- function(
 #' @param agq_nodes A whole number (`--agq-nodes`). Also evaluate an `N`-node adaptive Gauss-Hermite grid and report the measured `ln(L_N / L_1)` beside each prediction (`N >= 2`)
 #' @param agq_grid_factor A string (`--agq-grid-factor`). One of `lower-cholesky-of-inverse`, `inverse-transpose-cholesky`. The grid factor of the measured grid (see `fit --agq-grid-factor`); the prediction itself does not depend on it
 #' @param agq_anchor A string (`--agq-anchor`). One of `conditional-hessian`, `prior-floored`. The anchor of the measured grid (see `fit --agq-anchor`)
+#' @param information `TRUE` or `FALSE` (`--information`). CLI default `false`. Also compare the observed information of the Laplace objective with that of the `--agq-nodes` grid, itself checked against a grid of twice the nodes (issue #53): relative eigenvalues, standard-error ratios and the weakest direction. Observed at these records and this point, never an expected information
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Read the report at a fit's estimates: a fit result (`estimates.json`) or a fit's run bundle, verified, whose estimates replace the package's values, as `simulate --fit` does. A bundle fitted from another package is refused; the report records the estimates' digest, bundle and objective. Ask at a `LaplaceContinuous` fit to judge the standard errors it reports
 #' @param threads A whole number (`--threads`).
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param output A path the command writes (`--output`).
@@ -1511,6 +1513,8 @@ mantra_laplace_adequacy <- function(
     agq_nodes = NULL,
     agq_grid_factor = NULL,
     agq_anchor = NULL,
+    information = FALSE,
+    fit = NULL,
     threads = NULL,
     capture_failures = FALSE,
     output = NULL,
@@ -1525,6 +1529,8 @@ mantra_laplace_adequacy <- function(
     agq_nodes = agq_nodes,
     agq_grid_factor = agq_grid_factor,
     agq_anchor = agq_anchor,
+    information = information,
+    fit = fit,
     threads = threads,
     capture_failures = capture_failures,
     output = output

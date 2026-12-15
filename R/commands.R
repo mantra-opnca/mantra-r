@@ -18,6 +18,7 @@
 #' @param generic_ode_state_atol `STATE=ATOL` strings, or a named vector (several allowed) (`--generic-ode-state-atol`). Absolute tolerance of one named state of every `generic_ode` solve, in place of `--generic-ode-atol` for that state (issue #34), as `STATE=ATOL`; repeat for several. Its derivative slots take that times `--generic-ode-deriv-atol-factor`. A name that is not a state of the solved model is an error. For a state whose natural size is far from the others', such as a composite's PK amounts beside a PD response (`docs/model-composition.md`)
 #' @param generic_ode_step_budget A whole number (`--generic-ode-step-budget`). The most steps one drive of a `generic_ode` integrator may take before the solve fails by name as `StepBudgetExceeded` (issue #414); also how many Newton failures one solve, and error-test failures one implicit step, may meet. Default `5000`. Must be at least 1. A trial point that exceeds it is refused and stays in the fit's trace
 #' @param generic_ode_sensitivity_error_control A string (`--generic-ode-sensitivity-error-control`). Whether the forward sensitivities of a first-order `generic_ode` solve take part in its step-size control (issue #414): `included` (the default) or `excluded`, which tests each step on the state alone and carries the sensitivities along those steps, as forward-mode differentiation through a solver does. Applies to the first-order solves of `bdf`, `esdirk34` and `tsit45`; the sensitivities' own accuracy is then not controlled
+#' @param status_snapshot A string (`--status-snapshot`). One of `auto`, `on`, `off`. Keep this run's latest status in a snapshot file `mantra status` reads (issue #417): `auto` (default: on in the `mantra` binary, off in a language binding; the environment variable `MANTRA_STATUS_SNAPSHOT=on|off` changes what `auto` means), `on` or `off`. Like all status, it changes no result
 #' @return A `mantra_solver` list.
 #' @export
 mantra_solver <- function(
@@ -32,8 +33,9 @@ mantra_solver <- function(
     generic_ode_deriv_atol_factor = NULL,
     generic_ode_state_atol = NULL,
     generic_ode_step_budget = NULL,
-    generic_ode_sensitivity_error_control = NULL) {
-  settings <- list(generic_ode_solver_value_only = generic_ode_solver_value_only, generic_ode_solver_first_order = generic_ode_solver_first_order, generic_ode_solver_second_order = generic_ode_solver_second_order, generic_ode_solver_higher_order = generic_ode_solver_higher_order, generic_ode_rtol = generic_ode_rtol, generic_ode_backend = generic_ode_backend, guard_margin = guard_margin, generic_ode_atol = generic_ode_atol, generic_ode_deriv_atol_factor = generic_ode_deriv_atol_factor, generic_ode_state_atol = generic_ode_state_atol, generic_ode_step_budget = generic_ode_step_budget, generic_ode_sensitivity_error_control = generic_ode_sensitivity_error_control)
+    generic_ode_sensitivity_error_control = NULL,
+    status_snapshot = NULL) {
+  settings <- list(generic_ode_solver_value_only = generic_ode_solver_value_only, generic_ode_solver_first_order = generic_ode_solver_first_order, generic_ode_solver_second_order = generic_ode_solver_second_order, generic_ode_solver_higher_order = generic_ode_solver_higher_order, generic_ode_rtol = generic_ode_rtol, generic_ode_backend = generic_ode_backend, guard_margin = guard_margin, generic_ode_atol = generic_ode_atol, generic_ode_deriv_atol_factor = generic_ode_deriv_atol_factor, generic_ode_state_atol = generic_ode_state_atol, generic_ode_step_budget = generic_ode_step_budget, generic_ode_sensitivity_error_control = generic_ode_sensitivity_error_control, status_snapshot = status_snapshot)
   structure(settings[!vapply(settings, is.null, logical(1))], class = "mantra_solver")
 }
 
@@ -750,6 +752,7 @@ mantra_outputs <- function(
 #' @param point A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--point`). A JSON object mapping each decision id to its coordinate values (with `--sensitivities`)
 #' @param parameter_uncertainty_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--parameter-uncertainty-report`). The outer parameter-draw axis of an `expected_over_parameter_draws` / `worst_case_over_draws` treatment: a supported parameter-uncertainty report (`mantra uncertainty`) whose draws become the replicate plans (issue #24)
 #' @param allow_unqualified_parameter_uncertainty `TRUE` or `FALSE` (`--allow-unqualified-parameter-uncertainty`). CLI default `false`.
+#' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). A held-parameter request (issue #199) applied to the model and to every `--scenario` model: the request a held fit used, so its `--parameter-uncertainty-report` draws are read on the plan they were drawn on (issue #421). Reads `held-parameter-request` (`mantra_document_show()`).
 #' @param scenarios `ID=MODEL` strings, or a named vector (several allowed) (`--scenario`). A structural scenario for a `scenario_set` treatment: `ID=MODEL.json` (repeatable); the weights are declared in the request's `robustness.scenarios`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -768,6 +771,7 @@ mantra_design <- function(
     point = NULL,
     parameter_uncertainty_report = NULL,
     allow_unqualified_parameter_uncertainty = FALSE,
+    held_request = NULL,
     scenarios = NULL,
     output = NULL,
     solver = NULL,
@@ -784,6 +788,7 @@ mantra_design <- function(
     point = point,
     parameter_uncertainty_report = parameter_uncertainty_report,
     allow_unqualified_parameter_uncertainty = allow_unqualified_parameter_uncertainty,
+    held_request = held_request,
     scenarios = scenarios,
     output = output
     ),
@@ -11984,12 +11989,12 @@ mantra_plot_covariate_correlation <- function(
 #'
 #' A quantity over one complete rectilinear grid as a 3-D surface (issue #361): a surface exploration's evaluand over its tensor grid of two coordinates, or a decision report's criterion over two axes of its declared grid. A grid point without a finite value is a hole, every state is kept in the figure's table, and the camera, box and rules are declared in the figure; `plot render --view top-down` draws it from straight above
 #'
-#' @param source A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with `--points`) over a tensor grid of two coordinates, or a decision report whose `enumerate` request declared its grid
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with `--points`) over a tensor grid of two coordinates, a decision report whose `enumerate` or `points_per_axis` `scan` request declared its grid, or an experimental design report whose grid comparator kept its candidates (`comparators.retain_grid`)
 #' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). The exploration's point table (`points.ndjson`), where SOURCE is its report
 #' @param criterion A string (`--criterion`). A decision report's criterion drawn as the height
-#' @param x A string (`--x`). A decision grid's axis on x: `decision` or `decision[slot]`
-#' @param y A string (`--y`). A decision grid's axis on y
-#' @param hold A string (several allowed) (`--hold`). Hold a decision grid's other axis at one of its values: `decision=value` (repeatable)
+#' @param x A string (`--x`). A decision grid's axis on x (`decision` or `decision[slot]`), or a design grid's searched time (`sample` or `group:sample`)
+#' @param y A string (`--y`). A decision or design grid's axis on y
+#' @param hold A string (several allowed) (`--hold`). Hold a grid's other axis at one of its values: `axis=value` (repeatable)
 #' @param frame_axis A string (`--frame-axis`). A decision grid's axis drawn as the frames (a fourth coordinate) rather than held
 #' @param poster A string (`--poster`). The frame a static rendering shows and a viewer opens on (default: the first)
 #' @param axes_domain A string (`--axes-domain`). CLI default `global`. One of `global`, `per-frame`. How the x, y and z domains are set across frames (default global: the union)

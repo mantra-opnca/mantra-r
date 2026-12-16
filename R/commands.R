@@ -4634,6 +4634,7 @@ mantra_model_explain <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--events`). A canonical event document to read the model's data against. Reads `events` (`mantra_document_show()`).
 #' @param evaluate `TRUE` or `FALSE` (`--evaluate`). CLI default `false`. With `--events`: evaluate the model on them (random effects at zero, no residual)
+#' @param require A string (several allowed) (`--require`). One of `interpreted`, `evaluated`. Exit 1 unless the review meets this (repeatable): `interpreted`, every declared field restated by a section and every reference classified; `evaluated`, the `--evaluate` preview ran. The report is written either way
 #' @param format A string (`--format`). CLI default `json`. One of `json`, `text`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -4645,6 +4646,7 @@ mantra_model_review <- function(
     model,
     events = NULL,
     evaluate = FALSE,
+    require = NULL,
     format = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -4654,6 +4656,7 @@ mantra_model_review <- function(
     model = model,
     events = events,
     evaluate = evaluate,
+    require = require,
     format = format
     ),
     solver = solver,
@@ -11992,7 +11995,7 @@ mantra_plot_covariate_correlation <- function(
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with `--points`) over a tensor grid of two coordinates, a decision report whose `enumerate` or `points_per_axis` `scan` request declared its grid, or an experimental design report whose grid comparator kept its candidates (`comparators.retain_grid`)
 #' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). The exploration's point table (`points.ndjson`), where SOURCE is its report
 #' @param criterion A string (`--criterion`). A decision report's criterion drawn as the height
-#' @param x A string (`--x`). A decision grid's axis on x (`decision` or `decision[slot]`), or a design grid's searched time (`sample` or `group:sample`)
+#' @param x A string (`--x`). A decision grid's axis on x (`decision` or `decision[slot]`), a design grid's searched time (`sample` or `group:sample`), or `dose` for a design grid kept by dose (#429)
 #' @param y A string (`--y`). A decision or design grid's axis on y
 #' @param hold A string (several allowed) (`--hold`). Hold a grid's other axis at one of its values: `axis=value` (repeatable)
 #' @param frame_axis A string (`--frame-axis`). A decision grid's axis drawn as the frames (a fourth coordinate) rather than held

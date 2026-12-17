@@ -12,5 +12,6 @@ crate-type = ["staticlib"]
 [dependencies]
 extendr-api = "0.9"
 mantra-api = { path = "../../../../crates/mantra-api" }
-mantra-cli = { path = "../../../../crates/mantra-cli" }
+# The binary's default feature links a code generator, which the package does not (issue #425).
+mantra-cli = { path = "../../../../crates/mantra-cli", default-features = false }
 serde_json = "1"

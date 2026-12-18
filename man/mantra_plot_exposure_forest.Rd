@@ -58,6 +58,18 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Exposure ratios by scenario: each labelled derived-metric report's metrics over the reference scenario's (a covariate level, an interaction, a regimen), the median ratio with a central interval of the realisations' ratios, the metrics side by side in each row
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{sample-quantiles}: \code{hyndman1996} (origin), \code{hyndman1996} (variant implemented), \code{hyndman1996} (advocacy); \code{mantra_references("sample-quantiles")}.
+}
+}
+
+\references{
+Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. The American Statistician 50(4):361-365. https://doi.org/10.1080/00031305.1996.10473566
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"plot exposure-forest"}.
 }

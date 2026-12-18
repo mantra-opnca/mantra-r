@@ -76,6 +76,21 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Sets the model's single structural component of KIND (see \code{kinds}): its fields by \verb{--set KEY=VALUE} (a word, a number, or JSON), a \code{generic_ode}'s states by \code{--state} and their derivatives by \verb{--derivative STATE=TEXT}, its dosing by \code{--dosing}, or the whole component by \code{--json}. \code{--scaffold} declares a slot's population parameter and its \code{ID_i = ID} individual parameter in the same edit
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{matrix-exponential}: \code{higham2005} (variant implemented); \code{mantra_references("matrix-exponential")}.
+\item \code{transit-absorption}: \code{savic2007} (pharmacometric introduction); \code{mantra_references("transit-absorption")}.
+}
+}
+
+\references{
+Higham, Nicholas J. (2005). The Scaling and Squaring Method for the Matrix Exponential Revisited. SIAM Journal on Matrix Analysis and Applications 26(4):1179-1193. https://doi.org/10.1137/04061101X
+
+Savic, Radojka M.; Jonker, Daniël M.; Kerbusch, Thomas; Karlsson, Mats O. (2007). Implementation of a transit compartment model for describing drug absorption in pharmacokinetic studies. Journal of Pharmacokinetics and Pharmacodynamics 34(5):711-726. https://doi.org/10.1007/s10928-007-9066-0
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"model add-component"}.
 }

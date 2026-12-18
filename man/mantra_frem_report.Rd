@@ -55,6 +55,20 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Report a fitted FREM model: for no covariate, each covariate alone, all of them and any requested subset, the conditional coefficients \code{B_S}, the remaining variability \code{V_S} and reference-to-value contrasts, back-transformed only through a recognized log or identity link (median and mean apart), with the delta-method standard error from the fit's uncertainty report and draw quantiles where it has draws
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{frem}: \code{karlsson2012} (origin), \code{yngman2022} (variant implemented); \code{mantra_references("frem")}.
+}
+}
+
+\references{
+Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
+
+Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"frem report"}.
 }

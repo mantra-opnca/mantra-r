@@ -14,11 +14,11 @@ mantra_project_show(
 )
 }
 \arguments{
-\item{id}{A string (positional). Required.}
+\item{id}{A string (positional). Required. A manifest id (\code{rev:...}, \code{an:...}, an attempt or run id, ...) or a ref name}
 
-\item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
+\item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required. The project directory}
 
-\item{payloads}{\code{TRUE} or \code{FALSE} (\code{--payloads}). CLI default \code{false}.}
+\item{payloads}{\code{TRUE} or \code{FALSE} (\code{--payloads}). CLI default \code{false}. Also give the state of every payload the manifest names (\code{present}, \code{missing}, \code{withheld}, ...); without it \code{payloads} is null}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 
@@ -35,7 +35,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Prints one manifest by id or ref name. With \code{--payloads} the state of every payload it names is added
+Prints one manifest by id or ref name as a \code{mantra.project-show/v1alpha1} document: its kind, the id the argument resolved to and the manifest, one shape with or without \code{--payloads} (issue #430)
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"project show"}.

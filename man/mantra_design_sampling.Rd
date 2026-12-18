@@ -52,6 +52,25 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Experimental design over observation times and subject allocation (issues #45, #49): a versioned request (\code{mantra.experimental-design-request/v1alpha2}) declaring the information operator, criterion, worlds, design space and search, against the template EVENTS. It is a design artifact distinct from a \code{design} decision request. With \code{--bundle} the request, report, the event document of every exact design the report evaluates (baseline, rounded, selected, references) and any \code{--certificate} are written as a hash-verified run bundle
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{first-order-fisher-rao}: \code{stromberg2016} (variant implemented), \code{hooker2014} (software precedent), \code{leroux2022} (software precedent); \code{mantra_references("first-order-fisher-rao")}.
+\item \code{robust-cvar}: \code{rockafellar2000} (origin); \code{mantra_references("robust-cvar")}.
+}
+}
+
+\references{
+Strömberg, Eric A.; Nyberg, Joakim; Hooker, Andrew C. (2016). The effect of Fisher information matrix approximation methods in population optimal design calculations. Journal of Pharmacokinetics and Pharmacodynamics 43(6):609-619. https://doi.org/10.1007/s10928-016-9499-4
+
+Hooker, Andrew C.; Foracchia, Marco; Ueckert, Sebastian; Nyberg, Joakim (2014). PopED: Population (and Individual) Optimal Experimental Design. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.poped
+
+Leroux, Romain (2022). PFIM: Population Fisher Information Matrix. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.pfim
+
+Rockafellar, R. Tyrrell; Uryasev, Stanislav (2000). Optimization of conditional value-at-risk. The Journal of Risk 2(3):21-41. https://doi.org/10.21314/jor.2000.038
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"design-sampling"}.
 }

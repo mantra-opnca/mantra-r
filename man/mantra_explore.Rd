@@ -58,6 +58,23 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Parameter-space surface exploration (issue #65, stages 1-2): 1D/2D endpoint-inclusive slices, scrambled-Sobol' designs over up to 10 axes, and nuisance profiles of the observed-data \code{LaplaceContinuous} objective, from a versioned \code{mantra.surface-exploration-request/v1alpha1}. A request with \code{anchor.kind = fit_report} needs \code{--fit-report}. With \code{--bundle} the request, report and NDJSON point table are written as a hash-verified run bundle
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{scrambled-sobol}: \code{joe2008} (variant implemented), \code{owen2023} (variant implemented); \code{mantra_references("scrambled-sobol")}.
+\item \code{gradient-activity}: \code{kucherenko2017} (variant implemented); \code{mantra_references("gradient-activity")}.
+}
+}
+
+\references{
+Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
+
+Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
+
+Kucherenko, Sergey; Iooss, Bertrand (2017). Derivative-Based Global Sensitivity Measures. Handbook of Uncertainty Quantification:1241-1263. Springer International Publishing. ISBN ['9783319123844', '9783319123851']. https://doi.org/10.1007/978-3-319-12385-1_36
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"explore"}.
 }

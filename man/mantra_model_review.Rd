@@ -8,6 +8,7 @@ mantra_model_review(
   model,
   events = NULL,
   evaluate = FALSE,
+  require = NULL,
   format = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -20,6 +21,8 @@ mantra_model_review(
 \item{events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--events}). A canonical event document to read the model's data against. Reads \code{events} (\code{mantra_document_show()}).}
 
 \item{evaluate}{\code{TRUE} or \code{FALSE} (\code{--evaluate}). CLI default \code{false}. With \code{--events}: evaluate the model on them (random effects at zero, no residual)}
+
+\item{require}{A string (several allowed) (\code{--require}). One of \code{interpreted}, \code{evaluated}. Exit 1 unless the review meets this (repeatable): \code{interpreted}, every declared field restated by a section and every reference classified; \code{evaluated}, the \code{--evaluate} preview ran. The report is written either way}
 
 \item{format}{A string (\code{--format}). CLI default \code{json}. One of \code{json}, \code{text}.}
 

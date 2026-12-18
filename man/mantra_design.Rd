@@ -14,6 +14,7 @@ mantra_design(
   point = NULL,
   parameter_uncertainty_report = NULL,
   allow_unqualified_parameter_uncertainty = FALSE,
+  held_request = NULL,
   scenarios = NULL,
   output = NULL,
   solver = NULL,
@@ -40,6 +41,8 @@ mantra_design(
 
 \item{allow_unqualified_parameter_uncertainty}{\code{TRUE} or \code{FALSE} (\code{--allow-unqualified-parameter-uncertainty}). CLI default \code{false}.}
 
+\item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). A held-parameter request (issue #199) applied to the model and to every \code{--scenario} model: the request a held fit used, so its \code{--parameter-uncertainty-report} draws are read on the plan they were drawn on (issue #421). Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
+
 \item{scenarios}{\code{ID=MODEL} strings, or a named vector (several allowed) (\code{--scenario}). A structural scenario for a \code{scenario_set} treatment: \code{ID=MODEL.json} (repeatable); the weights are declared in the request's \code{robustness.scenarios}}
 
 \item{output}{A path the command writes (\code{--output}).}
@@ -60,6 +63,20 @@ An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
 Choose an intervention (dose amount/interval/lag, a banded dosing policy) against declared exposure/response criteria (issue #66). The decision request is a separate artifact from the model — it never changes the model hash — and EVENTS is the scenario template the decisions bind into. Decisions are chosen, not fitted: no model parameter or random effect is involved
+}
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{scrambled-sobol}: \code{joe2008} (variant implemented), \code{owen2023} (variant implemented); \code{mantra_references("scrambled-sobol")}.
+}
+}
+
+\references{
+Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
+
+Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"design"}.

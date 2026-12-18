@@ -58,6 +58,18 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Read a declared decision from posterior draws (\code{mantra.postre-decision/v1alpha1}, issue #379): per candidate group, whether a coefficient's central interval at the request's level excludes zero, and the share of draws whose effect ratio at each contrast lies below, inside and above the clinical relevance band. The draws are a direct fit's (\code{--posterior-sample} of the package \code{--exported-model}, with its \code{--export} record) or a bank reference's retained ones (\code{--reference}, a \code{projpred} report). A decision is kept apart from the posterior and carries no post-selection p-value
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{postre-decide}: \code{pourzanjani2026} (variant implemented); \code{mantra_references("postre-decide")}.
+}
+}
+
+\references{
+Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"postre decide"}.
 }

@@ -71,7 +71,24 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-\code{--exclude-zero-variance-records} (issue #312), on every command that scores the likelihood of a population at the package's starting point
+Population diagnostics at the package's parameters: each subject's conditional mode with its standard errors and individual parameters, eta and epsilon shrinkage, per-record residuals (and simulation-based NPDE with \code{--npde-replicates}), records whose residual is unavailable named with the reason, and the occasion- or group-level shrinkage reports a structured model declares
+}
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{npde}: \code{brendel2006} (origin), \code{comets2008} (variant implemented); \code{mantra_references("npde")}.
+\item \code{shrinkage}: \code{savic2009} (origin); \code{mantra_references("shrinkage")}.
+}
+}
+
+\references{
+Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
+
+Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
+
+Savic, Radojka M.; Karlsson, Mats O. (2009). Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions. The AAPS Journal 11(3):558-569. https://doi.org/10.1208/s12248-009-9133-0
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"diagnostics"}.

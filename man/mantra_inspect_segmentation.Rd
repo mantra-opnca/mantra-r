@@ -49,6 +49,20 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 A segmented occasion analysis at the model's parameters (issue #293, \code{docs/segmented-iov.md}): for a model with an \code{inferred_occasion} block and a \code{mantra.segmentation-request/v1alpha1}, each subject's candidate cuts (echoed with their provenance; \code{boundary_support = compiled_record_cuts}), configurations by count, prior and posterior of the count, cut inclusion probabilities, the top segmentations with cumulative mass, entropy, the best segmentation with its ties and its gap to the mixture, and each declared series event's cut mass (descriptive). The request's \code{analysis} names the objective (\code{SegmentedIovMixtureLaplace} or the comparator \code{SegmentedIovProfileMap}); both numbers are reported. A subject past the request's configuration cap is refused by name
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{agq-nodes}: \code{golub1969} (variant implemented), \code{ferx2026} (software precedent); \code{mantra_references("agq-nodes")}.
+}
+}
+
+\references{
+Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+
+FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"inspect-segmentation"}.
 }

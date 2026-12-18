@@ -31,6 +31,9 @@ Runs \verb{mantra verify-bundle} in process: the CLI's own parser and command, s
 is the one the CLI writes for \code{--output}, and a bundle the one it writes for \code{--bundle}.
 An argument left \code{NULL} keeps the CLI's default.
 }
+\details{
+Verifies a run bundle on its own: the manifest's schema, every file's size and SHA-256 against the manifest, and the recorded model's semantic hash. Prints the verification report, and exits nonzero after it for a bundle that fails
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"verify-bundle"}.
 }

@@ -58,6 +58,23 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 A visual predictive check from its summary (\verb{mantra vpc}): each percentile's simulated interval and median against the observed percentile, strata in panels or overlaid in colours; with \code{--censored-fraction} the fraction below the limit per bin instead
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{vpc}: \code{holford2005} (pharmacometric introduction), \code{karlsson2008} (advocacy), \code{karlsson2008} (variant implemented); \code{mantra_references("vpc")}.
+\item \code{categorical-vpc}: \code{tidyvpc} (software precedent); \code{mantra_references("categorical-vpc")}.
+}
+}
+
+\references{
+Holford, Nick (2005). The Visual Predictive Check – Superiority to Standard Diagnostic (Rorschach) Plots. PAGE 14 (2005) Abstr 738. https://www.page-meeting.org/?abstract=738
+
+Karlsson, Mats O.; Holford, Nick (2008). A Tutorial on Visual Predictive Checks. PAGE 17 (2008) Abstr 1434. https://www.page-meeting.org/?abstract=1434
+
+Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"plot vpc"}.
 }

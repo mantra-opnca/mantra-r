@@ -73,6 +73,26 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Make a prior from an earlier fit (\code{docs/population-priors.md} section 9): a verified run bundle, or a project attempt read by the digests its run record names. The fit's estimate is the centre and its qualified uncertainty report's marginal covariance the spread, for the parameters \code{--map} declares (identical names still declared); a covariance unit takes the estimate as its centre and the caller's degrees of freedom. Every conversion choice is recorded in the document's provenance, and the document is checked against \code{--model}, the model the fit that reads it will be of
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{population-prior}: \code{gisleskog2002} (pharmacometric introduction), \code{nmhelpnwpri} (software precedent), \code{bauer2022} (software precedent), \code{johnston2024} (advocacy), \code{gelman2006} (advocacy); \code{mantra_references("population-prior")}.
+}
+}
+
+\references{
+Gisleskog, Per O.; Karlsson, Mats O.; Beal, Stuart L. (2002). Use of Prior Information to Stabilize a Population Data Analysis. Journal of Pharmacokinetics and Pharmacodynamics 29(5-6):473-505. https://doi.org/10.1023/a:1022972420004
+
+ICON plc (n.d.). NONMEM help: NWPRI. NONMEM online help (third-party mirror). https://nmhelp.tingjieguo.com/nwpri
+
+Bauer, Robert J. (2022). NONMEM Users Guide: Introduction to NONMEM 7.5.1. ICON plc. https://nmhelp.tingjieguo.com/guides/intro7.pdf
+
+Johnston, Curtis K.; Waterhouse, Timothy; Wiens, Matthew; Mondick, John; French, Jonathan; Gillespie, William R. (2024). Bayesian estimation in NONMEM. CPT: Pharmacometrics & Systems Pharmacology 13(2):192-207. https://doi.org/10.1002/psp4.13088
+
+Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"prior from-fit"}.
 }

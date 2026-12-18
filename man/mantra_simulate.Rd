@@ -100,6 +100,21 @@ Runs \verb{mantra simulate} in process: the CLI's own parser and command, so the
 is the one the CLI writes for \code{--output}, and a bundle the one it writes for \code{--bundle}.
 An argument left \code{NULL} keeps the CLI's default.
 }
+\details{
+Simulates a model on an event document at the package's parameters, a fit's (\code{--fit}), or each draw of a parameter-uncertainty report or posterior sample: the residual-free predictions, or stochastic replicates on keyed streams when \code{--with-variability}, \code{--seed}, \code{--replicates} above 1 or parameter draws ask for them (random effects and residual noise each on unless \code{--no-random-effects}, \code{--no-residual-noise}). Failed replicates stay in the report's counts
+}
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{posterior-predictive}: \code{gelman1996} (variant implemented); \code{mantra_references("posterior-predictive")}.
+}
+}
+
+\references{
+Gelman, Andrew; Meng, Xiao-Li; Stern, Hal (1996). Posterior predictive assessment of model fitness via realized discrepancies. Statistica Sinica 6(4):733-807. https://www3.stat.sinica.edu.tw/statistica/j6n4/j6n41/j6n41.htm
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"simulate"}.
 }

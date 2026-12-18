@@ -12,6 +12,7 @@ mantra_laplace_adequacy(
   agq_grid_factor = NULL,
   agq_anchor = NULL,
   information = FALSE,
+  fit = NULL,
   threads = NULL,
   capture_failures = FALSE,
   output = NULL,
@@ -35,6 +36,8 @@ mantra_laplace_adequacy(
 
 \item{information}{\code{TRUE} or \code{FALSE} (\code{--information}). CLI default \code{false}. Also compare the observed information of the Laplace objective with that of the \code{--agq-nodes} grid, itself checked against a grid of twice the nodes (issue #53): relative eigenvalues, standard-error ratios and the weakest direction. Observed at these records and this point, never an expected information}
 
+\item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). Read the report at a fit's estimates: a fit result (\code{estimates.json}) or a fit's run bundle, verified, whose estimates replace the package's values, as \code{simulate --fit} does. A bundle fitted from another package is refused; the report records the estimates' digest, bundle and objective. Ask at a \code{LaplaceContinuous} fit to judge the standard errors it reports}
+
 \item{threads}{A whole number (\code{--threads}).}
 
 \item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}.}
@@ -46,8 +49,6 @@ mantra_laplace_adequacy(
 \item{solver_telemetry}{A path for the CLI's \code{--solver-telemetry} output.}
 
 \item{progress}{Live status settings from \code{\link[=mantra_progress]{mantra_progress()}}; see \code{\link[=mantra_run]{mantra_run()}}.}
-
-\item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). Read the report at a fit's estimates: a fit result (\code{estimates.json}) or a fit's run bundle, verified, whose estimates replace the package's values, as \code{simulate --fit} does. A bundle fitted from another package is refused; the report records the estimates' digest, bundle and objective. Ask at a \code{LaplaceContinuous} fit to judge the standard errors it reports}
 }
 \value{
 A \code{mantra_result} of class \code{mantra_laplace_adequacy}; see \code{\link[=mantra_run]{mantra_run()}}.
@@ -59,6 +60,26 @@ An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
 Per-subject adequacy of the one-node Laplace approximation from the geometry of the conditional posterior (issue #252): the first-order Shun-McCullagh correction built from the third and fourth derivatives of the conditional objective at each subject's mode, in the Hessian-whitened chart, with the value-only \code{LaplaceSecondOrderCorrectedContinuous} objective. \verb{--agq-nodes N} adds the measured adaptive-grid gain beside the prediction, and \code{--information} what the approximation does to the population's observed information. A diagnostic, not a bound and not a node-count selector
+}
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{marginal-integral}: \code{bauer2019} (advocacy); \code{mantra_references("marginal-integral")}.
+\item \code{agq-nodes}: \code{golub1969} (variant implemented), \code{ferx2026} (software precedent); \code{mantra_references("agq-nodes")}.
+\item \code{laplace-adequacy}: \code{shun1995} (origin); \code{mantra_references("laplace-adequacy")}.
+}
+}
+
+\references{
+Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+
+Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+
+FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
+
+Shun, Zhenming; McCullagh, Peter (1995). Laplace Approximation of High Dimensional Integrals. Journal of the Royal Statistical Society Series B: Statistical Methodology 57(4):749-760. https://doi.org/10.1111/j.2517-6161.1995.tb02060.x
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"laplace-adequacy"}.

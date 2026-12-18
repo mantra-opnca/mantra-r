@@ -63,6 +63,8 @@ titles <- c(
   "verify-bundle" = "Verify a run bundle",
   "objective-decomposition" = "An objective decomposed by endpoint and shared term",
   "optimizers" = "The population optimizer catalog",
+  "commands" = "The command catalog",
+  "references" = "Credit for the published methods MANTRA implements",
   "project init" = "Create a modeling project",
   "project add-model" = "Register a model package as a project revision",
   "project add-data" = "Register a canonical event document as project data and a view",
@@ -338,6 +340,42 @@ describe <- function(arg) {
   paste0(kind, " (", flag, ").", required, default, values, help, reads)
 }
 
+# Issue #427: the verified credits of the methods a command runs, as a Credit section and
+# @references; `mantra_references()`'s own page lists every credited work.
+credit_lines <- function(credits) {
+  keys <- vapply(credits, function(credit) credit$key, "")
+  citations <- vapply(credits, function(credit) credit$citation, "")[!duplicated(keys)]
+  unlist(lapply(seq_along(citations), function(index) {
+    c(if (index > 1L) "#'", roxygen_lines(citations[[index]]))
+  }))
+}
+
+credit_docs <- function(entry) {
+  if (identical(entry$name, "references")) {
+    credits <- unlist(lapply(spec$commands, function(command) command$credits), recursive = FALSE)
+    if (!length(credits)) return(character())
+    keys <- vapply(credits, function(credit) credit$key, "")
+    credits <- credits[order(keys)]
+    return(c("#' @references", credit_lines(credits)))
+  }
+  credits <- entry$credits
+  if (!length(credits)) return(character())
+  methods <- unique(vapply(credits, function(credit) credit$method, ""))
+  section <- vapply(methods, function(method) {
+    mine <- Filter(function(credit) identical(credit$method, method), credits)
+    roles <- vapply(mine, function(credit) sprintf("`%s` (%s)", credit$key, gsub("_", " ", credit$role)), "")
+    sprintf("`%s`: %s; `mantra_references(\"%s\")`.", method, paste(roles, collapse = ", "), method)
+  }, "")
+  c(
+    "#' @section Credit:",
+    "#' Published methods this command runs, each claim checked in the work cited",
+    "#' (`docs/references/README.md` in the MANTRA repository):",
+    "#'",
+    unlist(lapply(section, function(line) c(roxygen_lines(paste0("- ", line))))),
+    "#' @references", credit_lines(credits)
+  )
+}
+
 # A command group's leaf is named by two words in the spec (`project init`); its function is
 # `mantra_project_init`, and `mantra_run()` splits the words back into argv.
 function_name <- function(command) paste0("mantra_", gsub("[- ]", "_", command))
@@ -383,6 +421,7 @@ generate <- function(entry) {
       function_name(entry$name)
     ),
     sprintf("#' @seealso [mantra_cli_help()] with `\"%s\"`.", entry$name),
+    credit_docs(entry),
     "#' @export"
   )
   values <- paste0(vapply(ordered, function(arg) sprintf("%s = %s", arg$id, arg$id), ""), collapse = ",\n    ")

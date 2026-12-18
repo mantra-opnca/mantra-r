@@ -76,6 +76,18 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Adds an endpoint: its component, prediction (\code{central_concentration}, \code{compartment=ID} or \code{output=ID}) and likelihood (a kind with \verb{--residual KEY=ID} per residual parameter, or \code{--likelihood-json} for any kind)
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{censored-likelihood}: \code{beal2001} (pharmacometric introduction); \code{mantra_references("censored-likelihood")}.
+}
+}
+
+\references{
+Beal, Stuart L. (2001). Ways to Fit a PK Model with Some Data Below the Quantification Limit. Journal of Pharmacokinetics and Pharmacodynamics 28(5):481-504. https://doi.org/10.1023/A:1012299115260
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"model add-endpoint"}.
 }

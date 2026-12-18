@@ -58,6 +58,29 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Iterative sampling-importance-resampling over the fitted \code{LaplaceContinuous} objective (issue #108). \code{--output} receives the full SIR report; \code{--uncertainty-output} the provider-neutral resample report that \code{simulate}, derived metrics and \code{decision} accept through \code{--parameter-uncertainty-report}
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{d-ofv}: \code{niebecker2013} (origin), \code{dosne2016b} (variant implemented), \code{dosne2016a} (variant implemented); \code{mantra_references("d-ofv")}.
+\item \code{sir}: \code{dosne2013} (pharmacometric introduction), \code{dosne2016a} (pharmacometric introduction), \code{dosne2017} (variant implemented), \code{psn2024} (software precedent); \code{mantra_references("sir")}.
+}
+}
+
+\references{
+Niebecker, Ronald; Karlsson, Mats O. (2013). Are datasets for NLME models large enough for a bootstrap to provide reliable parameter uncertainty distributions? PAGE 22 (2013) Abstr 2899. https://www.page-meeting.org/?abstract=2899
+
+Dosne, Anne-Gaëlle; Niebecker, Ronald; Karlsson, Mats O. (2016). dOFV distributions: a new diagnostic for the adequacy of parameter uncertainty in nonlinear mixed-effects models applied to the bootstrap. Journal of Pharmacokinetics and Pharmacodynamics 43(6):597-608. https://doi.org/10.1007/s10928-016-9496-7
+
+Dosne, Anne-Gaëlle; Bergstrand, Martin; Harling, Kajsa; Karlsson, Mats O. (2016). Improving the estimation of parameter uncertainty distributions in nonlinear mixed effects models using sampling importance resampling. Journal of Pharmacokinetics and Pharmacodynamics 43(6):583-596. https://doi.org/10.1007/s10928-016-9487-8
+
+Dosne, Anne-Gaëlle; Bergstrand, Martin; Karlsson, Mats O. (2013). Application of Sampling Importance Resampling to estimate parameter uncertainty distributions. PAGE 22 (2013) Abstr 2907. https://www.page-meeting.org/?abstract=2907
+
+Dosne, Anne-Gaëlle; Bergstrand, Martin; Karlsson, Mats O. (2017). An automated sampling importance resampling procedure for estimating parameter uncertainty. Journal of Pharmacokinetics and Pharmacodynamics 44(6):509-520. https://doi.org/10.1007/s10928-017-9542-0
+
+PsN (Perl-speaks-NONMEM) (2024). SIR user guide, PsN 5.7.2 (revised 2024-06-19). PsN (Perl-speaks-NONMEM) documentation, Uppsala University Pharmacometrics. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/sir_userguide.pdf
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"sir"}.
 }

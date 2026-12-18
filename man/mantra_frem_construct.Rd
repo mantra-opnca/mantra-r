@@ -49,6 +49,20 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Construct a FREM package from a base model and declared baseline covariates (\code{mantra.frem-construction-request/v1alpha1}): the base model's subject block becomes the joint block over its response effects and one Gaussian coordinate per covariate, and each covariate gets a \code{covariate_mean} parameter. Writes the package at \code{--package}, a held request at \code{--held-output} where the request holds anything, and the construction report at \code{--output} (stdout without): the record of what the data held (counts, missing states, patterns, pairwise co-observation, initial values, diagnostics) with the package's diff. Fit the package with \verb{mantra fit}
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{frem}: \code{karlsson2012} (origin), \code{yngman2022} (variant implemented); \code{mantra_references("frem")}.
+}
+}
+
+\references{
+Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
+
+Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"frem construct"}.
 }

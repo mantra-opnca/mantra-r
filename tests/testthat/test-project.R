@@ -34,7 +34,7 @@ test_that("a project the CLI built reopens in R", {
   expect_identical(listing$project$name, "from-cli")
   expect_identical(listing$refs$refs$base$id, revision$revision_id)
   expect_length(listing$revisions, 1L)
-  shown <- mantra_project_show(project = dir, id = "base")
+  shown <- mantra_project_show(project = dir, id = "base")$manifest
   expect_identical(shown$revision_id, revision$revision_id)
   expect_identical(shown$model$digest$hex, revision$model$digest$hex)
   verification <- mantra_project_verify(project = dir)
@@ -71,7 +71,7 @@ test_that("a project R built reopens in the CLI and records what the CLI records
   expect_false(identical(cli_base$revision_id, base$revision_id))
 
   # The CLI reads what R wrote.
-  shown <- run_cli("project", "show", "--project", r_dir, "base")
+  shown <- run_cli("project", "show", "--project", r_dir, "base")$manifest
   expect_identical(shown$revision_id, base$revision_id)
   verification <- run_cli("project", "verify", "--project", r_dir)
   expect_true(verification$valid)
@@ -92,7 +92,7 @@ test_that("a project R built reopens in the CLI and records what the CLI records
   attempt <- mantra_project_submit(step = file.path(r_dir, "steps", "s1"), wait = TRUE)
   expect_identical(attempt$execution$state, "completed")
   expect_match(attempt$run_id, "^run-fit-")
-  expect_identical(run_cli("project", "show", "--project", r_dir, attempt$attempt_id)$attempt_id, attempt$attempt_id)
+  expect_identical(run_cli("project", "show", "--project", r_dir, attempt$attempt_id)$manifest$attempt_id, attempt$attempt_id)
   listing <- run_cli("project", "ls", "--project", r_dir, "--kind", "runs")
   expect_length(listing$runs, 2L)
 })
@@ -130,7 +130,7 @@ test_that("R records transforms, transfers and corrections the CLI reads, and re
     allow_unconverged = TRUE, name = "warm")
   expect_identical(warm$derivation$kind, "initialized_from")
   expect_identical(warm$derivation$base, from_r$revision_id)
-  expect_identical(run_cli("project", "show", "--project", dir, "warm")$revision_id, warm$revision_id)
+  expect_identical(run_cli("project", "show", "--project", dir, "warm")$manifest$revision_id, warm$revision_id)
 
   # A correction recorded by the CLI is the staleness R reads.
   corrected <- jsonlite::fromJSON(events, simplifyVector = FALSE)

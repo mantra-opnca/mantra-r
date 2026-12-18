@@ -16,11 +16,12 @@ mantra_solver(
   generic_ode_deriv_atol_factor = NULL,
   generic_ode_state_atol = NULL,
   generic_ode_step_budget = NULL,
-  generic_ode_sensitivity_error_control = NULL
+  generic_ode_sensitivity_error_control = NULL,
+  status_snapshot = NULL
 )
 }
 \arguments{
-\item{generic_ode_solver_value_only}{A string (\code{--generic-ode-solver-value-only}). Override the \code{generic_ode} solver method for value-only solves (issue #137): \code{bdf} (default), \code{auto} (\code{tsit45}, falling back to \code{bdf} on a stiffness failure; issue #251), \code{tsit45}, \code{esdirk34}, \code{rodas4}, or \code{rodas4_jet} (not at value-only). Omitting a \verb{--generic-ode-solver-*} flag keeps that order's default: \code{bdf}, except \code{auto} at second order}
+\item{generic_ode_solver_value_only}{A string (\code{--generic-ode-solver-value-only}). Override the \code{generic_ode} solver method for value-only solves (issue #137): \code{bdf} (default), \code{auto} (\code{tsit45}, falling back to \code{bdf} on a stiffness failure; issue #251), \code{tsit45}, \code{esdirk34}, \code{rodas4}, \code{rodas4_jet} (not at value-only) or \code{tsit45_jet} (issue #434: \code{tsit45} on the physical-width jets, every step decided by the state's value alone, so every order takes the same steps; not on the matrix-free directional path). Omitting a \verb{--generic-ode-solver-*} flag keeps that order's default: \code{bdf}, except \code{auto} at second order}
 
 \item{generic_ode_solver_first_order}{A string (\code{--generic-ode-solver-first-order}). Override the \code{generic_ode} solver method for first-order (native sensitivity) solves. See \code{--generic-ode-solver-value-only}}
 
@@ -43,6 +44,8 @@ mantra_solver(
 \item{generic_ode_step_budget}{A whole number (\code{--generic-ode-step-budget}). The most steps one drive of a \code{generic_ode} integrator may take before the solve fails by name as \code{StepBudgetExceeded} (issue #414); also how many Newton failures one solve, and error-test failures one implicit step, may meet. Default \code{5000}. Must be at least 1. A trial point that exceeds it is refused and stays in the fit's trace}
 
 \item{generic_ode_sensitivity_error_control}{A string (\code{--generic-ode-sensitivity-error-control}). Whether the forward sensitivities of a first-order \code{generic_ode} solve take part in its step-size control (issue #414): \code{included} (the default) or \code{excluded}, which tests each step on the state alone and carries the sensitivities along those steps, as forward-mode differentiation through a solver does. Applies to the first-order solves of \code{bdf}, \code{esdirk34} and \code{tsit45}; the sensitivities' own accuracy is then not controlled}
+
+\item{status_snapshot}{A string (\code{--status-snapshot}). One of \code{auto}, \code{on}, \code{off}. Keep this run's latest status in a snapshot file \verb{mantra status} reads (issue #417): \code{auto} (default: on in the \code{mantra} binary, off in a language binding; the environment variable \code{MANTRA_STATUS_SNAPSHOT=on|off} changes what \code{auto} means), \code{on} or \code{off}. Like all status, it changes no result}
 }
 \value{
 A \code{mantra_solver} list.

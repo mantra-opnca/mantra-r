@@ -46,6 +46,20 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Per-subject classification of a \code{population_mixture} model (issue #175): posterior class probabilities \code{P(k | y_i)} and the MAP class per subject, plus a per-class subject-count histogram — the mixture analogue of \code{decode}'s state posteriors
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{classify}: \code{krzyzanski2026} (variant implemented), \code{bauer2019} (software precedent); \code{mantra_references("classify")}.
+}
+}
+
+\references{
+Krzyzanski, Wojciech (2026). Cohort population analysis of sparse data: Dexamethasone pharmacokinetics in mother and fetus based on blood sampling at birth. Journal of Pharmacokinetics and Pharmacodynamics 53(5):36. https://doi.org/10.1007/s10928-026-10048-5
+
+Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"classify"}.
 }

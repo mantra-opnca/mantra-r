@@ -40,6 +40,20 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 A residual's distribution over observed records: a density histogram (Freedman–Diaconis bins) with the standard normal density drawn over it
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{npde}: \code{brendel2006} (origin), \code{comets2008} (variant implemented); \code{mantra_references("npde")}.
+}
+}
+
+\references{
+Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
+
+Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"plot residual-histogram"}.
 }

@@ -46,6 +46,22 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Build a sequential stage of a composition (\code{mantra.composition-stage/v1alpha1}, issue #34): \code{simultaneous}, \code{ppp_and_d}, \code{ppp}, \code{ipp}, \code{ippse} or \code{replay}, from the upstream child's own fit (\code{--upstream-fit}, a \verb{mantra fit} result). Writes \code{model.json}, \code{events.json}, \code{held.json} (where the stage holds parameters) and \code{stage.json} into \code{--out-dir}; fit the stage with \verb{mantra fit model.json events.json --held-request held.json}
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{compose-stage}: \code{zhang2003a} (pharmacometric introduction), \code{zhang2003b} (pharmacometric introduction), \code{lacroix2012} (origin); \code{mantra_references("compose-stage")}.
+}
+}
+
+\references{
+Zhang, Liping; Beal, Stuart L.; Sheiner, Lewis B. (2003). Simultaneous vs. Sequential Analysis for Population PK/PD Data I: Best-Case Performance. Journal of Pharmacokinetics and Pharmacodynamics 30(6):387-404. https://doi.org/10.1023/B:JOPA.0000012998.04442.1f
+
+Zhang, Liping; Beal, Stuart L.; Sheiner, Lewis B. (2003). Simultaneous vs. Sequential Analysis for Population PK/PD Data II: Robustness of Methods. Journal of Pharmacokinetics and Pharmacodynamics 30(6):405-416. https://doi.org/10.1023/B:JOPA.0000012999.36063.4e
+
+Lacroix, B. D.; Friberg, L. E.; Karlsson, M. O. (2012). Evaluation of IPPSE, an alternative method for sequential population PKPD analysis. Journal of Pharmacokinetics and Pharmacodynamics 39(2):177-193. https://doi.org/10.1007/s10928-012-9240-x
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"compose-stage"}.
 }

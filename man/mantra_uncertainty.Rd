@@ -58,6 +58,28 @@ Runs \verb{mantra uncertainty} in process: the CLI's own parser and command, so 
 is the one the CLI writes for \code{--output}, and a bundle the one it writes for \code{--bundle}.
 An argument left \code{NULL} keeps the CLI's default.
 }
+\details{
+Parameter uncertainty of a fitted model of any latent structure (\code{--fit-result}), by the provider a parameter-uncertainty request declares (\code{--request}; every field at its default without one): the covariance from the declared metric, factored with no ridge first and reported with its spectrum, qualified only at full rank; \code{--draws} adds parameter draws and \code{--d-ofv} each draw's objective difference
+}
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{complete-data-louis}: \code{louis1982} (origin); \code{mantra_references("complete-data-louis")}.
+\item \code{d-ofv}: \code{niebecker2013} (origin), \code{dosne2016b} (variant implemented), \code{dosne2016a} (variant implemented); \code{mantra_references("d-ofv")}.
+}
+}
+
+\references{
+Louis, Thomas A. (1982). Finding the observed information matrix when using the EM algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 44(2):226-233. https://doi.org/10.1111/j.2517-6161.1982.tb01203.x
+
+Niebecker, Ronald; Karlsson, Mats O. (2013). Are datasets for NLME models large enough for a bootstrap to provide reliable parameter uncertainty distributions? PAGE 22 (2013) Abstr 2899. https://www.page-meeting.org/?abstract=2899
+
+Dosne, Anne-Gaëlle; Niebecker, Ronald; Karlsson, Mats O. (2016). dOFV distributions: a new diagnostic for the adequacy of parameter uncertainty in nonlinear mixed-effects models applied to the bootstrap. Journal of Pharmacokinetics and Pharmacodynamics 43(6):597-608. https://doi.org/10.1007/s10928-016-9496-7
+
+Dosne, Anne-Gaëlle; Bergstrand, Martin; Harling, Kajsa; Karlsson, Mats O. (2016). Improving the estimation of parameter uncertainty distributions in nonlinear mixed effects models using sampling importance resampling. Journal of Pharmacokinetics and Pharmacodynamics 43(6):583-596. https://doi.org/10.1007/s10928-016-9487-8
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"uncertainty"}.
 }

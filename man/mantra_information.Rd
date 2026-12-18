@@ -27,13 +27,13 @@ mantra_information(
 
 \item{exclude_zero_variance_records}{\code{TRUE} or \code{FALSE} (\code{--exclude-zero-variance-records}). CLI default \code{false}. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes \code{excluded} with the reason \code{zero_residual_variance}, and the output and any bundle list them under \code{zero_variance_exclusion}. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name}
 
-\item{kind}{A string (\code{--kind}). CLI default \code{individual_expected_fim_at_eta_zero}.}
+\item{kind}{A string (\code{--kind}). CLI default \code{individual_expected_fim_at_eta_zero}. The declared information operator, by its snake_case name (\code{InformationKind}, \code{docs/architecture.md}): \code{individual_expected_fim_at_eta_zero} (the default), \code{conditional_gauss_newton}, \code{population_observed_hessian}, \code{population_laplace_nll_observed_hessian}, \code{monte_carlo_expected_fim}, \code{subject_score_outer_product}, \code{complete_data_louis} and the others the type lists; an unknown name is an error}
 
-\item{samples}{A whole number (\code{--samples}). CLI default \code{50}.}
+\item{samples}{A whole number (\code{--samples}). CLI default \code{50}. Simulated replicates of \verb{--kind monte_carlo_expected_fim}}
 
-\item{seed}{A whole number (\code{--seed}). CLI default \code{20260904}.}
+\item{seed}{A whole number (\code{--seed}). CLI default \code{20260904}. The seed of \verb{--kind monte_carlo_expected_fim}'s keyed replicate streams}
 
-\item{matrix_free_check}{\code{TRUE} or \code{FALSE} (\code{--matrix-free-check}). CLI default \code{false}.}
+\item{matrix_free_check}{\code{TRUE} or \code{FALSE} (\code{--matrix-free-check}). CLI default \code{false}. For a kind with a matrix-free form, also form it matrix-free and fail unless it matches the dense matrix entry by entry to \code{1e-10}}
 
 \item{louis_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--louis-request}). The sampling request of \verb{--kind complete_data_louis} (issue #54, \code{docs/saem.md}): a JSON \code{LouisRequest} (seed, chains per subject, adapting sweeps, kept draws, kernel counts); omitted, the defaults. The report is the Louis information with its Monte Carlo error, score and chain diagnostics}
 
@@ -56,7 +56,19 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-\code{--exclude-zero-variance-records} (issue #312), on every command that scores the likelihood of a population at the package's starting point
+Computes one declared information operator at the package's parameters (\code{--kind}, named in the report with its expectation, chart and random-effect treatment; default \code{individual_expected_fim_at_eta_zero}), by Monte Carlo where the operator is an expectation over data (\code{--samples}, \code{--seed}), or the Louis observed information over sampled latent draws (\verb{--kind complete_data_louis})
+}
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{complete-data-louis}: \code{louis1982} (origin); \code{mantra_references("complete-data-louis")}.
+}
+}
+
+\references{
+Louis, Thomas A. (1982). Finding the observed information matrix when using the EM algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 44(2):226-233. https://doi.org/10.1111/j.2517-6161.1982.tb01203.x
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"information"}.

@@ -76,6 +76,19 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Declares a feed-forward network (issue #56, \code{docs/neural-networks.md}): its \code{--input}s in order, its \code{--hidden} layers in order, then an identity output layer of one unit per \code{--network-output}; every weight and bias a new dimensionless real parameter \verb{<ID>_L<l>_W<j>_<k>}/\verb{<ID>_L<l>_B<j>}, drawn by \code{--init} from \code{--seed} and recorded with the draw's digest. Read an output with \verb{network(ID, [inputs...], OUTPUT)}
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{glorot-uniform}: \code{glorot2010} (origin); \code{mantra_references("glorot-uniform")}.
+\item \code{glorot-normal}: \code{glorot2010} (origin); \code{mantra_references("glorot-normal")}.
+}
+}
+
+\references{
+Glorot, Xavier; Bengio, Yoshua (2010). Understanding the difficulty of training deep feedforward neural networks. Proceedings of the Thirteenth International Conference on Artificial Intelligence and Statistics (PMLR 9) 9:249-256. https://proceedings.mlr.press/v9/glorot10a.html
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"model add-network"}.
 }

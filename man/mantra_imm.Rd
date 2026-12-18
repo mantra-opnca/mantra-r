@@ -46,6 +46,20 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 The sequential interacting multiple-model filter (issue #293, \code{docs/segmented-iov.md} section 10; Bayard and Jelliffe 2004): each subject filtered over the frozen support of an NPAG stage (\verb{mantra fit --optimizer npag}), mass moving between support points at each update by the request's declared transition law (\code{stay_or_jump} or a matrix), at the declared update grid (\code{each_observation} or \code{each_dose_interval}), under the stage's fitted parameters. Per subject and update: the filtered probabilities over the support, the filtered mean of each random effect, the one-step-ahead predictive log density of the interval's records before they are seen, and each record's predictive and filtered means. The mixed compartment amounts are IMM's approximation, named in the report; \code{p_jump = 0} is the exact multiple-model filter. A subject whose propagation fails is kept with its reason. An analysis of a frozen population, never a fit
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{imm}: \code{bayard2004} (pharmacometric introduction), \code{macdonald2008} (advocacy); \code{mantra_references("imm")}.
+}
+}
+
+\references{
+Bayard, David S.; Jelliffe, Roger W. (2004). A Bayesian approach to tracking patients having changing pharmacokinetic parameters. Journal of Pharmacokinetics and Pharmacodynamics 31(1):75-107. https://doi.org/10.1023/b:jopa.0000029490.76908.0c
+
+Macdonald, Iona; Staatz, Christine E; Jelliffe, Roger W; Thomson, Alison H (2008). Evaluation and comparison of simple multiple model, richer data multiple model, and sequential interacting multiple model (IMM) Bayesian analyses of gentamicin and vancomycin data collected from patients undergoing cardiothoracic surgery. Therapeutic Drug Monitoring 30(1):67-74. https://doi.org/10.1097/ftd.0b013e318161a38c
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"imm"}.
 }

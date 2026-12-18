@@ -50,17 +50,17 @@ mantra_plot_surface(
 )
 }
 \arguments{
-\item{source}{A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with \code{--points}) over a tensor grid of two coordinates, or a decision report whose \code{enumerate} request declared its grid}
+\item{source}{A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle (or its report, with \code{--points}) over a tensor grid of two coordinates, a decision report whose \code{enumerate} or \code{points_per_axis} \code{scan} request declared its grid, or an experimental design report whose grid comparator kept its candidates (\code{comparators.retain_grid})}
 
 \item{points}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--points}). The exploration's point table (\code{points.ndjson}), where SOURCE is its report}
 
 \item{criterion}{A string (\code{--criterion}). A decision report's criterion drawn as the height}
 
-\item{x}{A string (\code{--x}). A decision grid's axis on x: \code{decision} or \code{decision[slot]}}
+\item{x}{A string (\code{--x}). A decision grid's axis on x (\code{decision} or \code{decision[slot]}), a design grid's searched time (\code{sample} or \code{group:sample}), or \code{dose} for a design grid kept by dose (#429)}
 
-\item{y}{A string (\code{--y}). A decision grid's axis on y}
+\item{y}{A string (\code{--y}). A decision or design grid's axis on y}
 
-\item{hold}{A string (several allowed) (\code{--hold}). Hold a decision grid's other axis at one of its values: \code{decision=value} (repeatable)}
+\item{hold}{A string (several allowed) (\code{--hold}). Hold a grid's other axis at one of its values: \code{axis=value} (repeatable)}
 
 \item{frame_axis}{A string (\code{--frame-axis}). A decision grid's axis drawn as the frames (a fourth coordinate) rather than held}
 

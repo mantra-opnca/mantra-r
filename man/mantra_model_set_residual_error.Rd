@@ -67,6 +67,18 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Replaces an endpoint's residual error with one of the built-in normal kinds (issue #336), naming its parameters by \verb{--residual FIELD=ID} or declaring them by \verb{--new-residual FIELD=ID=VALUE:UNIT[:DOMAIN]}; a parameter no likelihood reads afterwards is removed
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{censored-likelihood}: \code{beal2001} (pharmacometric introduction); \code{mantra_references("censored-likelihood")}.
+}
+}
+
+\references{
+Beal, Stuart L. (2001). Ways to Fit a PK Model with Some Data Below the Quantification Limit. Journal of Pharmacokinetics and Pharmacodynamics 28(5):481-504. https://doi.org/10.1023/A:1012299115260
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"model set-residual-error"}.
 }

@@ -35,7 +35,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Reports one job: its records, the state they imply, what the feed last said, and any record that did not parse. Always succeeds; the state is in the report
+Reports one job: its records, the state they imply, what the feed last said, and any record that did not parse. Succeeds for every job that exists, whatever its state: the state is in the report. A job that does not exist is an error (issue #430)
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"job status"}.

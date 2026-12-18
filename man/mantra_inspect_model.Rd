@@ -31,6 +31,21 @@ Runs \verb{mantra inspect-model} in process: the CLI's own parser and command, s
 is the one the CLI writes for \code{--output}, and a bundle the one it writes for \code{--bundle}.
 An argument left \code{NULL} keeps the CLI's default.
 }
+\details{
+Loads and compiles a model package and reports what compilation resolved: its schema version and any migration, the semantic hash, capability requirements, mu-referencing, clock reads, the execution backend chosen, units, parameter relations and networks
+}
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{matrix-exponential}: \code{higham2005} (variant implemented); \code{mantra_references("matrix-exponential")}.
+}
+}
+
+\references{
+Higham, Nicholas J. (2005). The Scaling and Squaring Method for the Matrix Exponential Revisited. SIAM Journal on Matrix Analysis and Applications 26(4):1179-1193. https://doi.org/10.1137/04061101X
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"inspect-model"}.
 }

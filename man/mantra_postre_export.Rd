@@ -61,6 +61,23 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Export a structure for a direct Bayesian fit (\code{mantra.postre-export/v1alpha1}, issue #379): the structure's model package, a population prior of the request's declared shrinkage family over its coefficient groups (the groups and units a bank reference reads) with explicit flat factors on what is sampled beside them, and a held request for what the request's \code{nuisance} holds. The structure is the full dictionary, or the one \code{--report} selected (a \code{projpred} or \code{stepwise} report of this bank), whose coefficients start the fit. Only the structure and the starts transfer: no posterior of the recycled objective is written as a prior. Fit the export with \verb{mantra fit --optimizer nuts} or \code{metropolis-gibbs}, \code{--population-prior}, \code{--held-request} and a sampling request
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{regularized-horseshoe}: \code{piironen2017} (origin), \code{pourzanjani2026} (pharmacometric introduction); \code{mantra_references("regularized-horseshoe")}.
+\item \code{bayesian-group-lasso}: \code{kyung2010} (variant implemented); \code{mantra_references("bayesian-group-lasso")}.
+}
+}
+
+\references{
+Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
+
+Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+
+Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"postre export"}.
 }

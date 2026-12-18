@@ -41,7 +41,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-\code{--exclude-zero-variance-records} (issue #312), on every command that scores the likelihood of a population at the package's starting point
+A geometry report of the population objective at the package's parameters (\code{mantra.geometry-request/v1alpha1}, optional): the declared metric's spectrum and rank, per-subject and per-record contributions, boundary and curvature findings, and the profile probes the request asks for
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"geometry"}.

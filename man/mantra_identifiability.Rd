@@ -52,6 +52,20 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Local identifiability assessment of a model and event design (issue #61): classifies the directions of a \emph{named} information operator as null, weak or informed from a versioned \code{mantra.identifiability-request/v1alpha1}, and never states an unqualified "identifiable". \code{mode = post_fit} anchors at the fitted point of \code{--fit-report}
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{scrambled-sobol}: \code{joe2008} (variant implemented), \code{owen2023} (variant implemented); \code{mantra_references("scrambled-sobol")}.
+}
+}
+
+\references{
+Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
+
+Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"identifiability"}.
 }

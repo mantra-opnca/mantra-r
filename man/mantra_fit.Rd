@@ -46,6 +46,7 @@ mantra_fit(
   threads = NULL,
   lanes = NULL,
   numerical_mode = NULL,
+  joint_pass = NULL,
   capture_failures = FALSE,
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
@@ -154,41 +155,43 @@ mantra_fit(
 
 \item{optimizer}{A string (\code{--optimizer}). CLI default \code{rtr}. One of \code{natural-gradient}, \code{fisher}, \code{euclidean}, \code{bfgs}, \code{lbfgs}, \code{rbfgs}, \code{rtr}, \code{riemannian-trust-region}, \code{joint-simultaneous}, \code{gage}, \code{cma-es}, \code{multistart}, \code{full-fisher-rao-trust-region}, \code{iterative-two-stage}, \code{saem}, \code{importance-sampling}, \code{importance-em}, \code{nuts}, \code{metropolis-gibbs}, \code{npag}, \code{group-lasso}. \code{joint-simultaneous} (issue #21) is opt-in only — \code{rtr} remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer \code{rtr} there. See \code{validation/joint_simultaneous_step/README.md} §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (\verb{mantra optimizers}, \code{latent_structures}; issue #314); any other is refused by name. See \code{validation/structured_optimizers/README.md}}
 
-\item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}.}
+\item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}. How each subject's conditional mode is searched for: \code{damped-newton} (the default; the exact observed Hessian with damping and backtracking), \code{fisher-scoring} (the expected information in its place, same step mechanism) or \code{trust-region} (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's}
 
-\item{laplace_gradient_backend}{A string (\code{--laplace-gradient-backend}). CLI default \code{auto}. One of \code{auto}, \code{full-implicit-closure}, \code{implicit-adjoint}. \code{auto} (issue #253) picks \code{implicit-adjoint} for a \code{generic_ode} model or a model with networks (issue #103) under \code{bfgs}, \code{lbfgs} or \code{rbfgs} (2.5-6x faster there) and \code{full-implicit-closure} for every other model and optimizer, \code{rtr} included; the choice made is written to the fit result's \code{laplace_gradient_backend}, and for a model with networks how it was computed to \code{gradient_realization}. An explicit value is never overridden}
+\item{laplace_gradient_backend}{A string (\code{--laplace-gradient-backend}). CLI default \code{auto}. One of \code{auto}, \code{full-implicit-closure}, \code{implicit-adjoint}. \code{auto} (issue #253) picks \code{implicit-adjoint} for a \code{generic_ode} model or a model with networks (issue #103) under \code{bfgs}, \code{lbfgs} or \code{rbfgs} (2.5-6x faster there), and under \verb{--joint-pass factored} for every model those optimizers fit (issue #434), and \code{full-implicit-closure} for every other model and optimizer, \code{rtr} included; the choice made is written to the fit result's \code{laplace_gradient_backend}, and for a model with networks how it was computed to \code{gradient_realization}. An explicit value is never overridden}
 
 \item{eta_predictor}{A string (\code{--eta-predictor}). CLI default \code{off}. One of \code{off}, \code{accepted-step}, \code{accepted-step-and-line-search}. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires \code{laplace_gradient_backend = full-implicit-closure}. Wired for every \code{optimizer} except \code{joint-simultaneous}, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)}
 
 \item{rtr_curvature}{A string (\code{--rtr-curvature}). CLI default \code{exact}. One of \code{exact}, \code{adaptive}. Issue #256: the curvature \code{rtr} builds its trust-region model from. \code{exact} (the default) is the historical exact Hessian. \code{adaptive} starts without the Hessian of \verb{0.5 log det H_i} (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10\%; measured at about -39\% wall time on the \code{generic_ode} benchmark cases, and one start of one analytic case that converges under \code{exact} errors under it (\code{validation/generic_ode_speed/README.md}, 5.13). Rejected, not ignored, for any other optimizer, for \code{implicit-adjoint} and with \code{population_mixture}; it composes with \code{eta_predictor}. Reported uncertainty always uses the exact Hessian}
 
-\item{unidentifiable_eta_policy}{A string (\code{--unidentifiable-eta-policy}). CLI default \code{ignore}. One of \code{ignore}, \code{shrink-to-prior-mean}, \code{strict-error}.}
+\item{unidentifiable_eta_policy}{A string (\code{--unidentifiable-eta-policy}). CLI default \code{ignore}. One of \code{ignore}, \code{shrink-to-prior-mean}, \code{strict-error}. What a subject's random effects the data do not inform are given: \code{ignore} (the default; every effect searched), \code{shrink-to-prior-mean} (an effect whose data information is below \code{--identifiability-threshold} is held at its prior conditional mean given the others, \verb{Omega_UA Omega_AA^-1 eta_A}) or \code{strict-error} (such a subject's evaluation fails by name)}
 
-\item{identifiability_threshold}{A number (\code{--identifiability-threshold}). CLI default \code{0.01}.}
+\item{identifiability_threshold}{A number (\code{--identifiability-threshold}). CLI default \code{0.01}. The data information below which \code{--unidentifiable-eta-policy} calls a random effect uninformed: the diagonal of the subject's data Fisher information at \code{eta = 0}, without the prior's curvature. Default \code{0.01}; read only by the two policies other than \code{ignore}}
 
-\item{threads}{A whole number (\code{--threads}).}
+\item{threads}{A whole number (\code{--threads}). Worker threads. Runtime policy: no result changes by a bit with the count}
 
 \item{lanes}{A whole number (\code{--lanes}). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like \code{--threads} it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's \code{lanes} entry says how many passes were offered and how many were taken in lanes}
 
 \item{numerical_mode}{A string (\code{--numerical-mode}). CLI default \code{strict}. One of \code{strict}, \code{relaxed}. \code{relaxed} sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike \code{--threads} and \code{--lanes} it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (\code{docs/execution-contract.md}), is still the same at every thread count, and says so in its result's \code{execution} entry}
 
-\item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}.}
+\item{joint_pass}{A string (\code{--joint-pass}). CLI default \code{direct}. One of \code{direct}, \code{factored}. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): \code{direct} carries the joint coordinate through the kernel; \code{factored} runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like \verb{--numerical-mode relaxed}, a factored fit agrees with the direct one to a tolerance (\code{docs/execution-contract.md}) and says so in its result's \code{execution} entry. A \code{generic_ode} is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (\code{tsit45_jet}, \code{rodas4_jet}). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a \code{generic_ode} its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)}
 
-\item{retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--retry-captured-subjects}). CLI default \code{true}. One of \code{true}, \code{false}.}
+\item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators}
 
-\item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}.}
+\item{retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--retry-captured-subjects}). CLI default \code{true}. One of \code{true}, \code{false}. With \code{--capture-failures}, whether a subject that failed at one point is evaluated again at later points (the default, \code{true}) or left out of the rest of the run}
+
+\item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}. The same as \verb{--retry-captured-subjects false}}
 
 \item{fixed_effect_metric}{A string (\code{--fixed-effect-metric}). CLI default \code{auto}. One of \code{auto}, \code{eta-zero}, \code{conditional-gauss-newton}. Issue #190: which operator supplies the fixed-effect block of the Fisher-type metric. Only meaningful for \code{optimizer} in \{natural-gradient, fisher, rbfgs, rtr\}; a non-default value is rejected, not silently ignored, for the others. The default \code{auto} is the historical \code{eta-zero} block, bit for bit, unless that block is numerically rank-deficient (e.g. a \code{random_effect_transforms} shape parameter, which the eta=0 linearization carries no information on), where it switches to \code{conditional-gauss-newton} and reports the switch. See \code{validation/random_effect_transforms/metric_degeneracy/README.md}}
 
 \item{latent_coordinates}{A string (\code{--latent-coordinates}). CLI default \code{centered}. One of \code{centered}, \code{non-centered}. Issue #282: the coordinates \code{optimizer = joint-simultaneous} carries each subject's random effects in. \code{centered} (the default) carries \code{eta} itself, the better state where the data inform each subject's effects. \code{non-centered} carries \code{w} with \verb{eta = B(theta) w}, \verb{B B^T = Omega}, so the effects move with Omega: the state for an optimum at or near a singular Omega, where the centered step can stall, and slower where Omega is well inside the cone. Either stops on the gradient over \verb{(theta, w)}, and a non-default value is named in the result's \code{optimizer}. No other optimizer carries the random effects as a state; a non-default value is rejected for them, not silently ignored. See \code{validation/joint_simultaneous_step/README.md} section 3c}
 
-\item{uncertainty_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--uncertainty-request}). Reads \code{parameter-uncertainty-request}, \code{occasion-parameter-uncertainty-request}, \code{group-parameter-uncertainty-request}, \code{group-occasion-parameter-uncertainty-request} (\code{mantra_document_show()}).}
+\item{uncertainty_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--uncertainty-request}). The parameter-uncertainty request the fit's default uncertainty step reads (as \verb{mantra uncertainty --request}): which metric, chart and provider; every field at its default without one. Reads \code{parameter-uncertainty-request}, \code{occasion-parameter-uncertainty-request}, \code{group-parameter-uncertainty-request}, \code{group-occasion-parameter-uncertainty-request} (\code{mantra_document_show()}).}
 
 \item{uncertainty_draws}{A integer, or \code{TRUE} for the bare flag (\code{--uncertainty-draws}). Draw this many parameter samples; the flag alone draws 1000}
 
-\item{uncertainty_d_ofv}{\code{TRUE} or \code{FALSE} (\code{--uncertainty-d-ofv}). CLI default \code{false}.}
+\item{uncertainty_d_ofv}{\code{TRUE} or \code{FALSE} (\code{--uncertainty-d-ofv}). CLI default \code{false}. Score each uncertainty draw's objective difference from the fit (dOFV); read with \code{--uncertainty-draws}}
 
-\item{no_uncertainty}{\code{TRUE} or \code{FALSE} (\code{--no-uncertainty}). CLI default \code{false}.}
+\item{no_uncertainty}{\code{TRUE} or \code{FALSE} (\code{--no-uncertainty}). CLI default \code{false}. Skip the uncertainty step: the result's \code{uncertainty} is null}
 
 \item{held_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--held-request}). Issue #199: holds selected structural/residual parameters or whole/diagonal-sub-block Omega/Pi covariance groups at their model-declared values while the rest of the population fit proceeds — a \code{mantra.held-parameter-request/v1alpha1} document (see \code{docs/model-ir.md}). Supported for every \code{optimizer} above, \code{joint-simultaneous} included (issue #210). A held-\emph{zero} (exactly deterministic) Omega group is supported for evaluation/diagnostics/simulation but not yet for population-level fitting itself; \verb{mantra fit} rejects it explicitly rather than silently misfitting. Reads \code{held-parameter-request} (\code{mantra_document_show()}).}
 
@@ -263,7 +266,165 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-The runtime-policy flags a population fit and a model screening share (issue #50): how a result is computed, never what is estimated. One struct, one \code{policy}, so \code{fit}, \code{screen-models} and \code{runtime_policy_of} resolve the same policy from the same flags
+Fits a population model: one fit for every latent structure, routed by the plan's structure, minimizing the declared population objective (default the marginal \code{LaplaceContinuous}; \code{--population-objective}, \code{--marginal-approximation}) by the declared optimizer (default \code{rtr}; \verb{mantra optimizers} lists the catalog), with the conditional-Hessian audit at the reported point and the default uncertainty unless \code{--no-uncertainty}. A fit is never lost to its uncertainty
+}
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{marginal-integral}: \code{bauer2019} (advocacy); \code{mantra_references("marginal-integral")}.
+\item \code{agq-nodes}: \code{golub1969} (variant implemented), \code{ferx2026} (software precedent); \code{mantra_references("agq-nodes")}.
+\item \code{expected-curvature}: \code{bauer2019} (advocacy); \code{mantra_references("expected-curvature")}.
+\item \code{first-order-gaussian-continuous}: \code{bauer2019} (advocacy); \code{mantra_references("first-order-gaussian-continuous")}.
+\item \code{iterative-two-stage}: \code{steimer1984} (pharmacometric introduction), \code{dempster1977} (origin), \code{bauer2019} (advocacy); \code{mantra_references("iterative-two-stage")}.
+\item \code{saem}: \code{delyon1999} (origin), \code{kuhn2004} (variant implemented); \code{mantra_references("saem")}.
+\item \code{importance-sampling}: \code{bauer2019} (software precedent); \code{mantra_references("importance-sampling")}.
+\item \code{importance-em}: \code{caffo2005} (variant implemented), \code{bauer2019} (software precedent); \code{mantra_references("importance-em")}.
+\item \code{npag}: \code{lindsay1983} (origin), \code{yamada2021} (variant implemented), \code{neely2012} (software precedent), \code{pharmsol2026} (software precedent); \code{mantra_references("npag")}.
+\item \code{natural-gradient}: \code{amari1998} (origin); \code{mantra_references("natural-gradient")}.
+\item \code{fisher}: \code{fisher1925} (origin); \code{mantra_references("fisher")}.
+\item \code{bfgs}: \code{goldfarb1970} (origin), \code{shanno1970} (origin), \code{liu1989} (variant implemented); \code{mantra_references("bfgs")}.
+\item \code{lbfgs}: \code{nocedal1980} (origin), \code{liu1989} (variant implemented); \code{mantra_references("lbfgs")}.
+\item \code{rbfgs}: \code{ringwirth2012} (variant implemented), \code{huang2015} (variant implemented); \code{mantra_references("rbfgs")}.
+\item \code{rtr}: \code{absil2004} (origin), \code{absil2007} (variant implemented), \code{absil2008} (variant implemented), \code{steihaug1983} (origin); \code{mantra_references("rtr")}.
+\item \code{gage}: \code{pillai2017} (pharmacometric introduction), \code{lee2026} (advocacy); \code{mantra_references("gage")}.
+\item \code{cma-es}: \code{hansen2001} (variant implemented), \code{hansen2016} (variant implemented), \code{auger2005} (variant implemented), \code{hansen2011} (variant implemented); \code{mantra_references("cma-es")}.
+\item \code{multistart}: \code{raue2013} (advocacy), \code{joe2008} (variant implemented); \code{mantra_references("multistart")}.
+\item \code{full-fisher-rao-trust-region}: \code{amari1998} (advocacy); \code{mantra_references("full-fisher-rao-trust-region")}.
+\item \code{group-lasso}: \code{yuan2006} (variant implemented), \code{lee2014} (variant implemented); \code{mantra_references("group-lasso")}.
+\item \code{damped-newton}: \code{armijo1966} (variant implemented); \code{mantra_references("damped-newton")}.
+\item \code{fisher-scoring}: \code{fisher1925} (origin), \code{armijo1966} (variant implemented); \code{mantra_references("fisher-scoring")}.
+\item \code{trust-region}: \code{steihaug1983} (origin); \code{mantra_references("trust-region")}.
+\item \code{coleman-li-trust-region}: \code{coleman1996} (origin), \code{frohlich2022} (software precedent), \code{fides2026} (software precedent); \code{mantra_references("coleman-li-trust-region")}.
+\item \code{armijo-line-search}: \code{armijo1966} (origin); \code{mantra_references("armijo-line-search")}.
+\item \code{saddle-audit}: \code{bjugardnyberg2020} (pharmacometric introduction); \code{mantra_references("saddle-audit")}.
+\item \code{nuts}: \code{hoffman2014} (origin), \code{hoffman2014} (variant implemented), \code{betancourt2017} (variant implemented), \code{betancourt2016} (variant implemented), \code{stan2026} (software precedent); \code{mantra_references("nuts")}.
+\item \code{metropolis-gibbs}: \code{tierney1994} (advocacy), \code{roberts2009} (variant implemented), \code{bauer2019} (software precedent); \code{mantra_references("metropolis-gibbs")}.
+\item \code{chain-diagnostics}: \code{vehtari2021} (variant implemented), \code{gelman1992} (origin), \code{geyer1992} (origin), \code{stanposterior2026} (software precedent); \code{mantra_references("chain-diagnostics")}.
+\item \code{population-prior}: \code{gisleskog2002} (pharmacometric introduction), \code{nmhelpnwpri} (software precedent), \code{bauer2022} (software precedent), \code{johnston2024} (advocacy), \code{gelman2006} (advocacy); \code{mantra_references("population-prior")}.
+\item \code{regularized-horseshoe}: \code{piironen2017} (origin), \code{pourzanjani2026} (pharmacometric introduction); \code{mantra_references("regularized-horseshoe")}.
+\item \code{bayesian-group-lasso}: \code{kyung2010} (variant implemented); \code{mantra_references("bayesian-group-lasso")}.
+\item \code{factored-joint-pass}: \code{hardy2006} (variant implemented); \code{mantra_references("factored-joint-pass")}.
+}
+}
+
+\references{
+Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+
+Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+
+FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
+
+Steimer, Jean-Louis; Mallet, Alain; Golmard, Jean-Louis; Boisvieux, Jean-François (1984). Alternative Approaches to Estimation of Population Pharmacokinetic Parameters: Comparison with the Nonlinear Mixed-Effect Model. Drug Metabolism Reviews 15(1-2):265-292. https://doi.org/10.3109/03602538409015066
+
+Dempster, A. P.; Laird, N. M.; Rubin, D. B. (1977). Maximum Likelihood from Incomplete Data Via the EM Algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 39(1):1-22. https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+
+Delyon, Bernard; Lavielle, Marc; Moulines, Eric (1999). Convergence of a stochastic approximation version of the EM algorithm. The Annals of Statistics 27(1):94-128. https://doi.org/10.1214/aos/1018031103
+
+Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
+
+Caffo, Brian S.; Jank, Wolfgang; Jones, Galin L. (2005). Ascent-based Monte Carlo expectation-maximization. Journal of the Royal Statistical Society Series B: Statistical Methodology 67(2):235-251. https://doi.org/10.1111/j.1467-9868.2005.00499.x
+
+Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
+
+Yamada, Walter M.; Neely, Michael N.; Bartroff, Jay; Bayard, David S.; Burke, James V.; van Guilder, Mike; Jelliffe, Roger W.; Kryshchenko, Alona; Leary, Robert; Tatarinova, Tatiana; Schumitzky, Alan (2021). An algorithm for nonparametric estimation of a multivariate mixing distribution with applications to population pharmacokinetics. Pharmaceutics 13(1):42. https://doi.org/10.3390/pharmaceutics13010042
+
+Neely, Michael N.; van Guilder, Michael G.; Yamada, Walter M.; Schumitzky, Alan; Jelliffe, Roger W. (2012). Accurate detection of outliers and subpopulations with Pmetrics, a nonparametric and parametric pharmacometric modeling and simulation package for R. Therapeutic Drug Monitoring 34(4):467-476. https://doi.org/10.1097/ftd.0b013e31825c4ba6
+
+LAPKB (pharmsol) (2026). pharmsol (Rust library; source file src/data/error_model.rs). GitHub: LAPKB/pharmsol. https://github.com/LAPKB/pharmsol/tree/pharmsol-v0.31.0
+
+Amari, Shun-ichi (1998). Natural Gradient Works Efficiently in Learning. Neural Computation 10(2):251-276. https://doi.org/10.1162/089976698300017746
+
+Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+
+Goldfarb, Donald (1970). A family of variable-metric methods derived by variational means. Mathematics of Computation 24(109):23-26. https://doi.org/10.1090/S0025-5718-1970-0258249-6
+
+Shanno, D. F. (1970). Conditioning of quasi-Newton methods for function minimization. Mathematics of Computation 24(111):647-656. https://doi.org/10.1090/S0025-5718-1970-0274029-X
+
+Liu, Dong C.; Nocedal, Jorge (1989). On the limited memory BFGS method for large scale optimization. Mathematical Programming 45(1-3):503-528. https://doi.org/10.1007/BF01589116
+
+Nocedal, Jorge (1980). Updating quasi-Newton matrices with limited storage. Mathematics of Computation 35(151):773-782. https://doi.org/10.1090/S0025-5718-1980-0572855-7
+
+Ring, Wolfgang; Wirth, Benedikt (2012). Optimization Methods on Riemannian Manifolds and Their Application to Shape Space. SIAM Journal on Optimization 22(2):596-627. https://doi.org/10.1137/11082885X
+
+Huang, Wen; Gallivan, K. A.; Absil, P.-A. (2015). A Broyden Class of Quasi-Newton Methods for Riemannian Optimization. SIAM Journal on Optimization 25(3):1660-1685. https://doi.org/10.1137/140955483
+
+Absil, P.-A.; Baker, C. G.; Gallivan, K. A. (2004). Trust-region methods on Riemannian manifolds with applications in numerical linear algebra. Proceedings of the 16th International Symposium on Mathematical Theory of Networks and Systems (MTNS2004), Leuven, Belgium, 5-9 July 2004. https://sites.uclouvain.be/absil/Publi/RTR_MTNS04.htm
+
+Absil, P.-A.; Baker, C.G.; Gallivan, K.A. (2007). Trust-Region Methods on Riemannian Manifolds. Foundations of Computational Mathematics 7(3):303-330. https://doi.org/10.1007/s10208-005-0179-9
+
+Absil, P.-A.; Mahony, R.; Sepulchre, R. (2008). Optimization Algorithms on Matrix Manifolds. Princeton University Press. ISBN 9781400830244. https://doi.org/10.1515/9781400830244
+
+Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+
+Pillai, Nikhil S; Sherer, Eric A.; Sale, Mark; Bies, Rob (2017). Application of global search methods for parameter estimation in models with poorly defined objective function surfaces. PAGE 26 (2017) Abstr 7356. https://www.page-meeting.org/?abstract=7356
+
+Lee, Dongjin; Lin, Chih‐Wei (2026). Application of Population‐Based Meta‐Heuristic Algorithms for Robust Initialization in Mechanistic Pharmacometric Modeling. CPT: Pharmacometrics & Systems Pharmacology 15(8):e70301. https://doi.org/10.1002/psp4.70301
+
+Hansen, Nikolaus; Ostermeier, Andreas (2001). Completely Derandomized Self-Adaptation in Evolution Strategies. Evolutionary Computation 9(2):159-195. https://doi.org/10.1162/106365601750190398
+
+Hansen, Nikolaus (2016). The CMA Evolution Strategy: A Tutorial. arXiv:1604.00772 [cs.LG]. https://arxiv.org/abs/1604.00772
+
+Auger, A.; Hansen, N. (2005). A Restart CMA Evolution Strategy With Increasing Population Size. 2005 IEEE Congress on Evolutionary Computation 2:1769-1776. https://doi.org/10.1109/CEC.2005.1554902
+
+Hansen, Nikolaus (2011). Injecting External Solutions Into CMA-ES. INRIA Research Report RR-7748 (arXiv:1110.4181 [cs.LG]). https://arxiv.org/abs/1110.4181
+
+Raue, Andreas; Schilling, Marcel; Bachmann, Julie; Matteson, Andrew; Schelke, Max; Kaschek, Daniel; Hug, Sabine; Kreutz, Clemens; Harms, Brian D.; Theis, Fabian J.; Klingmüller, Ursula; Timmer, Jens (2013). Lessons Learned from Quantitative Dynamical Modeling in Systems Biology. PLoS ONE 8(9):e74335. https://doi.org/10.1371/journal.pone.0074335
+
+Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
+
+Yuan, Ming; Lin, Yi (2006). Model Selection and Estimation in Regression with Grouped Variables. Journal of the Royal Statistical Society Series B: Statistical Methodology 68(1):49-67. https://doi.org/10.1111/j.1467-9868.2005.00532.x
+
+Lee, Jason D.; Sun, Yuekai; Saunders, Michael A. (2014). Proximal Newton-Type Methods for Minimizing Composite Functions. SIAM Journal on Optimization 24(3):1420-1443. https://doi.org/10.1137/130921428
+
+Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+
+Coleman, Thomas F.; Li, Yuying (1996). An Interior Trust Region Approach for Nonlinear Minimization Subject to Bounds. SIAM Journal on Optimization 6(2):418-445. https://doi.org/10.1137/0806023
+
+Fröhlich, Fabian; Sorger, Peter K. (2022). Fides: Reliable trust-region optimization for parameter estimation of ordinary differential equation models. PLOS Computational Biology 18(7):e1010322. https://doi.org/10.1371/journal.pcbi.1010322
+
+The fides developers (2026). fides: python-based Trust Region Optimization toolbox, version 0.8.2. https://github.com/fides-dev/fides/tree/0.8.2
+
+Bjugård Nyberg, Henrik; Hooker, Andrew C.; Bauer, Robert J.; Aoki, Yasunori (2020). Saddle-Reset for Robust Parameter Estimation and Identifiability Analysis of Nonlinear Mixed Effects Models. The AAPS Journal 22(4):90. https://doi.org/10.1208/s12248-020-00471-y
+
+Hoffman, Matthew D.; Gelman, Andrew (2014). The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo. Journal of Machine Learning Research 15:1593-1623. https://www.jmlr.org/papers/v15/hoffman14a.html
+
+Betancourt, Michael (2017). A Conceptual Introduction to Hamiltonian Monte Carlo. arXiv. https://arxiv.org/abs/1701.02434
+
+Betancourt, Michael (2016). Diagnosing Suboptimal Cotangent Disintegrations in Hamiltonian Monte Carlo. arXiv. https://arxiv.org/abs/1604.00695
+
+Stan Development Team (2026). Stan Reference Manual, version 2.40: MCMC Sampling. Stan documentation. https://mc-stan.org/docs/reference-manual/mcmc.html
+
+Tierney, Luke (1994). Markov Chains for Exploring Posterior Distributions. The Annals of Statistics 22(4):1701-1728. https://doi.org/10.1214/aos/1176325750
+
+Roberts, Gareth O.; Rosenthal, Jeffrey S. (2009). Examples of Adaptive MCMC. Journal of Computational and Graphical Statistics 18(2):349-367. https://doi.org/10.1198/jcgs.2009.06134
+
+Vehtari, Aki; Gelman, Andrew; Simpson, Daniel; Carpenter, Bob; Bürkner, Paul-Christian (2021). Rank-Normalization, Folding, and Localization: An Improved Rˆ for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718. https://doi.org/10.1214/20-BA1221
+
+Gelman, Andrew; Rubin, Donald B. (1992). Inference from Iterative Simulation Using Multiple Sequences. Statistical Science 7(4):457-472. https://doi.org/10.1214/ss/1177011136
+
+Geyer, Charles J. (1992). Practical Markov Chain Monte Carlo. Statistical Science 7(4):473-483. https://doi.org/10.1214/ss/1177011137
+
+Stan Development Team (2026). posterior: Tools for Working with Posterior Distributions (R package reference: rhat, ess_bulk, ess_tail, mcse_sd, pareto_khat). mc-stan.org. https://mc-stan.org/posterior/reference/rhat.html
+
+Gisleskog, Per O.; Karlsson, Mats O.; Beal, Stuart L. (2002). Use of Prior Information to Stabilize a Population Data Analysis. Journal of Pharmacokinetics and Pharmacodynamics 29(5-6):473-505. https://doi.org/10.1023/a:1022972420004
+
+ICON plc (n.d.). NONMEM help: NWPRI. NONMEM online help (third-party mirror). https://nmhelp.tingjieguo.com/nwpri
+
+Bauer, Robert J. (2022). NONMEM Users Guide: Introduction to NONMEM 7.5.1. ICON plc. https://nmhelp.tingjieguo.com/guides/intro7.pdf
+
+Johnston, Curtis K.; Waterhouse, Timothy; Wiens, Matthew; Mondick, John; French, Jonathan; Gillespie, William R. (2024). Bayesian estimation in NONMEM. CPT: Pharmacometrics & Systems Pharmacology 13(2):192-207. https://doi.org/10.1002/psp4.13088
+
+Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
+
+Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
+
+Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+
+Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
+
+Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"fit"}.

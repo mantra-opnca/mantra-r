@@ -80,7 +80,26 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-\code{--exclude-zero-variance-records} (issue #312), on every command that scores the likelihood of a population at the package's starting point
+Evaluates the population objective at the package's parameters: each subject's conditional mode and its term of the declared objective, reported by name (\code{LaplaceContinuous} by default; adaptive Gauss-Hermite with \code{--agq-nodes}, the expected-curvature Laplace with \code{--expected-curvature}, or a first-order law by \code{--population-objective}), failed subjects kept in the denominator
+}
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{marginal-integral}: \code{bauer2019} (advocacy); \code{mantra_references("marginal-integral")}.
+\item \code{agq-nodes}: \code{golub1969} (variant implemented), \code{ferx2026} (software precedent); \code{mantra_references("agq-nodes")}.
+\item \code{expected-curvature}: \code{bauer2019} (advocacy); \code{mantra_references("expected-curvature")}.
+\item \code{first-order-gaussian-continuous}: \code{bauer2019} (advocacy); \code{mantra_references("first-order-gaussian-continuous")}.
+}
+}
+
+\references{
+Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+
+Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+
+FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"evaluate-population"}.

@@ -31,6 +31,9 @@ Runs \verb{mantra validate-data} in process: the CLI's own parser and command, s
 is the one the CLI writes for \code{--output}, and a bundle the one it writes for \code{--bundle}.
 An argument left \code{NULL} keeps the CLI's default.
 }
+\details{
+Validates a canonical event document and prints it compiled: the population per subject, every record in its total order with its state (dose, observed, censored, missing, excluded) kept distinct. An ambiguous or invalid document is an error
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"validate-data"}.
 }

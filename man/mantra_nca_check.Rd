@@ -52,6 +52,23 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 An NCA predictive check (issue #87, \code{docs/nca-check.md}): one NCA recipe, declared by a \code{mantra.nca-check-request/v1alpha1}, run on every observed profile and on the same profile in every simulated replicate, each metric from the provider the request names (MANTRA's sampled reducers, or opnca run as a bounded subprocess); every profile without a value kept in its denominator with the reason. Reads artifacts only. Draw it with \verb{mantra plot nca-check}
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{nca-check}: \code{pknca} (software precedent), \code{opnca} (software precedent); \code{mantra_references("nca-check")}.
+\item \code{sample-quantiles}: \code{hyndman1996} (origin), \code{hyndman1996} (variant implemented), \code{hyndman1996} (advocacy); \code{mantra_references("sample-quantiles")}.
+}
+}
+
+\references{
+Denney, Bill; Buckeridge, Clare; Rodriguez, Gerardo Jose (2015). PKNCA: Perform Pharmacokinetic Non-Compartmental Analysis. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.pknca
+
+Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
+
+Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. The American Statistician 50(4):361-365. https://doi.org/10.1080/00031305.1996.10473566
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"nca-check"}.
 }

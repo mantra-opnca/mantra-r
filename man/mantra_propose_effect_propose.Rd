@@ -40,6 +40,18 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Propose compact expressions for sampled effect values (\code{mantra.effect-proposal/v1alpha1}): the request's library (no default), each solver's path (sequentially thresholded least squares, LASSO), the declared complexity rule, and the same selection on bootstrap resamples of the units, so correlated terms show as competing supports with their frequencies. Coefficients are unpenalized least squares on the surrogate \code{SparseLibraryLeastSquares}, a start for a refit and never a population estimate. Reads no model, events or fit. Not SINDy: no dynamics are identified
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{stlsq}: \code{brunton2016} (origin); \code{mantra_references("stlsq")}.
+}
+}
+
+\references{
+Brunton, Steven L.; Proctor, Joshua L.; Kutz, J. Nathan (2016). Discovering governing equations from data by sparse identification of nonlinear dynamical systems. Proceedings of the National Academy of Sciences 113(15):3932-3937. https://doi.org/10.1073/pnas.1517384113
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"propose-effect propose"}.
 }

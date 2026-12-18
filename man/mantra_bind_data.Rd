@@ -40,6 +40,9 @@ Runs \verb{mantra bind-data} in process: the CLI's own parser and command, so th
 is the one the CLI writes for \code{--output}, and a bundle the one it writes for \code{--bundle}.
 An argument left \code{NULL} keeps the CLI's default.
 }
+\details{
+Binds a CSV dataset to a canonical event document by a declared data-binding profile (\code{--binding}, \code{docs/data-binding.md}): each source row resolved to typed dose, observation, covariate and reset records, the events written to \code{--output} (or stdout) and the binding report, every row's disposition and diagnostics, to \code{--report-output}. A binding that fails writes its report and no events
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"bind-data"}.
 }

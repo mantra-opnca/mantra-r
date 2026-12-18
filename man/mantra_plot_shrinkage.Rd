@@ -34,6 +34,18 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 SD shrinkage per random effect
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{shrinkage}: \code{savic2009} (origin); \code{mantra_references("shrinkage")}.
+}
+}
+
+\references{
+Savic, Radojka M.; Karlsson, Mats O. (2009). Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions. The AAPS Journal 11(3):558-569. https://doi.org/10.1208/s12248-009-9133-0
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"plot shrinkage"}.
 }

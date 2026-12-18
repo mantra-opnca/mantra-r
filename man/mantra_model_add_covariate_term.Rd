@@ -85,6 +85,20 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 Adds a covariate term to an individual parameter (issue #336; the operation \code{add_covariate_term}): functions of the covariate on a chart, each with a coefficient, entering as \code{--entry} says
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{restricted-cubic-spline}: \code{durrleman1989} (advocacy), \code{hmiscrcs} (software precedent); \code{mantra_references("restricted-cubic-spline")}.
+}
+}
+
+\references{
+Durrleman, Sylvain; Simon, Richard (1989). Flexible regression models with cubic splines. Statistics in Medicine 8(5):551-561. https://doi.org/10.1002/sim.4780080504
+
+Hmisc (R package) (n.d.). rcspline.eval: Restricted Cubic Spline Design Matrix (R package Hmisc 5.1-3). CRAN reference manual. https://search.r-project.org/CRAN/refmans/Hmisc/html/rcspline.eval.html
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"model add-covariate-term"}.
 }

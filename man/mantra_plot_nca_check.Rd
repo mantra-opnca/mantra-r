@@ -43,6 +43,20 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 An NCA predictive check (\verb{mantra nca-check}), a panel per metric: the replicates' value of a population statistic against the observed one, or with \verb{--view percentiles} each observed profile's percentile among its own simulations against the uniform
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{nca-check}: \code{pknca} (software precedent), \code{opnca} (software precedent); \code{mantra_references("nca-check")}.
+}
+}
+
+\references{
+Denney, Bill; Buckeridge, Clare; Rodriguez, Gerardo Jose (2015). PKNCA: Perform Pharmacokinetic Non-Compartmental Analysis. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.pknca
+
+Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"plot nca-check"}.
 }

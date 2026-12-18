@@ -52,6 +52,44 @@ An argument left \code{NULL} keeps the CLI's default.
 \details{
 A visual predictive check (issue #87, \code{docs/vpc.md}): the observed records against a simulation of the model on the same design, every denominator kept. The request's schema says which check: \code{mantra.vpc-request/v1alpha1} (percentiles of a continuous endpoint, binned or binless, stratified, prediction- or reference-corrected), \code{mantra.categorical-vpc-request/v1alpha1} (the proportion in each category of a discrete endpoint) or \code{mantra.survival-vpc-request/v1alpha1} (Kaplan-Meier curves of event times). Reads artifacts only: make the simulation with \verb{mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S}. Draw it with \verb{mantra plot vpc}
 }
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{vpc}: \code{holford2005} (pharmacometric introduction), \code{karlsson2008} (advocacy), \code{karlsson2008} (variant implemented); \code{mantra_references("vpc")}.
+\item \code{pcvpc}: \code{karlsson2008} (advocacy); \code{mantra_references("pcvpc")}.
+\item \code{reference-corrected-vpc}: \code{ibrahim2024} (origin), \code{ibrahim2025} (variant implemented); \code{mantra_references("reference-corrected-vpc")}.
+\item \code{kernel-quantile}: \code{hyndman1996} (variant implemented), \code{rcoreteam_bandwidth} (software precedent); \code{mantra_references("kernel-quantile")}.
+\item \code{binless-quantile-regression}: \code{quantreg} (software precedent), \code{jamsen2018} (pharmacometric introduction), \code{jamsen2018} (variant implemented), \code{tidyvpc} (software precedent); \code{mantra_references("binless-quantile-regression")}.
+\item \code{categorical-vpc}: \code{tidyvpc} (software precedent); \code{mantra_references("categorical-vpc")}.
+\item \code{kernel-proportion}: \code{rcoreteam_bandwidth} (software precedent); \code{mantra_references("kernel-proportion")}.
+\item \code{penalized-multinomial-logit}: \code{eilers1996} (origin), \code{tidyvpc} (software precedent); \code{mantra_references("penalized-multinomial-logit")}.
+\item \code{sample-quantiles}: \code{hyndman1996} (origin), \code{hyndman1996} (variant implemented), \code{hyndman1996} (advocacy); \code{mantra_references("sample-quantiles")}.
+}
+}
+
+\references{
+Holford, Nick (2005). The Visual Predictive Check – Superiority to Standard Diagnostic (Rorschach) Plots. PAGE 14 (2005) Abstr 738. https://www.page-meeting.org/?abstract=738
+
+Karlsson, Mats O.; Holford, Nick (2008). A Tutorial on Visual Predictive Checks. PAGE 17 (2008) Abstr 1434. https://www.page-meeting.org/?abstract=1434
+
+Ibrahim, Moustafa M. A.; Jonsson, Niclas; Bergstrand, Martin (2024). The reference corrected VPC – A more intuitive model diagnostic. PAGE 32 (2024) Abstr 11053. https://www.page-meeting.org/?abstract=11053
+
+Ibrahim, Moustafa M. A.; Jonsson, E. Niclas; Bergstrand, Martin (2025). The Reference-Corrected Visual Predictive Check: A More Intuitive Diagnostic for Non-Linear Mixed Effects Models. The AAPS Journal 27(4):86. https://doi.org/10.1208/s12248-025-01065-2
+
+Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. The American Statistician 50(4):361-365. https://doi.org/10.1080/00031305.1996.10473566
+
+R Core Team (n.d.). Bandwidth Selectors for Kernel Density Estimation (stats::bandwidth help page, R-devel). R: A Language and Environment for Statistical Computing. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bandwidth.html
+
+Koenker, Roger (1999). quantreg: Quantile Regression. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.quantreg
+
+Jamsen, Kris M.; Patel, Kashyap; Nieforth, Keith; Kirkpatrick, Carl M. J. (2018). A Regression Approach to Visual Predictive Checks for Population Pharmacometric Models. CPT: Pharmacometrics & Systems Pharmacology 7(10):678-686. https://doi.org/10.1002/psp4.12319
+
+Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
+
+Eilers, Paul H. C.; Marx, Brian D. (1996). Flexible smoothing with B-splines and penalties. Statistical Science 11(2):89-121. https://doi.org/10.1214/ss/1038425655
+}
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"vpc"}.
 }

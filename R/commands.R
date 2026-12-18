@@ -45,6 +45,8 @@ mantra_solver <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
+#' Binds a CSV dataset to a canonical event document by a declared data-binding profile (`--binding`, `docs/data-binding.md`): each source row resolved to typed dose, observation, covariate and reset records, the events written to `--output` (or stdout) and the binding report, every row's disposition and diagnostics, to `--report-output`. A binding that fails writes its report and no events
+#'
 #' @param source A path, or a data frame (written as CSV) (positional). Required.
 #' @param binding A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--binding`). Required. Reads `data-binding` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
@@ -86,6 +88,8 @@ mantra_bind_data <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
+#' Validates a canonical event document and prints it compiled: the population per subject, every record in its total order with its state (dose, observed, censored, missing, excluded) kept distinct. An ambiguous or invalid document is an error
+#'
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -118,6 +122,8 @@ mantra_validate_data <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
+#' Loads and compiles a model package and reports what compilation resolved: its schema version and any migration, the semantic hash, capability requirements, mu-referencing, clock reads, the execution backend chosen, units, parameter relations and networks
+#'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -125,6 +131,13 @@ mantra_validate_data <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_inspect_model`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"inspect-model"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `matrix-exponential`: `higham2005` (variant implemented); `mantra_references("matrix-exponential")`.
+#' @references
+#' Higham, Nicholas J. (2005). The Scaling and Squaring Method for the Matrix Exponential Revisited. SIAM Journal on Matrix Analysis and Applications 26(4):1179-1193. https://doi.org/10.1137/04061101X
 #' @export
 mantra_inspect_model <- function(
     model,
@@ -206,6 +219,17 @@ mantra_compose <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_compose_stage`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"compose-stage"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `compose-stage`: `zhang2003a` (pharmacometric introduction), `zhang2003b` (pharmacometric introduction), `lacroix2012` (origin); `mantra_references("compose-stage")`.
+#' @references
+#' Zhang, Liping; Beal, Stuart L.; Sheiner, Lewis B. (2003). Simultaneous vs. Sequential Analysis for Population PK/PD Data I: Best-Case Performance. Journal of Pharmacokinetics and Pharmacodynamics 30(6):387-404. https://doi.org/10.1023/B:JOPA.0000012998.04442.1f
+#'
+#' Zhang, Liping; Beal, Stuart L.; Sheiner, Lewis B. (2003). Simultaneous vs. Sequential Analysis for Population PK/PD Data II: Robustness of Methods. Journal of Pharmacokinetics and Pharmacodynamics 30(6):405-416. https://doi.org/10.1023/B:JOPA.0000012999.36063.4e
+#'
+#' Lacroix, B. D.; Friberg, L. E.; Karlsson, M. O. (2012). Evaluation of IPPSE, an alternative method for sequential population PKPD analysis. Journal of Pharmacokinetics and Pharmacodynamics 39(2):177-193. https://doi.org/10.1007/s10928-012-9240-x
 #' @export
 mantra_compose_stage <- function(
     request,
@@ -403,6 +427,15 @@ mantra_inspect_occasions <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_inspect_segmentation`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"inspect-segmentation"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `agq-nodes`: `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
+#' @references
+#' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+#'
+#' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
 #' @export
 mantra_inspect_segmentation <- function(
     model,
@@ -451,6 +484,15 @@ mantra_inspect_segmentation <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_imm`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"imm"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `imm`: `bayard2004` (pharmacometric introduction), `macdonald2008` (advocacy); `mantra_references("imm")`.
+#' @references
+#' Bayard, David S.; Jelliffe, Roger W. (2004). A Bayesian approach to tracking patients having changing pharmacokinetic parameters. Journal of Pharmacokinetics and Pharmacodynamics 31(1):75-107. https://doi.org/10.1023/b:jopa.0000029490.76908.0c
+#'
+#' Macdonald, Iona; Staatz, Christine E; Jelliffe, Roger W; Thomson, Alison H (2008). Evaluation and comparison of simple multiple model, richer data multiple model, and sequential interacting multiple model (IMM) Bayesian analyses of gentamicin and vancomycin data collected from patients undergoing cardiothoracic surgery. Therapeutic Drug Monitoring 30(1):67-74. https://doi.org/10.1097/ftd.0b013e318161a38c
 #' @export
 mantra_imm <- function(
     model,
@@ -527,6 +569,8 @@ mantra_model_events <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
+#' Simulates a model on an event document at the package's parameters, a fit's (`--fit`), or each draw of a parameter-uncertainty report or posterior sample: the residual-free predictions, or stochastic replicates on keyed streams when `--with-variability`, `--seed`, `--replicates` above 1 or parameter draws ask for them (random effects and residual noise each on unless `--no-random-effects`, `--no-residual-noise`). Failed replicates stay in the report's counts
+#'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param replicates A whole number (`--replicates`). CLI default `1`.
@@ -557,6 +601,13 @@ mantra_model_events <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_simulate`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"simulate"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `posterior-predictive`: `gelman1996` (variant implemented); `mantra_references("posterior-predictive")`.
+#' @references
+#' Gelman, Andrew; Meng, Xiao-Li; Stern, Hal (1996). Posterior predictive assessment of model fitness via realized discrepancies. Statistica Sinica 6(4):733-807. https://www3.stat.sinica.edu.tw/statistica/j6n4/j6n41/j6n41.htm
 #' @export
 mantra_simulate <- function(
     model,
@@ -760,6 +811,15 @@ mantra_outputs <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_design`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"design"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `scrambled-sobol`: `joe2008` (variant implemented), `owen2023` (variant implemented); `mantra_references("scrambled-sobol")`.
+#' @references
+#' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
+#'
+#' Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
 #' @export
 mantra_design <- function(
     model,
@@ -820,6 +880,20 @@ mantra_design <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_design_sampling`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"design-sampling"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `first-order-fisher-rao`: `stromberg2016` (variant implemented), `hooker2014` (software precedent), `leroux2022` (software precedent); `mantra_references("first-order-fisher-rao")`.
+#' - `robust-cvar`: `rockafellar2000` (origin); `mantra_references("robust-cvar")`.
+#' @references
+#' Strömberg, Eric A.; Nyberg, Joakim; Hooker, Andrew C. (2016). The effect of Fisher information matrix approximation methods in population optimal design calculations. Journal of Pharmacokinetics and Pharmacodynamics 43(6):609-619. https://doi.org/10.1007/s10928-016-9499-4
+#'
+#' Hooker, Andrew C.; Foracchia, Marco; Ueckert, Sebastian; Nyberg, Joakim (2014). PopED: Population (and Individual) Optimal Experimental Design. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.poped
+#'
+#' Leroux, Romain (2022). PFIM: Population Fisher Information Matrix. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.pfim
+#'
+#' Rockafellar, R. Tyrrell; Uryasev, Stanislav (2000). Optimization of conditional value-at-risk. The Journal of Risk 2(3):21-41. https://doi.org/10.21314/jor.2000.038
 #' @export
 mantra_design_sampling <- function(
     model,
@@ -861,19 +935,19 @@ mantra_design_sampling <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.mie-bioequivalence-design-request/v1alpha1`. Reads `mie-bioequivalence-design-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param checkpoint A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--checkpoint`). An append-only NDJSON of every study's outcome: a run given an existing one reads the outcomes it holds instead of recomputing them, and reports exactly what a fresh run would
 #' @param studies A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--studies`). An existing directory each simulated study is written to as an event document (`<candidate>.<truth>.<replicate>.events.json`), for an external comparator to read the datasets the evaluation analysed. A study read from the checkpoint is not written
 #' @param output A path the command writes (`--output`).
@@ -882,6 +956,27 @@ mantra_design_sampling <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_design_mie_be`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"design-mie-be"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `mie-be`: `chen2024` (variant implemented), `schuirmann1987` (origin); `mantra_references("mie-be")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Chen, Xiaomei; Nyberg, Henrik B.; Donnelly, Mark; Zhao, Liang; Fang, Lanyan; Karlsson, Mats O.; Hooker, Andrew C. (2024). Development and comparison of model‐integrated evidence approaches for bioequivalence studies with pharmacokinetic end points. CPT: Pharmacometrics & Systems Pharmacology 13(10):1734-1747. https://doi.org/10.1002/psp4.13216
+#'
+#' Schuirmann, Donald J. (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15(6):657-680. https://doi.org/10.1007/bf01068419
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_design_mie_be <- function(
     model,
@@ -956,6 +1051,18 @@ mantra_design_mie_be <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_explore`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"explore"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `scrambled-sobol`: `joe2008` (variant implemented), `owen2023` (variant implemented); `mantra_references("scrambled-sobol")`.
+#' - `gradient-activity`: `kucherenko2017` (variant implemented); `mantra_references("gradient-activity")`.
+#' @references
+#' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
+#'
+#' Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
+#'
+#' Kucherenko, Sergey; Iooss, Bertrand (2017). Derivative-Based Global Sensitivity Measures. Handbook of Uncertainty Quantification:1241-1263. Springer International Publishing. ISBN \['9783319123844', '9783319123851'\]. https://doi.org/10.1007/978-3-319-12385-1_36
 #' @export
 mantra_explore <- function(
     model,
@@ -1046,7 +1153,7 @@ mantra_explore_sensitivity <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' `--exclude-zero-variance-records` (issue #312), on every command that scores the likelihood of a population at the package's starting point
+#' Evaluates the population objective at the package's parameters: each subject's conditional mode and its term of the declared objective, reported by name (`LaplaceContinuous` by default; adaptive Gauss-Hermite with `--agq-nodes`, the expected-curvature Laplace with `--expected-curvature`, or a first-order law by `--population-objective`), failed subjects kept in the denominator
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
@@ -1071,6 +1178,20 @@ mantra_explore_sensitivity <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_evaluate_population`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"evaluate-population"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `marginal-integral`: `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
+#' - `agq-nodes`: `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
+#' - `expected-curvature`: `bauer2019` (advocacy); `mantra_references("expected-curvature")`.
+#' - `first-order-gaussian-continuous`: `bauer2019` (advocacy); `mantra_references("first-order-gaussian-continuous")`.
+#' @references
+#' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+#'
+#' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+#'
+#' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
 #' @export
 mantra_evaluate_population <- function(
     model,
@@ -1128,7 +1249,7 @@ mantra_evaluate_population <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' `--exclude-zero-variance-records` (issue #312), on every command that scores the likelihood of a population at the package's starting point
+#' Population diagnostics at the package's parameters: each subject's conditional mode with its standard errors and individual parameters, eta and epsilon shrinkage, per-record residuals (and simulation-based NPDE with `--npde-replicates`), records whose residual is unavailable named with the reason, and the occasion- or group-level shrinkage reports a structured model declares
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
@@ -1150,6 +1271,18 @@ mantra_evaluate_population <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_diagnostics`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"diagnostics"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `npde`: `brendel2006` (origin), `comets2008` (variant implemented); `mantra_references("npde")`.
+#' - `shrinkage`: `savic2009` (origin); `mantra_references("shrinkage")`.
+#' @references
+#' Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
+#'
+#' Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
+#'
+#' Savic, Radojka M.; Karlsson, Mats O. (2009). Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions. The AAPS Journal 11(3):558-569. https://doi.org/10.1208/s12248-009-9133-0
 #' @export
 mantra_diagnostics <- function(
     model,
@@ -1201,15 +1334,15 @@ mantra_diagnostics <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' `--exclude-zero-variance-records` (issue #312), on every command that scores the likelihood of a population at the package's starting point
+#' Computes one declared information operator at the package's parameters (`--kind`, named in the report with its expectation, chart and random-effect treatment; default `individual_expected_fim_at_eta_zero`), by Monte Carlo where the operator is an expectation over data (`--samples`, `--seed`), or the Louis observed information over sampled latent draws (`--kind complete_data_louis`)
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
-#' @param kind A string (`--kind`). CLI default `individual_expected_fim_at_eta_zero`.
-#' @param samples A whole number (`--samples`). CLI default `50`.
-#' @param seed A whole number (`--seed`). CLI default `20260904`.
-#' @param matrix_free_check `TRUE` or `FALSE` (`--matrix-free-check`). CLI default `false`.
+#' @param kind A string (`--kind`). CLI default `individual_expected_fim_at_eta_zero`. The declared information operator, by its snake_case name (`InformationKind`, `docs/architecture.md`): `individual_expected_fim_at_eta_zero` (the default), `conditional_gauss_newton`, `population_observed_hessian`, `population_laplace_nll_observed_hessian`, `monte_carlo_expected_fim`, `subject_score_outer_product`, `complete_data_louis` and the others the type lists; an unknown name is an error
+#' @param samples A whole number (`--samples`). CLI default `50`. Simulated replicates of `--kind monte_carlo_expected_fim`
+#' @param seed A whole number (`--seed`). CLI default `20260904`. The seed of `--kind monte_carlo_expected_fim`'s keyed replicate streams
+#' @param matrix_free_check `TRUE` or `FALSE` (`--matrix-free-check`). CLI default `false`. For a kind with a matrix-free form, also form it matrix-free and fail unless it matches the dense matrix entry by entry to `1e-10`
 #' @param louis_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--louis-request`). The sampling request of `--kind complete_data_louis` (issue #54, `docs/saem.md`): a JSON `LouisRequest` (seed, chains per subject, adapting sweeps, kept draws, kernel counts); omitted, the defaults. The report is the Louis information with its Monte Carlo error, score and chain diagnostics
 #' @param threads A whole number (`--threads`). Worker threads; runtime policy, which changes no bit of the report
 #' @param output A path the command writes (`--output`).
@@ -1218,6 +1351,13 @@ mantra_diagnostics <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_information`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"information"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `complete-data-louis`: `louis1982` (origin); `mantra_references("complete-data-louis")`.
+#' @references
+#' Louis, Thomas A. (1982). Finding the observed information matrix when using the EM algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 44(2):226-233. https://doi.org/10.1111/j.2517-6161.1982.tb01203.x
 #' @export
 mantra_information <- function(
     model,
@@ -1274,6 +1414,39 @@ mantra_information <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_vpc`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"vpc"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `vpc`: `holford2005` (pharmacometric introduction), `karlsson2008` (advocacy), `karlsson2008` (variant implemented); `mantra_references("vpc")`.
+#' - `pcvpc`: `karlsson2008` (advocacy); `mantra_references("pcvpc")`.
+#' - `reference-corrected-vpc`: `ibrahim2024` (origin), `ibrahim2025` (variant implemented); `mantra_references("reference-corrected-vpc")`.
+#' - `kernel-quantile`: `hyndman1996` (variant implemented), `rcoreteam_bandwidth` (software precedent); `mantra_references("kernel-quantile")`.
+#' - `binless-quantile-regression`: `quantreg` (software precedent), `jamsen2018` (pharmacometric introduction), `jamsen2018` (variant implemented), `tidyvpc` (software precedent); `mantra_references("binless-quantile-regression")`.
+#' - `categorical-vpc`: `tidyvpc` (software precedent); `mantra_references("categorical-vpc")`.
+#' - `kernel-proportion`: `rcoreteam_bandwidth` (software precedent); `mantra_references("kernel-proportion")`.
+#' - `penalized-multinomial-logit`: `eilers1996` (origin), `tidyvpc` (software precedent); `mantra_references("penalized-multinomial-logit")`.
+#' - `sample-quantiles`: `hyndman1996` (origin), `hyndman1996` (variant implemented), `hyndman1996` (advocacy); `mantra_references("sample-quantiles")`.
+#' @references
+#' Holford, Nick (2005). The Visual Predictive Check – Superiority to Standard Diagnostic (Rorschach) Plots. PAGE 14 (2005) Abstr 738. https://www.page-meeting.org/?abstract=738
+#'
+#' Karlsson, Mats O.; Holford, Nick (2008). A Tutorial on Visual Predictive Checks. PAGE 17 (2008) Abstr 1434. https://www.page-meeting.org/?abstract=1434
+#'
+#' Ibrahim, Moustafa M. A.; Jonsson, Niclas; Bergstrand, Martin (2024). The reference corrected VPC – A more intuitive model diagnostic. PAGE 32 (2024) Abstr 11053. https://www.page-meeting.org/?abstract=11053
+#'
+#' Ibrahim, Moustafa M. A.; Jonsson, E. Niclas; Bergstrand, Martin (2025). The Reference-Corrected Visual Predictive Check: A More Intuitive Diagnostic for Non-Linear Mixed Effects Models. The AAPS Journal 27(4):86. https://doi.org/10.1208/s12248-025-01065-2
+#'
+#' Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. The American Statistician 50(4):361-365. https://doi.org/10.1080/00031305.1996.10473566
+#'
+#' R Core Team (n.d.). Bandwidth Selectors for Kernel Density Estimation (stats::bandwidth help page, R-devel). R: A Language and Environment for Statistical Computing. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bandwidth.html
+#'
+#' Koenker, Roger (1999). quantreg: Quantile Regression. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.quantreg
+#'
+#' Jamsen, Kris M.; Patel, Kashyap; Nieforth, Keith; Kirkpatrick, Carl M. J. (2018). A Regression Approach to Visual Predictive Checks for Population Pharmacometric Models. CPT: Pharmacometrics & Systems Pharmacology 7(10):678-686. https://doi.org/10.1002/psp4.12319
+#'
+#' Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
+#'
+#' Eilers, Paul H. C.; Marx, Brian D. (1996). Flexible smoothing with B-splines and penalties. Statistical Science 11(2):89-121. https://doi.org/10.1214/ss/1038425655
 #' @export
 mantra_vpc <- function(
     model,
@@ -1326,6 +1499,18 @@ mantra_vpc <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_nca_check`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"nca-check"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `nca-check`: `pknca` (software precedent), `opnca` (software precedent); `mantra_references("nca-check")`.
+#' - `sample-quantiles`: `hyndman1996` (origin), `hyndman1996` (variant implemented), `hyndman1996` (advocacy); `mantra_references("sample-quantiles")`.
+#' @references
+#' Denney, Bill; Buckeridge, Clare; Rodriguez, Gerardo Jose (2015). PKNCA: Perform Pharmacokinetic Non-Compartmental Analysis. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.pknca
+#'
+#' Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
+#'
+#' Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. The American Statistician 50(4):361-365. https://doi.org/10.1080/00031305.1996.10473566
 #' @export
 mantra_nca_check <- function(
     model,
@@ -1419,6 +1604,15 @@ mantra_decode <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_classify`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"classify"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `classify`: `krzyzanski2026` (variant implemented), `bauer2019` (software precedent); `mantra_references("classify")`.
+#' @references
+#' Krzyzanski, Wojciech (2026). Cohort population analysis of sparse data: Dexamethasone pharmacokinetics in mother and fetus based on blood sampling at birth. Journal of Pharmacokinetics and Pharmacodynamics 53(5):36. https://doi.org/10.1007/s10928-026-10048-5
+#'
+#' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
 #' @export
 mantra_classify <- function(
     model,
@@ -1452,7 +1646,7 @@ mantra_classify <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' `--exclude-zero-variance-records` (issue #312), on every command that scores the likelihood of a population at the package's starting point
+#' A geometry report of the population objective at the package's parameters (`mantra.geometry-request/v1alpha1`, optional): the declared metric's spectrum and rank, per-subject and per-record contributions, boundary and curvature findings, and the profile probes the request asks for
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
@@ -1513,6 +1707,21 @@ mantra_geometry <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_laplace_adequacy`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"laplace-adequacy"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `marginal-integral`: `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
+#' - `agq-nodes`: `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
+#' - `laplace-adequacy`: `shun1995` (origin); `mantra_references("laplace-adequacy")`.
+#' @references
+#' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+#'
+#' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+#'
+#' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
+#'
+#' Shun, Zhenming; McCullagh, Peter (1995). Laplace Approximation of High Dimensional Integrals. Journal of the Royal Statistical Society Series B: Statistical Methodology 57(4):749-760. https://doi.org/10.1111/j.2517-6161.1995.tb02060.x
 #' @export
 mantra_laplace_adequacy <- function(
     model,
@@ -1571,6 +1780,15 @@ mantra_laplace_adequacy <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_identifiability`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"identifiability"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `scrambled-sobol`: `joe2008` (variant implemented), `owen2023` (variant implemented); `mantra_references("scrambled-sobol")`.
+#' @references
+#' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
+#'
+#' Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
 #' @export
 mantra_identifiability <- function(
     model,
@@ -1614,25 +1832,48 @@ mantra_identifiability <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.causal-er-request/v1alpha1`. Reads `causal-er-request` (`mantra_document_show()`).
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required. The popPK fit: a fit result (`estimates.json`) or a fit's run bundle, of `model`
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_causal_er`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"causal-er"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `causal-er`: `taubman2009` (variant implemented), `keil2014` (advocacy), `braniff2026` (variant implemented); `mantra_references("causal-er")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Taubman, Sarah L; Robins, James M; Mittleman, Murray A; Hernán, Miguel A (2009). Intervening on risk factors for coronary heart disease: an application of the parametric g-formula. International Journal of Epidemiology 38(6):1599-1611. https://doi.org/10.1093/ije/dyp192
+#'
+#' Keil, Alexander P.; Edwards, Jessie K.; Richardson, David B.; Naimi, Ashley I.; Cole, Stephen R. (2014). The Parametric g-Formula for Time-to-event Data. Epidemiology 25(6):889-897. https://doi.org/10.1097/ede.0000000000000160
+#'
+#' Braniff, Nathan (2026). Causal Exposure‐Response Analysis: Estimands, Time‐Varying Confounding, and the Parametric g‐Formula. CPT: Pharmacometrics & Systems Pharmacology 15(10):e70346. https://doi.org/10.1002/psp4.70346
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_causal_er <- function(
     model,
@@ -1697,19 +1938,19 @@ mantra_causal_er <- function(
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.mie-bioequivalence-request/v1alpha1`. Reads `mie-bioequivalence-request` (`mantra_document_show()`).
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required. The fit: a fit result (`estimates.json`) or a fit's run bundle, of `model`
 #' @param scenario A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--scenario`). Required. The counterfactual template: the events of one or more single-period virtual subjects carrying the formulation, period and sequence records the analysis sets. Reads `events` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param parameter_uncertainty_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--parameter-uncertainty-report`). An uncertainty report of the fit's structure (`mantra uncertainty --output`) in place of the one the fit recorded
 #' @param sir_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--sir-report`). A `mantra sir` report of the fit
 #' @param output A path the command writes (`--output`).
@@ -1718,6 +1959,27 @@ mantra_causal_er <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_mie_be`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"mie-be"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `mie-be`: `chen2024` (variant implemented), `schuirmann1987` (origin); `mantra_references("mie-be")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Chen, Xiaomei; Nyberg, Henrik B.; Donnelly, Mark; Zhao, Liang; Fang, Lanyan; Karlsson, Mats O.; Hooker, Andrew C. (2024). Development and comparison of model‐integrated evidence approaches for bioequivalence studies with pharmacokinetic end points. CPT: Pharmacometrics & Systems Pharmacology 13(10):1734-1747. https://doi.org/10.1002/psp4.13216
+#'
+#' Schuirmann, Donald J. (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15(6):657-680. https://doi.org/10.1007/bf01068419
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_mie_be <- function(
     model,
@@ -1787,19 +2049,19 @@ mantra_mie_be <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The bound events; for a synthetic request, the design template (doses, sampling times, covariates), never a source of observations. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.fit-benchmark-request/v1alpha1` document. Reads `fit-benchmark-request` (`mantra_document_show()`).
 #' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). The parameters the fit holds (`mantra.held-parameter-request/v1alpha1`). Reads `held-parameter-request` (`mantra_document_show()`).
 #' @param start_package A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--start-package`). A start package for a synthetic request whose `start.source` is `package`. Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`). Where the report is written; without it the report is the JSON on stdout. With it, a concise table is printed on stdout beside the file
@@ -1808,6 +2070,22 @@ mantra_mie_be <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_benchmark_fit`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"benchmark-fit"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_benchmark_fit <- function(
     model,
@@ -1869,6 +2147,8 @@ mantra_benchmark_fit <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
+#' Parameter uncertainty of a fitted model of any latent structure (`--fit-result`), by the provider a parameter-uncertainty request declares (`--request`; every field at its default without one): the covariance from the declared metric, factored with no ridge first and reported with its spectrum, qualified only at full rank; `--draws` adds parameter draws and `--d-ofv` each draw's objective difference
+#'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
@@ -1885,6 +2165,20 @@ mantra_benchmark_fit <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_uncertainty`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"uncertainty"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `complete-data-louis`: `louis1982` (origin); `mantra_references("complete-data-louis")`.
+#' - `d-ofv`: `niebecker2013` (origin), `dosne2016b` (variant implemented), `dosne2016a` (variant implemented); `mantra_references("d-ofv")`.
+#' @references
+#' Louis, Thomas A. (1982). Finding the observed information matrix when using the EM algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 44(2):226-233. https://doi.org/10.1111/j.2517-6161.1982.tb01203.x
+#'
+#' Niebecker, Ronald; Karlsson, Mats O. (2013). Are datasets for NLME models large enough for a bootstrap to provide reliable parameter uncertainty distributions? PAGE 22 (2013) Abstr 2899. https://www.page-meeting.org/?abstract=2899
+#'
+#' Dosne, Anne-Gaëlle; Niebecker, Ronald; Karlsson, Mats O. (2016). dOFV distributions: a new diagnostic for the adequacy of parameter uncertainty in nonlinear mixed-effects models applied to the bootstrap. Journal of Pharmacokinetics and Pharmacodynamics 43(6):597-608. https://doi.org/10.1007/s10928-016-9496-7
+#'
+#' Dosne, Anne-Gaëlle; Bergstrand, Martin; Harling, Kajsa; Karlsson, Mats O. (2016). Improving the estimation of parameter uncertainty distributions in nonlinear mixed effects models using sampling importance resampling. Journal of Pharmacokinetics and Pharmacodynamics 43(6):583-596. https://doi.org/10.1007/s10928-016-9487-8
 #' @export
 mantra_uncertainty <- function(
     model,
@@ -1945,6 +2239,24 @@ mantra_uncertainty <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_sir`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"sir"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `d-ofv`: `niebecker2013` (origin), `dosne2016b` (variant implemented), `dosne2016a` (variant implemented); `mantra_references("d-ofv")`.
+#' - `sir`: `dosne2013` (pharmacometric introduction), `dosne2016a` (pharmacometric introduction), `dosne2017` (variant implemented), `psn2024` (software precedent); `mantra_references("sir")`.
+#' @references
+#' Niebecker, Ronald; Karlsson, Mats O. (2013). Are datasets for NLME models large enough for a bootstrap to provide reliable parameter uncertainty distributions? PAGE 22 (2013) Abstr 2899. https://www.page-meeting.org/?abstract=2899
+#'
+#' Dosne, Anne-Gaëlle; Niebecker, Ronald; Karlsson, Mats O. (2016). dOFV distributions: a new diagnostic for the adequacy of parameter uncertainty in nonlinear mixed-effects models applied to the bootstrap. Journal of Pharmacokinetics and Pharmacodynamics 43(6):597-608. https://doi.org/10.1007/s10928-016-9496-7
+#'
+#' Dosne, Anne-Gaëlle; Bergstrand, Martin; Harling, Kajsa; Karlsson, Mats O. (2016). Improving the estimation of parameter uncertainty distributions in nonlinear mixed effects models using sampling importance resampling. Journal of Pharmacokinetics and Pharmacodynamics 43(6):583-596. https://doi.org/10.1007/s10928-016-9487-8
+#'
+#' Dosne, Anne-Gaëlle; Bergstrand, Martin; Karlsson, Mats O. (2013). Application of Sampling Importance Resampling to estimate parameter uncertainty distributions. PAGE 22 (2013) Abstr 2907. https://www.page-meeting.org/?abstract=2907
+#'
+#' Dosne, Anne-Gaëlle; Bergstrand, Martin; Karlsson, Mats O. (2017). An automated sampling importance resampling procedure for estimating parameter uncertainty. Journal of Pharmacokinetics and Pharmacodynamics 44(6):509-520. https://doi.org/10.1007/s10928-017-9542-0
+#'
+#' PsN (Perl-speaks-NONMEM) (2024). SIR user guide, PsN 5.7.2 (revised 2024-06-19). PsN (Perl-speaks-NONMEM) documentation, Uppsala University Pharmacometrics. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/sir_userguide.pdf
 #' @export
 mantra_sir <- function(
     model,
@@ -1986,7 +2298,7 @@ mantra_sir <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' The runtime-policy flags a population fit and a model screening share (issue #50): how a result is computed, never what is estimated. One struct, one `policy`, so `fit`, `screen-models` and `runtime_policy_of` resolve the same policy from the same flags
+#' Fits a population model: one fit for every latent structure, routed by the plan's structure, minimizing the declared population objective (default the marginal `LaplaceContinuous`; `--population-objective`, `--marginal-approximation`) by the declared optimizer (default `rtr`; `mantra optimizers` lists the catalog), with the conditional-Hessian audit at the reported point and the default uncertainty unless `--no-uncertainty`. A fit is never lost to its uncertainty
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
@@ -2020,25 +2332,25 @@ mantra_sir <- function(
 #' @param saddle_min_radius A number (`--saddle-min-radius`). The radius below which no escape trial is made (default 1e-6)
 #' @param saddle_max_trials A whole number (`--saddle-max-trials`). Trial radii per escape attempt, each refusal quartering the radius (default 8)
 #' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`, `gage`, `cma-es`, `multistart`, `full-fisher-rao-trust-region`, `iterative-two-stage`, `saem`, `importance-sampling`, `importance-em`, `nuts`, `metropolis-gibbs`, `npag`, `group-lasso`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (`mantra optimizers`, `latent_structures`; issue #314); any other is refused by name. See `validation/structured_optimizers/README.md`
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param fixed_effect_metric A string (`--fixed-effect-metric`). CLI default `auto`. One of `auto`, `eta-zero`, `conditional-gauss-newton`. Issue #190: which operator supplies the fixed-effect block of the Fisher-type metric. Only meaningful for `optimizer` in \{natural-gradient, fisher, rbfgs, rtr\}; a non-default value is rejected, not silently ignored, for the others. The default `auto` is the historical `eta-zero` block, bit for bit, unless that block is numerically rank-deficient (e.g. a `random_effect_transforms` shape parameter, which the eta=0 linearization carries no information on), where it switches to `conditional-gauss-newton` and reports the switch. See `validation/random_effect_transforms/metric_degeneracy/README.md`
 #' @param latent_coordinates A string (`--latent-coordinates`). CLI default `centered`. One of `centered`, `non-centered`. Issue #282: the coordinates `optimizer = joint-simultaneous` carries each subject's random effects in. `centered` (the default) carries `eta` itself, the better state where the data inform each subject's effects. `non-centered` carries `w` with `eta = B(theta) w`, `B B^T = Omega`, so the effects move with Omega: the state for an optimum at or near a singular Omega, where the centered step can stall, and slower where Omega is well inside the cone. Either stops on the gradient over `(theta, w)`, and a non-default value is named in the result's `optimizer`. No other optimizer carries the random effects as a state; a non-default value is rejected for them, not silently ignored. See `validation/joint_simultaneous_step/README.md` section 3c
-#' @param uncertainty_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--uncertainty-request`). Reads `parameter-uncertainty-request`, `occasion-parameter-uncertainty-request`, `group-parameter-uncertainty-request`, `group-occasion-parameter-uncertainty-request` (`mantra_document_show()`).
+#' @param uncertainty_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--uncertainty-request`). The parameter-uncertainty request the fit's default uncertainty step reads (as `mantra uncertainty --request`): which metric, chart and provider; every field at its default without one. Reads `parameter-uncertainty-request`, `occasion-parameter-uncertainty-request`, `group-parameter-uncertainty-request`, `group-occasion-parameter-uncertainty-request` (`mantra_document_show()`).
 #' @param uncertainty_draws A integer, or `TRUE` for the bare flag (`--uncertainty-draws`). Draw this many parameter samples; the flag alone draws 1000
-#' @param uncertainty_d_ofv `TRUE` or `FALSE` (`--uncertainty-d-ofv`). CLI default `false`.
-#' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`.
+#' @param uncertainty_d_ofv `TRUE` or `FALSE` (`--uncertainty-d-ofv`). CLI default `false`. Score each uncertainty draw's objective difference from the fit (dOFV); read with `--uncertainty-draws`
+#' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`. Skip the uncertainty step: the result's `uncertainty` is null
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Issue #199: holds selected structural/residual parameters or whole/diagonal-sub-block Omega/Pi covariance groups at their model-declared values while the rest of the population fit proceeds — a `mantra.held-parameter-request/v1alpha1` document (see `docs/model-ir.md`). Supported for every `optimizer` above, `joint-simultaneous` included (issue #210). A held-*zero* (exactly deterministic) Omega group is supported for evaluation/diagnostics/simulation but not yet for population-level fitting itself; `mantra fit` rejects it explicitly rather than silently misfitting. Reads `held-parameter-request` (`mantra_document_show()`).
 #' @param output_trace_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--output-trace-request`). Issue #100: a `mantra.output-trace-request/v1alpha1` document evaluated at the fitted model (fitted estimates, conditional modes from this fit's own evaluation). The report is written into the run bundle beside the request, which it echoes by hash; it needs `--bundle`, and is computed only when asked for. Repeatable (issue #327): the first request and report are `output-trace-request.json` and `output-traces.json`, the `n`-th `output-trace-request-n.json` and `output-traces-n.json` (an individual and a typical profile from one fit). Reads `output-trace-request` (`mantra_document_show()`).
 #' @param search_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-request`). Issue #306: a `mantra.global-search-request/v1alpha1` document, required by the global searches (`--optimizer gage`, `cma-es` or `multistart`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and `gage` and `cma-es` test no gradient; see `docs/global-start.md`. The bundle carries the request and every candidate (`search-archive.ndjson`). Reads `global-search-request` (`mantra_document_show()`).
@@ -2073,6 +2385,159 @@ mantra_sir <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_fit`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"fit"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `marginal-integral`: `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
+#' - `agq-nodes`: `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
+#' - `expected-curvature`: `bauer2019` (advocacy); `mantra_references("expected-curvature")`.
+#' - `first-order-gaussian-continuous`: `bauer2019` (advocacy); `mantra_references("first-order-gaussian-continuous")`.
+#' - `iterative-two-stage`: `steimer1984` (pharmacometric introduction), `dempster1977` (origin), `bauer2019` (advocacy); `mantra_references("iterative-two-stage")`.
+#' - `saem`: `delyon1999` (origin), `kuhn2004` (variant implemented); `mantra_references("saem")`.
+#' - `importance-sampling`: `bauer2019` (software precedent); `mantra_references("importance-sampling")`.
+#' - `importance-em`: `caffo2005` (variant implemented), `bauer2019` (software precedent); `mantra_references("importance-em")`.
+#' - `npag`: `lindsay1983` (origin), `yamada2021` (variant implemented), `neely2012` (software precedent), `pharmsol2026` (software precedent); `mantra_references("npag")`.
+#' - `natural-gradient`: `amari1998` (origin); `mantra_references("natural-gradient")`.
+#' - `fisher`: `fisher1925` (origin); `mantra_references("fisher")`.
+#' - `bfgs`: `goldfarb1970` (origin), `shanno1970` (origin), `liu1989` (variant implemented); `mantra_references("bfgs")`.
+#' - `lbfgs`: `nocedal1980` (origin), `liu1989` (variant implemented); `mantra_references("lbfgs")`.
+#' - `rbfgs`: `ringwirth2012` (variant implemented), `huang2015` (variant implemented); `mantra_references("rbfgs")`.
+#' - `rtr`: `absil2004` (origin), `absil2007` (variant implemented), `absil2008` (variant implemented), `steihaug1983` (origin); `mantra_references("rtr")`.
+#' - `gage`: `pillai2017` (pharmacometric introduction), `lee2026` (advocacy); `mantra_references("gage")`.
+#' - `cma-es`: `hansen2001` (variant implemented), `hansen2016` (variant implemented), `auger2005` (variant implemented), `hansen2011` (variant implemented); `mantra_references("cma-es")`.
+#' - `multistart`: `raue2013` (advocacy), `joe2008` (variant implemented); `mantra_references("multistart")`.
+#' - `full-fisher-rao-trust-region`: `amari1998` (advocacy); `mantra_references("full-fisher-rao-trust-region")`.
+#' - `group-lasso`: `yuan2006` (variant implemented), `lee2014` (variant implemented); `mantra_references("group-lasso")`.
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `coleman-li-trust-region`: `coleman1996` (origin), `frohlich2022` (software precedent), `fides2026` (software precedent); `mantra_references("coleman-li-trust-region")`.
+#' - `armijo-line-search`: `armijo1966` (origin); `mantra_references("armijo-line-search")`.
+#' - `saddle-audit`: `bjugardnyberg2020` (pharmacometric introduction); `mantra_references("saddle-audit")`.
+#' - `nuts`: `hoffman2014` (origin), `hoffman2014` (variant implemented), `betancourt2017` (variant implemented), `betancourt2016` (variant implemented), `stan2026` (software precedent); `mantra_references("nuts")`.
+#' - `metropolis-gibbs`: `tierney1994` (advocacy), `roberts2009` (variant implemented), `bauer2019` (software precedent); `mantra_references("metropolis-gibbs")`.
+#' - `chain-diagnostics`: `vehtari2021` (variant implemented), `gelman1992` (origin), `geyer1992` (origin), `stanposterior2026` (software precedent); `mantra_references("chain-diagnostics")`.
+#' - `population-prior`: `gisleskog2002` (pharmacometric introduction), `nmhelpnwpri` (software precedent), `bauer2022` (software precedent), `johnston2024` (advocacy), `gelman2006` (advocacy); `mantra_references("population-prior")`.
+#' - `regularized-horseshoe`: `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
+#' - `bayesian-group-lasso`: `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+#'
+#' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+#'
+#' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
+#'
+#' Steimer, Jean-Louis; Mallet, Alain; Golmard, Jean-Louis; Boisvieux, Jean-François (1984). Alternative Approaches to Estimation of Population Pharmacokinetic Parameters: Comparison with the Nonlinear Mixed-Effect Model. Drug Metabolism Reviews 15(1-2):265-292. https://doi.org/10.3109/03602538409015066
+#'
+#' Dempster, A. P.; Laird, N. M.; Rubin, D. B. (1977). Maximum Likelihood from Incomplete Data Via the EM Algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 39(1):1-22. https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+#'
+#' Delyon, Bernard; Lavielle, Marc; Moulines, Eric (1999). Convergence of a stochastic approximation version of the EM algorithm. The Annals of Statistics 27(1):94-128. https://doi.org/10.1214/aos/1018031103
+#'
+#' Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
+#'
+#' Caffo, Brian S.; Jank, Wolfgang; Jones, Galin L. (2005). Ascent-based Monte Carlo expectation-maximization. Journal of the Royal Statistical Society Series B: Statistical Methodology 67(2):235-251. https://doi.org/10.1111/j.1467-9868.2005.00499.x
+#'
+#' Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
+#'
+#' Yamada, Walter M.; Neely, Michael N.; Bartroff, Jay; Bayard, David S.; Burke, James V.; van Guilder, Mike; Jelliffe, Roger W.; Kryshchenko, Alona; Leary, Robert; Tatarinova, Tatiana; Schumitzky, Alan (2021). An algorithm for nonparametric estimation of a multivariate mixing distribution with applications to population pharmacokinetics. Pharmaceutics 13(1):42. https://doi.org/10.3390/pharmaceutics13010042
+#'
+#' Neely, Michael N.; van Guilder, Michael G.; Yamada, Walter M.; Schumitzky, Alan; Jelliffe, Roger W. (2012). Accurate detection of outliers and subpopulations with Pmetrics, a nonparametric and parametric pharmacometric modeling and simulation package for R. Therapeutic Drug Monitoring 34(4):467-476. https://doi.org/10.1097/ftd.0b013e31825c4ba6
+#'
+#' LAPKB (pharmsol) (2026). pharmsol (Rust library; source file src/data/error_model.rs). GitHub: LAPKB/pharmsol. https://github.com/LAPKB/pharmsol/tree/pharmsol-v0.31.0
+#'
+#' Amari, Shun-ichi (1998). Natural Gradient Works Efficiently in Learning. Neural Computation 10(2):251-276. https://doi.org/10.1162/089976698300017746
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Goldfarb, Donald (1970). A family of variable-metric methods derived by variational means. Mathematics of Computation 24(109):23-26. https://doi.org/10.1090/S0025-5718-1970-0258249-6
+#'
+#' Shanno, D. F. (1970). Conditioning of quasi-Newton methods for function minimization. Mathematics of Computation 24(111):647-656. https://doi.org/10.1090/S0025-5718-1970-0274029-X
+#'
+#' Liu, Dong C.; Nocedal, Jorge (1989). On the limited memory BFGS method for large scale optimization. Mathematical Programming 45(1-3):503-528. https://doi.org/10.1007/BF01589116
+#'
+#' Nocedal, Jorge (1980). Updating quasi-Newton matrices with limited storage. Mathematics of Computation 35(151):773-782. https://doi.org/10.1090/S0025-5718-1980-0572855-7
+#'
+#' Ring, Wolfgang; Wirth, Benedikt (2012). Optimization Methods on Riemannian Manifolds and Their Application to Shape Space. SIAM Journal on Optimization 22(2):596-627. https://doi.org/10.1137/11082885X
+#'
+#' Huang, Wen; Gallivan, K. A.; Absil, P.-A. (2015). A Broyden Class of Quasi-Newton Methods for Riemannian Optimization. SIAM Journal on Optimization 25(3):1660-1685. https://doi.org/10.1137/140955483
+#'
+#' Absil, P.-A.; Baker, C. G.; Gallivan, K. A. (2004). Trust-region methods on Riemannian manifolds with applications in numerical linear algebra. Proceedings of the 16th International Symposium on Mathematical Theory of Networks and Systems (MTNS2004), Leuven, Belgium, 5-9 July 2004. https://sites.uclouvain.be/absil/Publi/RTR_MTNS04.htm
+#'
+#' Absil, P.-A.; Baker, C.G.; Gallivan, K.A. (2007). Trust-Region Methods on Riemannian Manifolds. Foundations of Computational Mathematics 7(3):303-330. https://doi.org/10.1007/s10208-005-0179-9
+#'
+#' Absil, P.-A.; Mahony, R.; Sepulchre, R. (2008). Optimization Algorithms on Matrix Manifolds. Princeton University Press. ISBN 9781400830244. https://doi.org/10.1515/9781400830244
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Pillai, Nikhil S; Sherer, Eric A.; Sale, Mark; Bies, Rob (2017). Application of global search methods for parameter estimation in models with poorly defined objective function surfaces. PAGE 26 (2017) Abstr 7356. https://www.page-meeting.org/?abstract=7356
+#'
+#' Lee, Dongjin; Lin, Chih‐Wei (2026). Application of Population‐Based Meta‐Heuristic Algorithms for Robust Initialization in Mechanistic Pharmacometric Modeling. CPT: Pharmacometrics & Systems Pharmacology 15(8):e70301. https://doi.org/10.1002/psp4.70301
+#'
+#' Hansen, Nikolaus; Ostermeier, Andreas (2001). Completely Derandomized Self-Adaptation in Evolution Strategies. Evolutionary Computation 9(2):159-195. https://doi.org/10.1162/106365601750190398
+#'
+#' Hansen, Nikolaus (2016). The CMA Evolution Strategy: A Tutorial. arXiv:1604.00772 \[cs.LG\]. https://arxiv.org/abs/1604.00772
+#'
+#' Auger, A.; Hansen, N. (2005). A Restart CMA Evolution Strategy With Increasing Population Size. 2005 IEEE Congress on Evolutionary Computation 2:1769-1776. https://doi.org/10.1109/CEC.2005.1554902
+#'
+#' Hansen, Nikolaus (2011). Injecting External Solutions Into CMA-ES. INRIA Research Report RR-7748 (arXiv:1110.4181 \[cs.LG\]). https://arxiv.org/abs/1110.4181
+#'
+#' Raue, Andreas; Schilling, Marcel; Bachmann, Julie; Matteson, Andrew; Schelke, Max; Kaschek, Daniel; Hug, Sabine; Kreutz, Clemens; Harms, Brian D.; Theis, Fabian J.; Klingmüller, Ursula; Timmer, Jens (2013). Lessons Learned from Quantitative Dynamical Modeling in Systems Biology. PLoS ONE 8(9):e74335. https://doi.org/10.1371/journal.pone.0074335
+#'
+#' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
+#'
+#' Yuan, Ming; Lin, Yi (2006). Model Selection and Estimation in Regression with Grouped Variables. Journal of the Royal Statistical Society Series B: Statistical Methodology 68(1):49-67. https://doi.org/10.1111/j.1467-9868.2005.00532.x
+#'
+#' Lee, Jason D.; Sun, Yuekai; Saunders, Michael A. (2014). Proximal Newton-Type Methods for Minimizing Composite Functions. SIAM Journal on Optimization 24(3):1420-1443. https://doi.org/10.1137/130921428
+#'
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Coleman, Thomas F.; Li, Yuying (1996). An Interior Trust Region Approach for Nonlinear Minimization Subject to Bounds. SIAM Journal on Optimization 6(2):418-445. https://doi.org/10.1137/0806023
+#'
+#' Fröhlich, Fabian; Sorger, Peter K. (2022). Fides: Reliable trust-region optimization for parameter estimation of ordinary differential equation models. PLOS Computational Biology 18(7):e1010322. https://doi.org/10.1371/journal.pcbi.1010322
+#'
+#' The fides developers (2026). fides: python-based Trust Region Optimization toolbox, version 0.8.2. https://github.com/fides-dev/fides/tree/0.8.2
+#'
+#' Bjugård Nyberg, Henrik; Hooker, Andrew C.; Bauer, Robert J.; Aoki, Yasunori (2020). Saddle-Reset for Robust Parameter Estimation and Identifiability Analysis of Nonlinear Mixed Effects Models. The AAPS Journal 22(4):90. https://doi.org/10.1208/s12248-020-00471-y
+#'
+#' Hoffman, Matthew D.; Gelman, Andrew (2014). The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo. Journal of Machine Learning Research 15:1593-1623. https://www.jmlr.org/papers/v15/hoffman14a.html
+#'
+#' Betancourt, Michael (2017). A Conceptual Introduction to Hamiltonian Monte Carlo. arXiv. https://arxiv.org/abs/1701.02434
+#'
+#' Betancourt, Michael (2016). Diagnosing Suboptimal Cotangent Disintegrations in Hamiltonian Monte Carlo. arXiv. https://arxiv.org/abs/1604.00695
+#'
+#' Stan Development Team (2026). Stan Reference Manual, version 2.40: MCMC Sampling. Stan documentation. https://mc-stan.org/docs/reference-manual/mcmc.html
+#'
+#' Tierney, Luke (1994). Markov Chains for Exploring Posterior Distributions. The Annals of Statistics 22(4):1701-1728. https://doi.org/10.1214/aos/1176325750
+#'
+#' Roberts, Gareth O.; Rosenthal, Jeffrey S. (2009). Examples of Adaptive MCMC. Journal of Computational and Graphical Statistics 18(2):349-367. https://doi.org/10.1198/jcgs.2009.06134
+#'
+#' Vehtari, Aki; Gelman, Andrew; Simpson, Daniel; Carpenter, Bob; Bürkner, Paul-Christian (2021). Rank-Normalization, Folding, and Localization: An Improved Rˆ for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718. https://doi.org/10.1214/20-BA1221
+#'
+#' Gelman, Andrew; Rubin, Donald B. (1992). Inference from Iterative Simulation Using Multiple Sequences. Statistical Science 7(4):457-472. https://doi.org/10.1214/ss/1177011136
+#'
+#' Geyer, Charles J. (1992). Practical Markov Chain Monte Carlo. Statistical Science 7(4):473-483. https://doi.org/10.1214/ss/1177011137
+#'
+#' Stan Development Team (2026). posterior: Tools for Working with Posterior Distributions (R package reference: rhat, ess_bulk, ess_tail, mcse_sd, pareto_khat). mc-stan.org. https://mc-stan.org/posterior/reference/rhat.html
+#'
+#' Gisleskog, Per O.; Karlsson, Mats O.; Beal, Stuart L. (2002). Use of Prior Information to Stabilize a Population Data Analysis. Journal of Pharmacokinetics and Pharmacodynamics 29(5-6):473-505. https://doi.org/10.1023/a:1022972420004
+#'
+#' ICON plc (n.d.). NONMEM help: NWPRI. NONMEM online help (third-party mirror). https://nmhelp.tingjieguo.com/nwpri
+#'
+#' Bauer, Robert J. (2022). NONMEM Users Guide: Introduction to NONMEM 7.5.1. ICON plc. https://nmhelp.tingjieguo.com/guides/intro7.pdf
+#'
+#' Johnston, Curtis K.; Waterhouse, Timothy; Wiens, Matthew; Mondick, John; French, Jonathan; Gillespie, William R. (2024). Bayesian estimation in NONMEM. CPT: Pharmacometrics & Systems Pharmacology 13(2):192-207. https://doi.org/10.1002/psp4.13088
+#'
+#' Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
+#'
+#' Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
+#'
+#' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+#'
+#' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_fit <- function(
     model,
@@ -2262,22 +2727,22 @@ mantra_fit <- function(
 #' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param resume A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--resume`). A directory for the checkpoints of a stage that writes them (`importance-em`; issue #304), kept under the hash of the analysis's inputs: the model package, the bound data, the configuration or pipeline request, the held parameters and the runtime policy but its thread count. A rerun of the same analysis with the same directory resumes where the last one stopped, at any thread count, and gives the same result bytes; a pipeline reads a finished stage back whole. Another analysis keeps its own checkpoints there. A fit whose optimizer writes no checkpoints is refused
 #' @param checkpoint_every A whole number (`--checkpoint-every`). CLI default `100`. A posterior sampler's checkpoint interval, in transitions. An EM stage writes one after every iterate
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param max_quadrature_points A whole number (`--max-quadrature-points`). Refuse an adaptive grid larger than this many nodes per subject in any stage (default 100000)
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). A `mantra.held-parameter-request/v1alpha1` document, applied to every stage. Reads `held-parameter-request` (`mantra_document_show()`).
-#' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`.
+#' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`. Skip the uncertainty of the authoritative stage, which is otherwise computed for that stage alone
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -2286,6 +2751,107 @@ mantra_fit <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_fit_pipeline`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"fit-pipeline"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `marginal-integral`: `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
+#' - `agq-nodes`: `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
+#' - `expected-curvature`: `bauer2019` (advocacy); `mantra_references("expected-curvature")`.
+#' - `first-order-gaussian-continuous`: `bauer2019` (advocacy); `mantra_references("first-order-gaussian-continuous")`.
+#' - `iterative-two-stage`: `steimer1984` (pharmacometric introduction), `dempster1977` (origin), `bauer2019` (advocacy); `mantra_references("iterative-two-stage")`.
+#' - `saem`: `delyon1999` (origin), `kuhn2004` (variant implemented); `mantra_references("saem")`.
+#' - `importance-sampling`: `bauer2019` (software precedent); `mantra_references("importance-sampling")`.
+#' - `importance-em`: `caffo2005` (variant implemented), `bauer2019` (software precedent); `mantra_references("importance-em")`.
+#' - `npag`: `lindsay1983` (origin), `yamada2021` (variant implemented), `neely2012` (software precedent), `pharmsol2026` (software precedent); `mantra_references("npag")`.
+#' - `natural-gradient`: `amari1998` (origin); `mantra_references("natural-gradient")`.
+#' - `fisher`: `fisher1925` (origin); `mantra_references("fisher")`.
+#' - `bfgs`: `goldfarb1970` (origin), `shanno1970` (origin), `liu1989` (variant implemented); `mantra_references("bfgs")`.
+#' - `lbfgs`: `nocedal1980` (origin), `liu1989` (variant implemented); `mantra_references("lbfgs")`.
+#' - `rbfgs`: `ringwirth2012` (variant implemented), `huang2015` (variant implemented); `mantra_references("rbfgs")`.
+#' - `rtr`: `absil2004` (origin), `absil2007` (variant implemented), `absil2008` (variant implemented), `steihaug1983` (origin); `mantra_references("rtr")`.
+#' - `full-fisher-rao-trust-region`: `amari1998` (advocacy); `mantra_references("full-fisher-rao-trust-region")`.
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `coleman-li-trust-region`: `coleman1996` (origin), `frohlich2022` (software precedent), `fides2026` (software precedent); `mantra_references("coleman-li-trust-region")`.
+#' - `armijo-line-search`: `armijo1966` (origin); `mantra_references("armijo-line-search")`.
+#' - `saddle-audit`: `bjugardnyberg2020` (pharmacometric introduction); `mantra_references("saddle-audit")`.
+#' - `nuts`: `hoffman2014` (origin), `hoffman2014` (variant implemented), `betancourt2017` (variant implemented), `betancourt2016` (variant implemented), `stan2026` (software precedent); `mantra_references("nuts")`.
+#' - `metropolis-gibbs`: `tierney1994` (advocacy), `roberts2009` (variant implemented), `bauer2019` (software precedent); `mantra_references("metropolis-gibbs")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+#'
+#' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+#'
+#' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
+#'
+#' Steimer, Jean-Louis; Mallet, Alain; Golmard, Jean-Louis; Boisvieux, Jean-François (1984). Alternative Approaches to Estimation of Population Pharmacokinetic Parameters: Comparison with the Nonlinear Mixed-Effect Model. Drug Metabolism Reviews 15(1-2):265-292. https://doi.org/10.3109/03602538409015066
+#'
+#' Dempster, A. P.; Laird, N. M.; Rubin, D. B. (1977). Maximum Likelihood from Incomplete Data Via the EM Algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 39(1):1-22. https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+#'
+#' Delyon, Bernard; Lavielle, Marc; Moulines, Eric (1999). Convergence of a stochastic approximation version of the EM algorithm. The Annals of Statistics 27(1):94-128. https://doi.org/10.1214/aos/1018031103
+#'
+#' Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
+#'
+#' Caffo, Brian S.; Jank, Wolfgang; Jones, Galin L. (2005). Ascent-based Monte Carlo expectation-maximization. Journal of the Royal Statistical Society Series B: Statistical Methodology 67(2):235-251. https://doi.org/10.1111/j.1467-9868.2005.00499.x
+#'
+#' Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
+#'
+#' Yamada, Walter M.; Neely, Michael N.; Bartroff, Jay; Bayard, David S.; Burke, James V.; van Guilder, Mike; Jelliffe, Roger W.; Kryshchenko, Alona; Leary, Robert; Tatarinova, Tatiana; Schumitzky, Alan (2021). An algorithm for nonparametric estimation of a multivariate mixing distribution with applications to population pharmacokinetics. Pharmaceutics 13(1):42. https://doi.org/10.3390/pharmaceutics13010042
+#'
+#' Neely, Michael N.; van Guilder, Michael G.; Yamada, Walter M.; Schumitzky, Alan; Jelliffe, Roger W. (2012). Accurate detection of outliers and subpopulations with Pmetrics, a nonparametric and parametric pharmacometric modeling and simulation package for R. Therapeutic Drug Monitoring 34(4):467-476. https://doi.org/10.1097/ftd.0b013e31825c4ba6
+#'
+#' LAPKB (pharmsol) (2026). pharmsol (Rust library; source file src/data/error_model.rs). GitHub: LAPKB/pharmsol. https://github.com/LAPKB/pharmsol/tree/pharmsol-v0.31.0
+#'
+#' Amari, Shun-ichi (1998). Natural Gradient Works Efficiently in Learning. Neural Computation 10(2):251-276. https://doi.org/10.1162/089976698300017746
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Goldfarb, Donald (1970). A family of variable-metric methods derived by variational means. Mathematics of Computation 24(109):23-26. https://doi.org/10.1090/S0025-5718-1970-0258249-6
+#'
+#' Shanno, D. F. (1970). Conditioning of quasi-Newton methods for function minimization. Mathematics of Computation 24(111):647-656. https://doi.org/10.1090/S0025-5718-1970-0274029-X
+#'
+#' Liu, Dong C.; Nocedal, Jorge (1989). On the limited memory BFGS method for large scale optimization. Mathematical Programming 45(1-3):503-528. https://doi.org/10.1007/BF01589116
+#'
+#' Nocedal, Jorge (1980). Updating quasi-Newton matrices with limited storage. Mathematics of Computation 35(151):773-782. https://doi.org/10.1090/S0025-5718-1980-0572855-7
+#'
+#' Ring, Wolfgang; Wirth, Benedikt (2012). Optimization Methods on Riemannian Manifolds and Their Application to Shape Space. SIAM Journal on Optimization 22(2):596-627. https://doi.org/10.1137/11082885X
+#'
+#' Huang, Wen; Gallivan, K. A.; Absil, P.-A. (2015). A Broyden Class of Quasi-Newton Methods for Riemannian Optimization. SIAM Journal on Optimization 25(3):1660-1685. https://doi.org/10.1137/140955483
+#'
+#' Absil, P.-A.; Baker, C. G.; Gallivan, K. A. (2004). Trust-region methods on Riemannian manifolds with applications in numerical linear algebra. Proceedings of the 16th International Symposium on Mathematical Theory of Networks and Systems (MTNS2004), Leuven, Belgium, 5-9 July 2004. https://sites.uclouvain.be/absil/Publi/RTR_MTNS04.htm
+#'
+#' Absil, P.-A.; Baker, C.G.; Gallivan, K.A. (2007). Trust-Region Methods on Riemannian Manifolds. Foundations of Computational Mathematics 7(3):303-330. https://doi.org/10.1007/s10208-005-0179-9
+#'
+#' Absil, P.-A.; Mahony, R.; Sepulchre, R. (2008). Optimization Algorithms on Matrix Manifolds. Princeton University Press. ISBN 9781400830244. https://doi.org/10.1515/9781400830244
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Coleman, Thomas F.; Li, Yuying (1996). An Interior Trust Region Approach for Nonlinear Minimization Subject to Bounds. SIAM Journal on Optimization 6(2):418-445. https://doi.org/10.1137/0806023
+#'
+#' Fröhlich, Fabian; Sorger, Peter K. (2022). Fides: Reliable trust-region optimization for parameter estimation of ordinary differential equation models. PLOS Computational Biology 18(7):e1010322. https://doi.org/10.1371/journal.pcbi.1010322
+#'
+#' The fides developers (2026). fides: python-based Trust Region Optimization toolbox, version 0.8.2. https://github.com/fides-dev/fides/tree/0.8.2
+#'
+#' Bjugård Nyberg, Henrik; Hooker, Andrew C.; Bauer, Robert J.; Aoki, Yasunori (2020). Saddle-Reset for Robust Parameter Estimation and Identifiability Analysis of Nonlinear Mixed Effects Models. The AAPS Journal 22(4):90. https://doi.org/10.1208/s12248-020-00471-y
+#'
+#' Hoffman, Matthew D.; Gelman, Andrew (2014). The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo. Journal of Machine Learning Research 15:1593-1623. https://www.jmlr.org/papers/v15/hoffman14a.html
+#'
+#' Betancourt, Michael (2017). A Conceptual Introduction to Hamiltonian Monte Carlo. arXiv. https://arxiv.org/abs/1701.02434
+#'
+#' Betancourt, Michael (2016). Diagnosing Suboptimal Cotangent Disintegrations in Hamiltonian Monte Carlo. arXiv. https://arxiv.org/abs/1604.00695
+#'
+#' Stan Development Team (2026). Stan Reference Manual, version 2.40: MCMC Sampling. Stan documentation. https://mc-stan.org/docs/reference-manual/mcmc.html
+#'
+#' Tierney, Luke (1994). Markov Chains for Exploring Posterior Distributions. The Annals of Statistics 22(4):1701-1728. https://doi.org/10.1214/aos/1176325750
+#'
+#' Roberts, Gareth O.; Rosenthal, Jeffrey S. (2009). Examples of Adaptive MCMC. Journal of Computational and Graphical Statistics 18(2):349-367. https://doi.org/10.1198/jcgs.2009.06134
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_fit_pipeline <- function(
     model,
@@ -2363,19 +2929,19 @@ mantra_fit_pipeline <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `screening-request` (`mantra_document_show()`).
 #' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Enumerate, compile and estimate the resources of every candidate; fit nothing
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param resume A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--resume`). A checkpoint directory: a completed candidate is written there and a later run with the same request resumes from it, evaluating no completed candidate twice
 #' @param stop_after_candidates A whole number (`--stop-after-candidates`). Evaluate this many candidates (canonical order), checkpoint them under `--resume` and stop with an error naming the count; no report is written
 #' @param output A path the command writes (`--output`).
@@ -2386,6 +2952,26 @@ mantra_fit_pipeline <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_screen_models`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"screen-models"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `armijo-line-search`: `armijo1966` (origin); `mantra_references("armijo-line-search")`.
+#' - `saddle-audit`: `bjugardnyberg2020` (pharmacometric introduction); `mantra_references("saddle-audit")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Bjugård Nyberg, Henrik; Hooker, Andrew C.; Bauer, Robert J.; Aoki, Yasunori (2020). Saddle-Reset for Robust Parameter Estimation and Identifiability Analysis of Nonlinear Mixed Effects Models. The AAPS Journal 22(4):90. https://doi.org/10.1208/s12248-020-00471-y
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_screen_models <- function(
     model,
@@ -2457,19 +3043,19 @@ mantra_screen_models <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required. The fitted null: the result of `mantra fit` on a plan of any latent structure (a single-level one under `LaplaceContinuous` or `AdaptiveGaussHermiteContinuous`), read by its `latent_structure` tag. Every candidate is scored at it, under its own objective
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `covariate-screening-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -2478,6 +3064,29 @@ mantra_screen_models <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_screen_covariates`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"screen-covariates"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `first-order-fisher-rao`: `stromberg2016` (variant implemented), `hooker2014` (software precedent), `leroux2022` (software precedent); `mantra_references("first-order-fisher-rao")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Strömberg, Eric A.; Nyberg, Joakim; Hooker, Andrew C. (2016). The effect of Fisher information matrix approximation methods in population optimal design calculations. Journal of Pharmacokinetics and Pharmacodynamics 43(6):609-619. https://doi.org/10.1007/s10928-016-9499-4
+#'
+#' Hooker, Andrew C.; Foracchia, Marco; Ueckert, Sebastian; Nyberg, Joakim (2014). PopED: Population (and Individual) Optimal Experimental Design. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.poped
+#'
+#' Leroux, Romain (2022). PFIM: Population Fisher Information Matrix. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.pfim
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_screen_covariates <- function(
     model,
@@ -2545,19 +3154,19 @@ mantra_screen_covariates <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required. The base fit: the result of `mantra fit` on the single-level model, converged
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `covariate-search-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the base fit: what a project plotset reads (issue #380)
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -2566,6 +3175,31 @@ mantra_screen_covariates <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_search_covariates`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"search-covariates"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `cossac`: `ayral2021` (origin), `monolix2024` (software precedent); `mantra_references("cossac")`.
+#' - `samba`: `prague2022` (origin); `mantra_references("samba")`.
+#' - `covsamba`: `monolix2024` (software precedent), `prague2022` (origin); `mantra_references("covsamba")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Ayral, Géraldine; Si Abdallah, Jean‐François; Magnard, Claude; Chauvin, Jonathan (2021). A novel method based on unbiased correlations tests for covariate selection in nonlinear mixed effects models: The COSSAC approach. CPT: Pharmacometrics & Systems Pharmacology 10(4):318-329. https://doi.org/10.1002/psp4.12612
+#'
+#' MonolixSuite (2024). Automatic covariate model building (Monolix 2024R1 documentation). MonolixSuite Documentation. https://monolixsuite.slp-software.com/monolix/2024R1/automatic-covariate-model-building
+#'
+#' Prague, Mélanie; Lavielle, Marc (2022). SAMBA: A novel method for fast automatic model building in nonlinear mixed‐effects models. CPT: Pharmacometrics & Systems Pharmacology 11(2):161-172. https://doi.org/10.1002/psp4.12742
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_search_covariates <- function(
     model,
@@ -2626,6 +3260,8 @@ mantra_search_covariates <- function(
 #' Runs `mantra verify-bundle` in process: the CLI's own parser and command, so the report
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
+#'
+#' Verifies a run bundle on its own: the manifest's schema, every file's size and SHA-256 against the manifest, and the recorded model's semantic hash. Prints the verification report, and exits nonzero after it for a bundle that fails
 #'
 #' @param bundle_dir A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param output A path the command writes (`--output`).
@@ -2707,19 +3343,19 @@ mantra_objective_decomposition <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package the fit or the sample was made from. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The held-out subjects' events. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.held-out-density-request/v1alpha1`. Reads `held-out-density-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param posterior_sample A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--posterior-sample`). A posterior sample: a stage result or its run bundle
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). A fit result or its run bundle: the plug-in density at its estimates
 #' @param output A path the command writes (`--output`).
@@ -2728,6 +3364,27 @@ mantra_objective_decomposition <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_held_out_density`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"held-out-density"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `held-out-density`: `pourzanjani2026` (variant implemented), `vehtari2024` (variant implemented); `mantra_references("held-out-density")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+#'
+#' Vehtari, Aki; Simpson, Daniel; Gelman, Andrew; Yao, Yuling; Gabry, Jonah (2024). Pareto Smoothed Importance Sampling. Journal of Machine Learning Research 25:1-58. https://jmlr.org/papers/v25/19-556.html
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_held_out_density <- function(
     model,
@@ -2801,6 +3458,321 @@ mantra_optimizers <- function(
     progress = NULL) {
   mantra_run("optimizers",
     list(),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' The command catalog
+#'
+#' Runs `mantra commands` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Prints the command catalog as JSON (`mantra.command-spec/v1alpha1`, issue #430): the global flags, then every subcommand (a group's leaves by two words) with its positionals and flags, their action, arity, defaults, accepted values, value type, help and the documents a path reads. Read from the parser itself; the R package generates its functions from the same catalog, and an adapter can list MANTRA's commands from it
+#'
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_commands`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"commands"`.
+#' @export
+mantra_commands <- function(
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("commands",
+    list(),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Credit for the published methods MANTRA implements
+#'
+#' Runs `mantra references` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Credit for the published methods MANTRA implements (issue #427, `docs/references/README.md`): each method with the commands and flags that run it, how MANTRA's version departs from the works it credits, and the works with full citations. Only credits whose claim was checked in the work are shown. With no argument, every credited method; with a method (`saem`, `vpc`, `LaplaceContinuous`) or a reference key (`delyon1999`), that one
+#'
+#' @param query A string (positional). A method or a reference key; omitted, every credited method
+#' @param format A string (`--format`). CLI default `text`. One of `text`, `json`, `bibtex`, `markdown`. `text` (the default), `json` (`mantra.references/v1alpha1`), `bibtex`, or `markdown` (the whole of `docs/references/README.md`, pending credits included; takes no query)
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_references`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"references"`.
+#' @references
+#' Absil, P.-A.; Baker, C. G.; Gallivan, K. A. (2004). Trust-region methods on Riemannian manifolds with applications in numerical linear algebra. Proceedings of the 16th International Symposium on Mathematical Theory of Networks and Systems (MTNS2004), Leuven, Belgium, 5-9 July 2004. https://sites.uclouvain.be/absil/Publi/RTR_MTNS04.htm
+#'
+#' Absil, P.-A.; Baker, C.G.; Gallivan, K.A. (2007). Trust-Region Methods on Riemannian Manifolds. Foundations of Computational Mathematics 7(3):303-330. https://doi.org/10.1007/s10208-005-0179-9
+#'
+#' Absil, P.-A.; Mahony, R.; Sepulchre, R. (2008). Optimization Algorithms on Matrix Manifolds. Princeton University Press. ISBN 9781400830244. https://doi.org/10.1515/9781400830244
+#'
+#' Amari, Shun-ichi (1998). Natural Gradient Works Efficiently in Learning. Neural Computation 10(2):251-276. https://doi.org/10.1162/089976698300017746
+#'
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Auger, A.; Hansen, N. (2005). A Restart CMA Evolution Strategy With Increasing Population Size. 2005 IEEE Congress on Evolutionary Computation 2:1769-1776. https://doi.org/10.1109/CEC.2005.1554902
+#'
+#' Ayral, Géraldine; Si Abdallah, Jean‐François; Magnard, Claude; Chauvin, Jonathan (2021). A novel method based on unbiased correlations tests for covariate selection in nonlinear mixed effects models: The COSSAC approach. CPT: Pharmacometrics & Systems Pharmacology 10(4):318-329. https://doi.org/10.1002/psp4.12612
+#'
+#' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+#'
+#' Bauer, Robert J. (2022). NONMEM Users Guide: Introduction to NONMEM 7.5.1. ICON plc. https://nmhelp.tingjieguo.com/guides/intro7.pdf
+#'
+#' Bayard, David S.; Jelliffe, Roger W. (2004). A Bayesian approach to tracking patients having changing pharmacokinetic parameters. Journal of Pharmacokinetics and Pharmacodynamics 31(1):75-107. https://doi.org/10.1023/b:jopa.0000029490.76908.0c
+#'
+#' Beal, Stuart L. (2001). Ways to Fit a PK Model with Some Data Below the Quantification Limit. Journal of Pharmacokinetics and Pharmacodynamics 28(5):481-504. https://doi.org/10.1023/A:1012299115260
+#'
+#' Betancourt, Michael (2016). Diagnosing Suboptimal Cotangent Disintegrations in Hamiltonian Monte Carlo. arXiv. https://arxiv.org/abs/1604.00695
+#'
+#' Betancourt, Michael (2017). A Conceptual Introduction to Hamiltonian Monte Carlo. arXiv. https://arxiv.org/abs/1701.02434
+#'
+#' Bjugård Nyberg, Henrik; Hooker, Andrew C.; Bauer, Robert J.; Aoki, Yasunori (2020). Saddle-Reset for Robust Parameter Estimation and Identifiability Analysis of Nonlinear Mixed Effects Models. The AAPS Journal 22(4):90. https://doi.org/10.1208/s12248-020-00471-y
+#'
+#' Braniff, Nathan (2026). Causal Exposure‐Response Analysis: Estimands, Time‐Varying Confounding, and the Parametric g‐Formula. CPT: Pharmacometrics & Systems Pharmacology 15(10):e70346. https://doi.org/10.1002/psp4.70346
+#'
+#' Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
+#'
+#' Brunton, Steven L.; Proctor, Joshua L.; Kutz, J. Nathan (2016). Discovering governing equations from data by sparse identification of nonlinear dynamical systems. Proceedings of the National Academy of Sciences 113(15):3932-3937. https://doi.org/10.1073/pnas.1517384113
+#'
+#' Caffo, Brian S.; Jank, Wolfgang; Jones, Galin L. (2005). Ascent-based Monte Carlo expectation-maximization. Journal of the Royal Statistical Society Series B: Statistical Methodology 67(2):235-251. https://doi.org/10.1111/j.1467-9868.2005.00499.x
+#'
+#' Chen, Xiaomei; Nyberg, Henrik B.; Donnelly, Mark; Zhao, Liang; Fang, Lanyan; Karlsson, Mats O.; Hooker, Andrew C. (2024). Development and comparison of model‐integrated evidence approaches for bioequivalence studies with pharmacokinetic end points. CPT: Pharmacometrics & Systems Pharmacology 13(10):1734-1747. https://doi.org/10.1002/psp4.13216
+#'
+#' Coleman, Thomas F.; Li, Yuying (1996). An Interior Trust Region Approach for Nonlinear Minimization Subject to Bounds. SIAM Journal on Optimization 6(2):418-445. https://doi.org/10.1137/0806023
+#'
+#' Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
+#'
+#' Delyon, Bernard; Lavielle, Marc; Moulines, Eric (1999). Convergence of a stochastic approximation version of the EM algorithm. The Annals of Statistics 27(1):94-128. https://doi.org/10.1214/aos/1018031103
+#'
+#' Dempster, A. P.; Laird, N. M.; Rubin, D. B. (1977). Maximum Likelihood from Incomplete Data Via the EM Algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 39(1):1-22. https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+#'
+#' Dosne, Anne-Gaëlle; Bergstrand, Martin; Karlsson, Mats O. (2013). Application of Sampling Importance Resampling to estimate parameter uncertainty distributions. PAGE 22 (2013) Abstr 2907. https://www.page-meeting.org/?abstract=2907
+#'
+#' Dosne, Anne-Gaëlle; Bergstrand, Martin; Harling, Kajsa; Karlsson, Mats O. (2016). Improving the estimation of parameter uncertainty distributions in nonlinear mixed effects models using sampling importance resampling. Journal of Pharmacokinetics and Pharmacodynamics 43(6):583-596. https://doi.org/10.1007/s10928-016-9487-8
+#'
+#' Dosne, Anne-Gaëlle; Niebecker, Ronald; Karlsson, Mats O. (2016). dOFV distributions: a new diagnostic for the adequacy of parameter uncertainty in nonlinear mixed-effects models applied to the bootstrap. Journal of Pharmacokinetics and Pharmacodynamics 43(6):597-608. https://doi.org/10.1007/s10928-016-9496-7
+#'
+#' Dosne, Anne-Gaëlle; Bergstrand, Martin; Karlsson, Mats O. (2017). An automated sampling importance resampling procedure for estimating parameter uncertainty. Journal of Pharmacokinetics and Pharmacodynamics 44(6):509-520. https://doi.org/10.1007/s10928-017-9542-0
+#'
+#' Durrleman, Sylvain; Simon, Richard (1989). Flexible regression models with cubic splines. Statistics in Medicine 8(5):551-561. https://doi.org/10.1002/sim.4780080504
+#'
+#' Eilers, Paul H. C.; Marx, Brian D. (1996). Flexible smoothing with B-splines and penalties. Statistical Science 11(2):89-121. https://doi.org/10.1214/ss/1038425655
+#'
+#' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
+#'
+#' The fides developers (2026). fides: python-based Trust Region Optimization toolbox, version 0.8.2. https://github.com/fides-dev/fides/tree/0.8.2
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Fröhlich, Fabian; Sorger, Peter K. (2022). Fides: Reliable trust-region optimization for parameter estimation of ordinary differential equation models. PLOS Computational Biology 18(7):e1010322. https://doi.org/10.1371/journal.pcbi.1010322
+#'
+#' Gastonguay, Marc R. (2011). Full Covariate Models as an Alternative to Methods Relying on Statistical Significance for Inferences about Covariate Effects: A Review of Methodology and 42 Case Studies. PAGE 20 (2011) Abstr 2229. https://www.page-meeting.org/?abstract=2229
+#'
+#' Gelman, Andrew; Rubin, Donald B. (1992). Inference from Iterative Simulation Using Multiple Sequences. Statistical Science 7(4):457-472. https://doi.org/10.1214/ss/1177011136
+#'
+#' Gelman, Andrew; Meng, Xiao-Li; Stern, Hal (1996). Posterior predictive assessment of model fitness via realized discrepancies. Statistica Sinica 6(4):733-807. https://www3.stat.sinica.edu.tw/statistica/j6n4/j6n41/j6n41.htm
+#'
+#' Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
+#'
+#' Geyer, Charles J. (1992). Practical Markov Chain Monte Carlo. Statistical Science 7(4):473-483. https://doi.org/10.1214/ss/1177011137
+#'
+#' Gisleskog, Per O.; Karlsson, Mats O.; Beal, Stuart L. (2002). Use of Prior Information to Stabilize a Population Data Analysis. Journal of Pharmacokinetics and Pharmacodynamics 29(5-6):473-505. https://doi.org/10.1023/a:1022972420004
+#'
+#' Glorot, Xavier; Bengio, Yoshua (2010). Understanding the difficulty of training deep feedforward neural networks. Proceedings of the Thirteenth International Conference on Artificial Intelligence and Statistics (PMLR 9) 9:249-256. https://proceedings.mlr.press/v9/glorot10a.html
+#'
+#' Goldfarb, Donald (1970). A family of variable-metric methods derived by variational means. Mathematics of Computation 24(109):23-26. https://doi.org/10.1090/S0025-5718-1970-0258249-6
+#'
+#' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+#'
+#' Haem, Elham; Harling, Kajsa; Ayatollahi, Seyyed Mohammad Taghi; Zare, Najaf; Karlsson, Mats O. (2017). Adjusted adaptive Lasso for covariate model-building in nonlinear mixed-effect pharmacokinetic models. Journal of Pharmacokinetics and Pharmacodynamics 44(1):55-66. https://doi.org/10.1007/s10928-017-9504-6
+#'
+#' Hansen, Nikolaus; Ostermeier, Andreas (2001). Completely Derandomized Self-Adaptation in Evolution Strategies. Evolutionary Computation 9(2):159-195. https://doi.org/10.1162/106365601750190398
+#'
+#' Hansen, Nikolaus (2011). Injecting External Solutions Into CMA-ES. INRIA Research Report RR-7748 (arXiv:1110.4181 \[cs.LG\]). https://arxiv.org/abs/1110.4181
+#'
+#' Hansen, Nikolaus (2016). The CMA Evolution Strategy: A Tutorial. arXiv:1604.00772 \[cs.LG\]. https://arxiv.org/abs/1604.00772
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
+#'
+#' Higham, Nicholas J. (2005). The Scaling and Squaring Method for the Matrix Exponential Revisited. SIAM Journal on Matrix Analysis and Applications 26(4):1179-1193. https://doi.org/10.1137/04061101X
+#'
+#' Hmisc (R package) (n.d.). rcspline.eval: Restricted Cubic Spline Design Matrix (R package Hmisc 5.1-3). CRAN reference manual. https://search.r-project.org/CRAN/refmans/Hmisc/html/rcspline.eval.html
+#'
+#' Hoffman, Matthew D.; Gelman, Andrew (2014). The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo. Journal of Machine Learning Research 15:1593-1623. https://www.jmlr.org/papers/v15/hoffman14a.html
+#'
+#' Holford, Nick (2005). The Visual Predictive Check – Superiority to Standard Diagnostic (Rorschach) Plots. PAGE 14 (2005) Abstr 738. https://www.page-meeting.org/?abstract=738
+#'
+#' Hooker, Andrew C.; Foracchia, Marco; Ueckert, Sebastian; Nyberg, Joakim (2014). PopED: Population (and Individual) Optimal Experimental Design. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.poped
+#'
+#' Huang, Wen; Gallivan, K. A.; Absil, P.-A. (2015). A Broyden Class of Quasi-Newton Methods for Riemannian Optimization. SIAM Journal on Optimization 25(3):1660-1685. https://doi.org/10.1137/140955483
+#'
+#' Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. The American Statistician 50(4):361-365. https://doi.org/10.1080/00031305.1996.10473566
+#'
+#' Ibrahim, Moustafa M. A.; Jonsson, Niclas; Bergstrand, Martin (2024). The reference corrected VPC – A more intuitive model diagnostic. PAGE 32 (2024) Abstr 11053. https://www.page-meeting.org/?abstract=11053
+#'
+#' Ibrahim, Moustafa M. A.; Jonsson, E. Niclas; Bergstrand, Martin (2025). The Reference-Corrected Visual Predictive Check: A More Intuitive Diagnostic for Non-Linear Mixed Effects Models. The AAPS Journal 27(4):86. https://doi.org/10.1208/s12248-025-01065-2
+#'
+#' Jamsen, Kris M.; Patel, Kashyap; Nieforth, Keith; Kirkpatrick, Carl M. J. (2018). A Regression Approach to Visual Predictive Checks for Population Pharmacometric Models. CPT: Pharmacometrics & Systems Pharmacology 7(10):678-686. https://doi.org/10.1002/psp4.12319
+#'
+#' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
+#'
+#' Johnston, Curtis K.; Waterhouse, Timothy; Wiens, Matthew; Mondick, John; French, Jonathan; Gillespie, William R. (2024). Bayesian estimation in NONMEM. CPT: Pharmacometrics & Systems Pharmacology 13(2):192-207. https://doi.org/10.1002/psp4.13088
+#'
+#' Jonsson, E. Niclas; Karlsson, Mats O. (1998). Automated Covariate Model Building Within NONMEM. Pharmaceutical Research 15(9):1463-1468. https://doi.org/10.1023/a:1011970125687
+#'
+#' Karlsson, Mats O.; Holford, Nick (2008). A Tutorial on Visual Predictive Checks. PAGE 17 (2008) Abstr 1434. https://www.page-meeting.org/?abstract=1434
+#'
+#' Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
+#'
+#' Keil, Alexander P.; Edwards, Jessie K.; Richardson, David B.; Naimi, Ashley I.; Cole, Stephen R. (2014). The Parametric g-Formula for Time-to-event Data. Epidemiology 25(6):889-897. https://doi.org/10.1097/ede.0000000000000160
+#'
+#' Krzyzanski, Wojciech (2026). Cohort population analysis of sparse data: Dexamethasone pharmacokinetics in mother and fetus based on blood sampling at birth. Journal of Pharmacokinetics and Pharmacodynamics 53(5):36. https://doi.org/10.1007/s10928-026-10048-5
+#'
+#' Kucherenko, Sergey; Iooss, Bertrand (2017). Derivative-Based Global Sensitivity Measures. Handbook of Uncertainty Quantification:1241-1263. Springer International Publishing. ISBN \['9783319123844', '9783319123851'\]. https://doi.org/10.1007/978-3-319-12385-1_36
+#'
+#' Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
+#'
+#' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
+#'
+#' Lacroix, B. D.; Friberg, L. E.; Karlsson, M. O. (2012). Evaluation of IPPSE, an alternative method for sequential population PKPD analysis. Journal of Pharmacokinetics and Pharmacodynamics 39(2):177-193. https://doi.org/10.1007/s10928-012-9240-x
+#'
+#' Lee, Jason D.; Sun, Yuekai; Saunders, Michael A. (2014). Proximal Newton-Type Methods for Minimizing Composite Functions. SIAM Journal on Optimization 24(3):1420-1443. https://doi.org/10.1137/130921428
+#'
+#' Lee, Dongjin; Lin, Chih‐Wei (2026). Application of Population‐Based Meta‐Heuristic Algorithms for Robust Initialization in Mechanistic Pharmacometric Modeling. CPT: Pharmacometrics & Systems Pharmacology 15(8):e70301. https://doi.org/10.1002/psp4.70301
+#'
+#' Leroux, Romain (2022). PFIM: Population Fisher Information Matrix. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.pfim
+#'
+#' Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
+#'
+#' Liu, Dong C.; Nocedal, Jorge (1989). On the limited memory BFGS method for large scale optimization. Mathematical Programming 45(1-3):503-528. https://doi.org/10.1007/BF01589116
+#'
+#' Louis, Thomas A. (1982). Finding the observed information matrix when using the EM algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 44(2):226-233. https://doi.org/10.1111/j.2517-6161.1982.tb01203.x
+#'
+#' Macdonald, Iona; Staatz, Christine E; Jelliffe, Roger W; Thomson, Alison H (2008). Evaluation and comparison of simple multiple model, richer data multiple model, and sequential interacting multiple model (IMM) Bayesian analyses of gentamicin and vancomycin data collected from patients undergoing cardiothoracic surgery. Therapeutic Drug Monitoring 30(1):67-74. https://doi.org/10.1097/ftd.0b013e318161a38c
+#'
+#' MonolixSuite (2024). Automatic covariate model building (Monolix 2024R1 documentation). MonolixSuite Documentation. https://monolixsuite.slp-software.com/monolix/2024R1/automatic-covariate-model-building
+#'
+#' Neely, Michael N.; van Guilder, Michael G.; Yamada, Walter M.; Schumitzky, Alan; Jelliffe, Roger W. (2012). Accurate detection of outliers and subpopulations with Pmetrics, a nonparametric and parametric pharmacometric modeling and simulation package for R. Therapeutic Drug Monitoring 34(4):467-476. https://doi.org/10.1097/ftd.0b013e31825c4ba6
+#'
+#' Niebecker, Ronald; Karlsson, Mats O. (2013). Are datasets for NLME models large enough for a bootstrap to provide reliable parameter uncertainty distributions? PAGE 22 (2013) Abstr 2899. https://www.page-meeting.org/?abstract=2899
+#'
+#' ICON plc (n.d.). NONMEM help: NWPRI. NONMEM online help (third-party mirror). https://nmhelp.tingjieguo.com/nwpri
+#'
+#' Nocedal, Jorge (1980). Updating quasi-Newton matrices with limited storage. Mathematics of Computation 35(151):773-782. https://doi.org/10.1090/S0025-5718-1980-0572855-7
+#'
+#' Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
+#'
+#' Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
+#'
+#' LAPKB (pharmsol) (2026). pharmsol (Rust library; source file src/data/error_model.rs). GitHub: LAPKB/pharmsol. https://github.com/LAPKB/pharmsol/tree/pharmsol-v0.31.0
+#'
+#' Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
+#'
+#' Piironen, Juho; Paasiniemi, Markus; Vehtari, Aki (2020). Projective inference in high-dimensional problems: Prediction and feature selection. Electronic Journal of Statistics 14(1):2155-2197. https://doi.org/10.1214/20-EJS1711
+#'
+#' Pillai, Nikhil S; Sherer, Eric A.; Sale, Mark; Bies, Rob (2017). Application of global search methods for parameter estimation in models with poorly defined objective function surfaces. PAGE 26 (2017) Abstr 7356. https://www.page-meeting.org/?abstract=7356
+#'
+#' Denney, Bill; Buckeridge, Clare; Rodriguez, Gerardo Jose (2015). PKNCA: Perform Pharmacokinetic Non-Compartmental Analysis. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.pknca
+#'
+#' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+#'
+#' Prague, Mélanie; Lavielle, Marc (2022). SAMBA: A novel method for fast automatic model building in nonlinear mixed‐effects models. CPT: Pharmacometrics & Systems Pharmacology 11(2):161-172. https://doi.org/10.1002/psp4.12742
+#'
+#' PsN (Perl-speaks-NONMEM) (2024). SIR user guide, PsN 5.7.2 (revised 2024-06-19). PsN (Perl-speaks-NONMEM) documentation, Uppsala University Pharmacometrics. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/sir_userguide.pdf
+#'
+#' PsN (Perl-speaks-NONMEM) (n.d.). lasso user guide, PsN 5.7.2. Perl-speaks-NONMEM (PsN) documentation. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/lasso_userguide.pdf
+#'
+#' PsN (Perl-speaks-NONMEM) (2019). SCM user guide, PsN 5.7.2 (revised 2019-10-15). Perl-speaks-NONMEM (PsN) documentation. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/scm_userguide.pdf
+#'
+#' PsN (Perl-speaks-NONMEM) (2020). scmplus user guide, PsN 5.7.2 (revised 2020-09-15). Perl-speaks-NONMEM (PsN) documentation. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/scmplus_userguide.pdf
+#'
+#' Koenker, Roger (1999). quantreg: Quantile Regression. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.quantreg
+#'
+#' Raue, Andreas; Schilling, Marcel; Bachmann, Julie; Matteson, Andrew; Schelke, Max; Kaschek, Daniel; Hug, Sabine; Kreutz, Clemens; Harms, Brian D.; Theis, Fabian J.; Klingmüller, Ursula; Timmer, Jens (2013). Lessons Learned from Quantitative Dynamical Modeling in Systems Biology. PLoS ONE 8(9):e74335. https://doi.org/10.1371/journal.pone.0074335
+#'
+#' Ravva, Patanjali; Karlsson, Mats O.; French, Jonathan L. (2014). A linearization approach for the model-based analysis of combined aggregate and individual patient data. Statistics in Medicine 33(9):1460-1476. https://doi.org/10.1002/sim.6045
+#'
+#' R Core Team (n.d.). Bandwidth Selectors for Kernel Density Estimation (stats::bandwidth help page, R-devel). R: A Language and Environment for Statistical Computing. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bandwidth.html
+#'
+#' Ribbing, Jakob; Nyberg, Joakim; Caster, Ola; Jonsson, E. Niclas (2007). The lasso—a novel method for predictive covariate model building in nonlinear mixed effects models. Journal of Pharmacokinetics and Pharmacodynamics 34(4):485-517. https://doi.org/10.1007/s10928-007-9057-1
+#'
+#' Ring, Wolfgang; Wirth, Benedikt (2012). Optimization Methods on Riemannian Manifolds and Their Application to Shape Space. SIAM Journal on Optimization 22(2):596-627. https://doi.org/10.1137/11082885X
+#'
+#' Roberts, Gareth O.; Rosenthal, Jeffrey S. (2009). Examples of Adaptive MCMC. Journal of Computational and Graphical Statistics 18(2):349-367. https://doi.org/10.1198/jcgs.2009.06134
+#'
+#' Rockafellar, R. Tyrrell; Uryasev, Stanislav (2000). Optimization of conditional value-at-risk. The Journal of Risk 2(3):21-41. https://doi.org/10.21314/jor.2000.038
+#'
+#' Savic, Radojka M.; Jonker, Daniël M.; Kerbusch, Thomas; Karlsson, Mats O. (2007). Implementation of a transit compartment model for describing drug absorption in pharmacokinetic studies. Journal of Pharmacokinetics and Pharmacodynamics 34(5):711-726. https://doi.org/10.1007/s10928-007-9066-0
+#'
+#' Savic, Radojka M.; Karlsson, Mats O. (2009). Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions. The AAPS Journal 11(3):558-569. https://doi.org/10.1208/s12248-009-9133-0
+#'
+#' Schuirmann, Donald J. (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15(6):657-680. https://doi.org/10.1007/bf01068419
+#'
+#' Schwarz, Gideon (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. https://doi.org/10.1214/aos/1176344136
+#'
+#' Shanno, D. F. (1970). Conditioning of quasi-Newton methods for function minimization. Mathematics of Computation 24(111):647-656. https://doi.org/10.1090/S0025-5718-1970-0274029-X
+#'
+#' Shun, Zhenming; McCullagh, Peter (1995). Laplace Approximation of High Dimensional Integrals. Journal of the Royal Statistical Society Series B: Statistical Methodology 57(4):749-760. https://doi.org/10.1111/j.2517-6161.1995.tb02060.x
+#'
+#' Stan Development Team (2026). Stan Reference Manual, version 2.40: MCMC Sampling. Stan documentation. https://mc-stan.org/docs/reference-manual/mcmc.html
+#'
+#' Stan Development Team (2026). posterior: Tools for Working with Posterior Distributions (R package reference: rhat, ess_bulk, ess_tail, mcse_sd, pareto_khat). mc-stan.org. https://mc-stan.org/posterior/reference/rhat.html
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Steimer, Jean-Louis; Mallet, Alain; Golmard, Jean-Louis; Boisvieux, Jean-François (1984). Alternative Approaches to Estimation of Population Pharmacokinetic Parameters: Comparison with the Nonlinear Mixed-Effect Model. Drug Metabolism Reviews 15(1-2):265-292. https://doi.org/10.3109/03602538409015066
+#'
+#' Strömberg, Eric A.; Nyberg, Joakim; Hooker, Andrew C. (2016). The effect of Fisher information matrix approximation methods in population optimal design calculations. Journal of Pharmacokinetics and Pharmacodynamics 43(6):609-619. https://doi.org/10.1007/s10928-016-9499-4
+#'
+#' Svensson, Robin J.; Jonsson, E. Niclas (2022). Efficient and relevant stepwise covariate model building for pharmacometrics. CPT: Pharmacometrics & Systems Pharmacology 11(9):1210-1222. https://doi.org/10.1002/psp4.12838
+#'
+#' Taubman, Sarah L; Robins, James M; Mittleman, Murray A; Hernán, Miguel A (2009). Intervening on risk factors for coronary heart disease: an application of the parametric g-formula. International Journal of Epidemiology 38(6):1599-1611. https://doi.org/10.1093/ije/dyp192
+#'
+#' Tibshirani, Robert (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58(1):267-288. https://doi.org/10.1111/j.2517-6161.1996.tb02080.x
+#'
+#' Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
+#'
+#' Tierney, Luke (1994). Markov Chains for Exploring Posterior Distributions. The Annals of Statistics 22(4):1701-1728. https://doi.org/10.1214/aos/1176325750
+#'
+#' Ueckert, Sebastian; Karlsson, Mats O.; Hooker, Andrew C. (2016). Accelerating Monte Carlo power studies through parametric power estimation. Journal of Pharmacokinetics and Pharmacodynamics 43(2):223-234. https://doi.org/10.1007/s10928-016-9468-y
+#'
+#' Vehtari, Aki; Gelman, Andrew; Simpson, Daniel; Carpenter, Bob; Bürkner, Paul-Christian (2021). Rank-Normalization, Folding, and Localization: An Improved Rˆ for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718. https://doi.org/10.1214/20-BA1221
+#'
+#' Vehtari, Aki; Simpson, Daniel; Gelman, Andrew; Yao, Yuling; Gabry, Jonah (2024). Pareto Smoothed Importance Sampling. Journal of Machine Learning Research 25:1-58. https://jmlr.org/papers/v25/19-556.html
+#'
+#' Vong, Camille; Bergstrand, Martin; Nyberg, Joakim; Karlsson, Mats O. (2012). Rapid Sample Size Calculations for a Defined Likelihood Ratio Test-Based Power in Mixed-Effects Models. The AAPS Journal 14(2):176-186. https://doi.org/10.1208/s12248-012-9327-8
+#'
+#' Vuong, Quang H. (1989). Likelihood Ratio Tests for Model Selection and Non-Nested Hypotheses. Econometrica 57(2):307-333. https://doi.org/10.2307/1912557
+#'
+#' Yamada, Walter M.; Neely, Michael N.; Bartroff, Jay; Bayard, David S.; Burke, James V.; van Guilder, Mike; Jelliffe, Roger W.; Kryshchenko, Alona; Leary, Robert; Tatarinova, Tatiana; Schumitzky, Alan (2021). An algorithm for nonparametric estimation of a multivariate mixing distribution with applications to population pharmacokinetics. Pharmaceutics 13(1):42. https://doi.org/10.3390/pharmaceutics13010042
+#'
+#' Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
+#'
+#' Yuan, Ming; Lin, Yi (2006). Model Selection and Estimation in Regression with Grouped Variables. Journal of the Royal Statistical Society Series B: Statistical Methodology 68(1):49-67. https://doi.org/10.1111/j.1467-9868.2005.00532.x
+#'
+#' Zhang, Liping; Beal, Stuart L.; Sheiner, Lewis B. (2003). Simultaneous vs. Sequential Analysis for Population PK/PD Data I: Best-Case Performance. Journal of Pharmacokinetics and Pharmacodynamics 30(6):387-404. https://doi.org/10.1023/B:JOPA.0000012998.04442.1f
+#'
+#' Zhang, Liping; Beal, Stuart L.; Sheiner, Lewis B. (2003). Simultaneous vs. Sequential Analysis for Population PK/PD Data II: Robustness of Methods. Journal of Pharmacokinetics and Pharmacodynamics 30(6):405-416. https://doi.org/10.1023/B:JOPA.0000012999.36063.4e
+#' @export
+mantra_references <- function(
+    query = NULL,
+    format = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("references",
+    list(
+    query = query,
+    format = format
+    ),
     solver = solver,
     solver_telemetry = solver_telemetry,
     progress = progress,
@@ -4434,11 +5406,11 @@ mantra_project_export_figure <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Prints one manifest by id or ref name. With `--payloads` the state of every payload it names is added
+#' Prints one manifest by id or ref name as a `mantra.project-show/v1alpha1` document: its kind, the id the argument resolved to and the manifest, one shape with or without `--payloads` (issue #430)
 #'
-#' @param id A string (positional). Required.
-#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
-#' @param payloads `TRUE` or `FALSE` (`--payloads`). CLI default `false`.
+#' @param id A string (positional). Required. A manifest id (`rev:...`, `an:...`, an attempt or run id, ...) or a ref name
+#' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required. The project directory
+#' @param payloads `TRUE` or `FALSE` (`--payloads`). CLI default `false`. Also give the state of every payload the manifest names (`present`, `missing`, `withheld`, ...); without it `payloads` is null
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -5215,6 +6187,14 @@ mantra_model_add_mixture <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_model_add_network`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"model add-network"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `glorot-uniform`: `glorot2010` (origin); `mantra_references("glorot-uniform")`.
+#' - `glorot-normal`: `glorot2010` (origin); `mantra_references("glorot-normal")`.
+#' @references
+#' Glorot, Xavier; Bengio, Yoshua (2010). Understanding the difficulty of training deep feedforward neural networks. Proceedings of the Thirteenth International Conference on Artificial Intelligence and Statistics (PMLR 9) 9:249-256. https://proceedings.mlr.press/v9/glorot10a.html
 #' @export
 mantra_model_add_network <- function(
     model,
@@ -5663,6 +6643,13 @@ mantra_model_add_structural <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_model_set_residual_error`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"model set-residual-error"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `censored-likelihood`: `beal2001` (pharmacometric introduction); `mantra_references("censored-likelihood")`.
+#' @references
+#' Beal, Stuart L. (2001). Ways to Fit a PK Model with Some Data Below the Quantification Limit. Journal of Pharmacokinetics and Pharmacodynamics 28(5):481-504. https://doi.org/10.1023/A:1012299115260
 #' @export
 mantra_model_set_residual_error <- function(
     model,
@@ -5803,6 +6790,15 @@ mantra_model_add_covariate_effect <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_model_add_covariate_term`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"model add-covariate-term"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `restricted-cubic-spline`: `durrleman1989` (advocacy), `hmiscrcs` (software precedent); `mantra_references("restricted-cubic-spline")`.
+#' @references
+#' Durrleman, Sylvain; Simon, Richard (1989). Flexible regression models with cubic splines. Statistics in Medicine 8(5):551-561. https://doi.org/10.1002/sim.4780080504
+#'
+#' Hmisc (R package) (n.d.). rcspline.eval: Restricted Cubic Spline Design Matrix (R package Hmisc 5.1-3). CRAN reference manual. https://search.r-project.org/CRAN/refmans/Hmisc/html/rcspline.eval.html
 #' @export
 mantra_model_add_covariate_term <- function(
     model,
@@ -6059,6 +7055,16 @@ mantra_model_remove_individual <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_model_add_component`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"model add-component"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `matrix-exponential`: `higham2005` (variant implemented); `mantra_references("matrix-exponential")`.
+#' - `transit-absorption`: `savic2007` (pharmacometric introduction); `mantra_references("transit-absorption")`.
+#' @references
+#' Higham, Nicholas J. (2005). The Scaling and Squaring Method for the Matrix Exponential Revisited. SIAM Journal on Matrix Analysis and Applications 26(4):1179-1193. https://doi.org/10.1137/04061101X
+#'
+#' Savic, Radojka M.; Jonker, Daniël M.; Kerbusch, Thomas; Karlsson, Mats O. (2007). Implementation of a transit compartment model for describing drug absorption in pharmacokinetic studies. Journal of Pharmacokinetics and Pharmacodynamics 34(5):711-726. https://doi.org/10.1007/s10928-007-9066-0
 #' @export
 mantra_model_add_component <- function(
     model,
@@ -6135,6 +7141,13 @@ mantra_model_add_component <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_model_add_endpoint`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"model add-endpoint"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `censored-likelihood`: `beal2001` (pharmacometric introduction); `mantra_references("censored-likelihood")`.
+#' @references
+#' Beal, Stuart L. (2001). Ways to Fit a PK Model with Some Data Below the Quantification Limit. Journal of Pharmacokinetics and Pharmacodynamics 28(5):481-504. https://doi.org/10.1023/A:1012299115260
 #' @export
 mantra_model_add_endpoint <- function(
     model,
@@ -7315,6 +8328,15 @@ mantra_model_rename <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_frem_construct`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"frem construct"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `frem`: `karlsson2012` (origin), `yngman2022` (variant implemented); `mantra_references("frem")`.
+#' @references
+#' Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
+#'
+#' Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
 #' @export
 mantra_frem_construct <- function(
     model,
@@ -7366,6 +8388,15 @@ mantra_frem_construct <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_frem_report`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"frem report"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `frem`: `karlsson2012` (origin), `yngman2022` (variant implemented); `mantra_references("frem")`.
+#' @references
+#' Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
+#'
+#' Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
 #' @export
 mantra_frem_report <- function(
     model,
@@ -7420,6 +8451,15 @@ mantra_frem_report <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_frem_simulate`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"frem simulate"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `frem`: `karlsson2012` (origin), `yngman2022` (variant implemented); `mantra_references("frem")`.
+#' @references
+#' Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
+#'
+#' Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
 #' @export
 mantra_frem_simulate <- function(
     model,
@@ -7470,6 +8510,15 @@ mantra_frem_simulate <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_frem_predict`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"frem predict"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `frem`: `karlsson2012` (origin), `yngman2022` (variant implemented); `mantra_references("frem")`.
+#' @references
+#' Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
+#'
+#' Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
 #' @export
 mantra_frem_predict <- function(
     model,
@@ -7509,19 +8558,19 @@ mantra_frem_predict <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required. The base fit: a fit result or a fit's run bundle, of `model`
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.postre-request/v1alpha1`. Reads `postre-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param parent A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--parent`). The bank an augmentation appends to
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -7529,6 +8578,22 @@ mantra_frem_predict <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_bank`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre bank"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_postre_bank <- function(
     model,
@@ -7635,19 +8700,19 @@ mantra_postre_surface <- function(
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param bank_output A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank-output`). Where the bank the selection ran on is written, when the request's `augmentation_loop` extends it (required then)
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
@@ -7657,6 +8722,22 @@ mantra_postre_surface <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_select`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre select"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_postre_select <- function(
     model,
@@ -7728,19 +8809,19 @@ mantra_postre_select <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). The bank. Without one, the commands that read only the candidate dictionary (`export`, `decide --posterior-sample`, `lasso --exact`, `stepwise --exact`) build the structure from the fit and the request alone, and say so in what they write
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
@@ -7751,6 +8832,32 @@ mantra_postre_select <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_stepwise`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre stepwise"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `scm`: `jonsson1998` (pharmacometric introduction), `psnscm2020` (software precedent); `mantra_references("scm")`.
+#' - `scm-plus`: `svensson2022` (variant implemented), `psnscmplus2020` (software precedent); `mantra_references("scm-plus")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Jonsson, E. Niclas; Karlsson, Mats O. (1998). Automated Covariate Model Building Within NONMEM. Pharmaceutical Research 15(9):1463-1468. https://doi.org/10.1023/a:1011970125687
+#'
+#' PsN (Perl-speaks-NONMEM) (2019). SCM user guide, PsN 5.7.2 (revised 2019-10-15). Perl-speaks-NONMEM (PsN) documentation. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/scm_userguide.pdf
+#'
+#' Svensson, Robin J.; Jonsson, E. Niclas (2022). Efficient and relevant stepwise covariate model building for pharmacometrics. CPT: Pharmacometrics & Systems Pharmacology 11(9):1210-1222. https://doi.org/10.1002/psp4.12838
+#'
+#' PsN (Perl-speaks-NONMEM) (2020). scmplus user guide, PsN 5.7.2 (revised 2020-09-15). Perl-speaks-NONMEM (PsN) documentation. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/scmplus_userguide.pdf
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_postre_stepwise <- function(
     model,
@@ -7822,19 +8929,19 @@ mantra_postre_stepwise <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). The bank. Without one, the commands that read only the candidate dictionary (`export`, `decide --posterior-sample`, `lasso --exact`, `stepwise --exact`) build the structure from the fit and the request alone, and say so in what they write
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
@@ -7845,6 +8952,38 @@ mantra_postre_stepwise <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_lasso`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre lasso"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `group-lasso`: `yuan2006` (variant implemented), `lee2014` (variant implemented); `mantra_references("group-lasso")`.
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `postre-lasso`: `tibshirani1996` (origin), `yuan2006` (variant implemented), `ribbing2007` (pharmacometric introduction); `mantra_references("postre-lasso")`.
+#' - `aalasso`: `haem2017` (variant implemented), `psnlasso` (software precedent); `mantra_references("aalasso")`.
+#' - `alasso`: `psnlasso` (software precedent); `mantra_references("alasso")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Yuan, Ming; Lin, Yi (2006). Model Selection and Estimation in Regression with Grouped Variables. Journal of the Royal Statistical Society Series B: Statistical Methodology 68(1):49-67. https://doi.org/10.1111/j.1467-9868.2005.00532.x
+#'
+#' Lee, Jason D.; Sun, Yuekai; Saunders, Michael A. (2014). Proximal Newton-Type Methods for Minimizing Composite Functions. SIAM Journal on Optimization 24(3):1420-1443. https://doi.org/10.1137/130921428
+#'
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Tibshirani, Robert (1996). Regression Shrinkage and Selection Via the Lasso. Journal of the Royal Statistical Society Series B: Statistical Methodology 58(1):267-288. https://doi.org/10.1111/j.2517-6161.1996.tb02080.x
+#'
+#' Ribbing, Jakob; Nyberg, Joakim; Caster, Ola; Jonsson, E. Niclas (2007). The lasso—a novel method for predictive covariate model building in nonlinear mixed effects models. Journal of Pharmacokinetics and Pharmacodynamics 34(4):485-517. https://doi.org/10.1007/s10928-007-9057-1
+#'
+#' Haem, Elham; Harling, Kajsa; Ayatollahi, Seyyed Mohammad Taghi; Zare, Najaf; Karlsson, Mats O. (2017). Adjusted adaptive Lasso for covariate model-building in nonlinear mixed-effect pharmacokinetic models. Journal of Pharmacokinetics and Pharmacodynamics 44(1):55-66. https://doi.org/10.1007/s10928-017-9504-6
+#'
+#' PsN (Perl-speaks-NONMEM) (n.d.). lasso user guide, PsN 5.7.2. Perl-speaks-NONMEM (PsN) documentation. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/lasso_userguide.pdf
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_postre_lasso <- function(
     model,
@@ -7917,19 +9056,19 @@ mantra_postre_lasso <- function(
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -7938,6 +9077,25 @@ mantra_postre_lasso <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_full_model`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre full-model"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `full-model`: `gastonguay2011` (advocacy); `mantra_references("full-model")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Gastonguay, Marc R. (2011). Full Covariate Models as an Alternative to Methods Relying on Statistical Significance for Inferences about Covariate Effects: A Review of Methodology and 42 Case Studies. PAGE 20 (2011) Abstr 2229. https://www.page-meeting.org/?abstract=2229
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_postre_full_model <- function(
     model,
@@ -8008,19 +9166,19 @@ mantra_postre_full_model <- function(
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -8029,6 +9187,27 @@ mantra_postre_full_model <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_frem`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre frem"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `frem`: `karlsson2012` (origin), `yngman2022` (variant implemented); `mantra_references("frem")`.
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
+#'
+#' Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
+#'
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_postre_frem <- function(
     model,
@@ -8098,19 +9277,19 @@ mantra_postre_frem <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). The bank. Without one, the commands that read only the candidate dictionary (`export`, `decide --posterior-sample`, `lasso --exact`, `stepwise --exact`) build the structure from the fit and the request alone, and say so in what they write
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
@@ -8121,6 +9300,30 @@ mantra_postre_frem <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_search`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre search"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `cossac`: `ayral2021` (origin), `monolix2024` (software precedent); `mantra_references("cossac")`.
+#' - `samba`: `prague2022` (origin); `mantra_references("samba")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Ayral, Géraldine; Si Abdallah, Jean‐François; Magnard, Claude; Chauvin, Jonathan (2021). A novel method based on unbiased correlations tests for covariate selection in nonlinear mixed effects models: The COSSAC approach. CPT: Pharmacometrics & Systems Pharmacology 10(4):318-329. https://doi.org/10.1002/psp4.12612
+#'
+#' MonolixSuite (2024). Automatic covariate model building (Monolix 2024R1 documentation). MonolixSuite Documentation. https://monolixsuite.slp-software.com/monolix/2024R1/automatic-covariate-model-building
+#'
+#' Prague, Mélanie; Lavielle, Marc (2022). SAMBA: A novel method for fast automatic model building in nonlinear mixed‐effects models. CPT: Pharmacometrics & Systems Pharmacology 11(2):161-172. https://doi.org/10.1002/psp4.12742
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_postre_search <- function(
     model,
@@ -8193,19 +9396,19 @@ mantra_postre_search <- function(
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -8214,6 +9417,51 @@ mantra_postre_search <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_projpred`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre projpred"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `nuts`: `hoffman2014` (origin), `hoffman2014` (variant implemented), `betancourt2017` (variant implemented), `betancourt2016` (variant implemented), `stan2026` (software precedent); `mantra_references("nuts")`.
+#' - `chain-diagnostics`: `vehtari2021` (variant implemented), `gelman1992` (origin), `geyer1992` (origin), `stanposterior2026` (software precedent); `mantra_references("chain-diagnostics")`.
+#' - `regularized-horseshoe`: `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
+#' - `bayesian-group-lasso`: `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
+#' - `projpred`: `piironen2020` (variant implemented); `mantra_references("projpred")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hoffman, Matthew D.; Gelman, Andrew (2014). The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo. Journal of Machine Learning Research 15:1593-1623. https://www.jmlr.org/papers/v15/hoffman14a.html
+#'
+#' Betancourt, Michael (2017). A Conceptual Introduction to Hamiltonian Monte Carlo. arXiv. https://arxiv.org/abs/1701.02434
+#'
+#' Betancourt, Michael (2016). Diagnosing Suboptimal Cotangent Disintegrations in Hamiltonian Monte Carlo. arXiv. https://arxiv.org/abs/1604.00695
+#'
+#' Stan Development Team (2026). Stan Reference Manual, version 2.40: MCMC Sampling. Stan documentation. https://mc-stan.org/docs/reference-manual/mcmc.html
+#'
+#' Vehtari, Aki; Gelman, Andrew; Simpson, Daniel; Carpenter, Bob; Bürkner, Paul-Christian (2021). Rank-Normalization, Folding, and Localization: An Improved Rˆ for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718. https://doi.org/10.1214/20-BA1221
+#'
+#' Gelman, Andrew; Rubin, Donald B. (1992). Inference from Iterative Simulation Using Multiple Sequences. Statistical Science 7(4):457-472. https://doi.org/10.1214/ss/1177011136
+#'
+#' Geyer, Charles J. (1992). Practical Markov Chain Monte Carlo. Statistical Science 7(4):473-483. https://doi.org/10.1214/ss/1177011137
+#'
+#' Stan Development Team (2026). posterior: Tools for Working with Posterior Distributions (R package reference: rhat, ess_bulk, ess_tail, mcse_sd, pareto_khat). mc-stan.org. https://mc-stan.org/posterior/reference/rhat.html
+#'
+#' Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
+#'
+#' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+#'
+#' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
+#'
+#' Piironen, Juho; Paasiniemi, Markus; Vehtari, Aki (2020). Projective inference in high-dimensional problems: Prediction and feature selection. Electronic Journal of Statistics 14(1):2155-2197. https://doi.org/10.1214/20-EJS1711
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_postre_projpred <- function(
     model,
@@ -8284,25 +9532,44 @@ mantra_postre_projpred <- function(
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_library`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre library"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `stlsq`: `brunton2016` (origin); `mantra_references("stlsq")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Brunton, Steven L.; Proctor, Joshua L.; Kutz, J. Nathan (2016). Discovering governing equations from data by sparse identification of nonlinear dynamical systems. Proceedings of the National Academy of Sciences 113(15):3932-3937. https://doi.org/10.1073/pnas.1517384113
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_postre_library <- function(
     model,
@@ -8370,25 +9637,41 @@ mantra_postre_library <- function(
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
 #' @param selection A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--selection`). Required.
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_refit`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre refit"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_postre_refit <- function(
     model,
@@ -8468,6 +9751,18 @@ mantra_postre_refit <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_export`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre export"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `regularized-horseshoe`: `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
+#' - `bayesian-group-lasso`: `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
+#' @references
+#' Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
+#'
+#' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+#'
+#' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
 #' @export
 mantra_postre_export <- function(
     model,
@@ -8528,6 +9823,13 @@ mantra_postre_export <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_postre_decide`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"postre decide"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `postre-decide`: `pourzanjani2026` (variant implemented); `mantra_references("postre-decide")`.
+#' @references
+#' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
 #' @export
 mantra_postre_decide <- function(
     model,
@@ -8658,19 +9960,19 @@ mantra_propose_effect_folds <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.effect-sample-request/v1alpha1`. Reads `effect-sample-request` (`mantra_document_show()`).
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required. The teacher's fit on every subject: a fit result or a fit's run bundle, of `model`
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param fold_fits A string (several allowed) (`--fold-fit`). `K=PATH`: the fit of `model` on fold K's training events. Repeat per fold; a fold without one has no teacher, and its rows say so
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -8678,6 +9980,22 @@ mantra_propose_effect_folds <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_propose_effect_sample`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"propose-effect sample"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_propose_effect_sample <- function(
     model,
@@ -8748,6 +10066,13 @@ mantra_propose_effect_sample <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_propose_effect_propose`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"propose-effect propose"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `stlsq`: `brunton2016` (origin); `mantra_references("stlsq")`.
+#' @references
+#' Brunton, Steven L.; Proctor, Joshua L.; Kutz, J. Nathan (2016). Discovering governing equations from data by sparse identification of nonlinear dynamical systems. Proceedings of the National Academy of Sciences 113(15):3932-3937. https://doi.org/10.1073/pnas.1517384113
 #' @export
 mantra_propose_effect_propose <- function(
     samples,
@@ -8836,19 +10161,19 @@ mantra_propose_effect_lower <- function(
 #' @param proposal A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.effect-refit-request/v1alpha1`. Reads `effect-refit-request` (`mantra_document_show()`).
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required.
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param fold_fits A string (several allowed) (`--fold-fit`). `K=PATH`: the teacher's fit on fold K's training events, read by the `teacher` comparator's held-out score
 #' @param models A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--models`). Where each entry's model package and fit result are written
 #' @param output A path the command writes (`--output`).
@@ -8857,6 +10182,22 @@ mantra_propose_effect_lower <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_propose_effect_refit`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"propose-effect refit"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_propose_effect_refit <- function(
     model,
@@ -8926,25 +10267,41 @@ mantra_propose_effect_refit <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: each arm a subject with `aggregate_observation` records and a declared sample size, each individual a subject with ordinary observations. Reads `events` (`mantra_document_show()`).
 #' @param population A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population`). Required. The `mantra.population-description/v1alpha1`: each arm's covariate law. Reads `population-description` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.aggregation-request/v1alpha1`: the method, its budget and the rules. Reads `aggregation-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_aggregate_check`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"aggregate check"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_aggregate_check <- function(
     model,
@@ -9008,25 +10365,44 @@ mantra_aggregate_check <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: each arm a subject with `aggregate_observation` records and a declared sample size, each individual a subject with ordinary observations. Reads `events` (`mantra_document_show()`).
 #' @param population A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population`). Required. The `mantra.population-description/v1alpha1`: each arm's covariate law. Reads `population-description` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.aggregation-request/v1alpha1`: the method, its budget and the rules. Reads `aggregation-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_aggregate_moments`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"aggregate moments"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `aggregate-moments`: `ravva2014` (pharmacometric introduction); `mantra_references("aggregate-moments")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Ravva, Patanjali; Karlsson, Mats O.; French, Jonathan L. (2014). A linearization approach for the model-based analysis of combined aggregate and individual patient data. Statistics in Medicine 33(9):1460-1476. https://doi.org/10.1002/sim.6045
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_aggregate_moments <- function(
     model,
@@ -9090,25 +10466,44 @@ mantra_aggregate_moments <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: each arm a subject with `aggregate_observation` records and a declared sample size, each individual a subject with ordinary observations. Reads `events` (`mantra_document_show()`).
 #' @param population A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population`). Required. The `mantra.population-description/v1alpha1`: each arm's covariate law. Reads `population-description` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.aggregation-request/v1alpha1`: the method, its budget and the rules. Reads `aggregation-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_aggregate_evaluate`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"aggregate evaluate"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `aggregate-moments`: `ravva2014` (pharmacometric introduction); `mantra_references("aggregate-moments")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Ravva, Patanjali; Karlsson, Mats O.; French, Jonathan L. (2014). A linearization approach for the model-based analysis of combined aggregate and individual patient data. Statistics in Medicine 33(9):1460-1476. https://doi.org/10.1002/sim.6045
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_aggregate_evaluate <- function(
     model,
@@ -9172,25 +10567,44 @@ mantra_aggregate_evaluate <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: each arm a subject with `aggregate_observation` records and a declared sample size, each individual a subject with ordinary observations. Reads `events` (`mantra_document_show()`).
 #' @param population A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population`). Required. The `mantra.population-description/v1alpha1`: each arm's covariate law. Reads `population-description` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.aggregation-request/v1alpha1`: the method, its budget and the rules. Reads `aggregation-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_aggregate_fit`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"aggregate fit"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `aggregate-moments`: `ravva2014` (pharmacometric introduction); `mantra_references("aggregate-moments")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Ravva, Patanjali; Karlsson, Mats O.; French, Jonathan L. (2014). A linearization approach for the model-based analysis of combined aggregate and individual patient data. Statistics in Medicine 33(9):1460-1476. https://doi.org/10.1002/sim.6045
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_aggregate_fit <- function(
     model,
@@ -9254,19 +10668,19 @@ mantra_aggregate_fit <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: each arm a subject with `aggregate_observation` records and a declared sample size, each individual a subject with ordinary observations. Reads `events` (`mantra_document_show()`).
 #' @param population A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population`). Required. The `mantra.population-description/v1alpha1`: each arm's covariate law. Reads `population-description` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.aggregation-request/v1alpha1`: the method, its budget and the rules. Reads `aggregation-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param replicate A whole number (`--replicate`). CLI default `0`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -9274,6 +10688,22 @@ mantra_aggregate_fit <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_aggregate_simulate`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"aggregate simulate"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_aggregate_simulate <- function(
     model,
@@ -9380,19 +10810,19 @@ mantra_qsp_compile <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package: `mantra.model-package/v1alpha5` with no random effect. Reads `model-package` (`mantra_document_show()`).
 #' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`. Reads `qsp-protocol` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param grid A whole number (`--grid`). Add this many evenly spaced times, from each experiment's state start to its last declared output time, to every requested output
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). A `mantra.qsp-fit-result/v1alpha1` of this model, protocol, measurements and request
 #' @param measurements A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--measurements`). The `mantra.qsp-measurements/v1alpha1` the fit read. Reads `qsp-measurements` (`mantra_document_show()`).
@@ -9406,6 +10836,22 @@ mantra_qsp_compile <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_qsp_simulate`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"qsp simulate"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_qsp_simulate <- function(
     model,
@@ -9479,25 +10925,51 @@ mantra_qsp_simulate <- function(
 #' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`. Reads `qsp-protocol` (`mantra_document_show()`).
 #' @param measurements A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-measurements/v1alpha1` taken under the protocol. Reads `qsp-measurements` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-calibration-request/v1alpha1`. Reads `qsp-calibration-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_qsp_fit`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"qsp fit"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `coleman-li-trust-region`: `coleman1996` (origin), `frohlich2022` (software precedent), `fides2026` (software precedent); `mantra_references("coleman-li-trust-region")`.
+#' - `deterministic-mechanistic-likelihood`: `raue2013` (advocacy); `mantra_references("deterministic-mechanistic-likelihood")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Coleman, Thomas F.; Li, Yuying (1996). An Interior Trust Region Approach for Nonlinear Minimization Subject to Bounds. SIAM Journal on Optimization 6(2):418-445. https://doi.org/10.1137/0806023
+#'
+#' Fröhlich, Fabian; Sorger, Peter K. (2022). Fides: Reliable trust-region optimization for parameter estimation of ordinary differential equation models. PLOS Computational Biology 18(7):e1010322. https://doi.org/10.1371/journal.pcbi.1010322
+#'
+#' The fides developers (2026). fides: python-based Trust Region Optimization toolbox, version 0.8.2. https://github.com/fides-dev/fides/tree/0.8.2
+#'
+#' Raue, Andreas; Schilling, Marcel; Bachmann, Julie; Matteson, Andrew; Schelke, Max; Kaschek, Daniel; Hug, Sabine; Kreutz, Clemens; Harms, Brian D.; Theis, Fabian J.; Klingmüller, Ursula; Timmer, Jens (2013). Lessons Learned from Quantitative Dynamical Modeling in Systems Biology. PLoS ONE 8(9):e74335. https://doi.org/10.1371/journal.pone.0074335
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_qsp_fit <- function(
     model,
@@ -9562,19 +11034,19 @@ mantra_qsp_fit <- function(
 #' @param measurements A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-measurements/v1alpha1` taken under the protocol. Reads `qsp-measurements` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-calibration-request/v1alpha1`. Reads `qsp-calibration-request` (`mantra_document_show()`).
 #' @param exploration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.surface-exploration-request/v1alpha1`: axes, nuisance treatment, design and summaries; anchored at `model` (the package's values) or `fit_report` (`--fit`). Reads `surface-exploration-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). A `mantra.qsp-fit-result/v1alpha1` of the same inputs and objective to anchor at
 #' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). Where to write the points (NDJSON, one `mantra.surface-exploration-point/v1alpha1` per line after its header)
 #' @param output A path the command writes (`--output`).
@@ -9583,6 +11055,25 @@ mantra_qsp_fit <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_qsp_profile`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"qsp profile"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `deterministic-mechanistic-likelihood`: `raue2013` (advocacy); `mantra_references("deterministic-mechanistic-likelihood")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Raue, Andreas; Schilling, Marcel; Bachmann, Julie; Matteson, Andrew; Schelke, Max; Kaschek, Daniel; Hug, Sabine; Kreutz, Clemens; Harms, Brian D.; Theis, Fabian J.; Klingmüller, Ursula; Timmer, Jens (2013). Lessons Learned from Quantitative Dynamical Modeling in Systems Biology. PLoS ONE 8(9):e74335. https://doi.org/10.1371/journal.pone.0074335
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_qsp_profile <- function(
     model,
@@ -9652,25 +11143,41 @@ mantra_qsp_profile <- function(
 #' @param model_b A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Model B's package. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_discriminate_check`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"discriminate check"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_discriminate_check <- function(
     model_a,
@@ -9734,19 +11241,19 @@ mantra_discriminate_check <- function(
 #' @param model_b A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Model B's package. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param calibration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--calibration`). A study report of the same request, for the empirical thresholds
 #' @param design A string (`--design`). The design of the calibrating report whose thresholds apply
@@ -9755,6 +11262,28 @@ mantra_discriminate_check <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_discriminate_apply`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"discriminate apply"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `vuong`: `vuong1989` (origin); `mantra_references("vuong")`.
+#' - `bic`: `schwarz1978` (origin); `mantra_references("bic")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Vuong, Quang H. (1989). Likelihood Ratio Tests for Model Selection and Non-Nested Hypotheses. Econometrica 57(2):307-333. https://doi.org/10.2307/1912557
+#'
+#' Schwarz, Gideon (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. https://doi.org/10.1214/aos/1176344136
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_discriminate_apply <- function(
     model_a,
@@ -9822,19 +11351,19 @@ mantra_discriminate_apply <- function(
 #' @param model_b A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Model B's package. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param checkpoint A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--checkpoint`). An append-only NDJSON of every replicate's outcome: a run given an existing one reads the outcomes it holds instead of recomputing them and reports exactly what a fresh run would. It holds the fits and their evidence, so a request that changes only the statistic, the rule, the gates or the replicate counts reads the same file without refitting; a checkpoint of other models, events, fit specifications, scenarios, designs or seed is refused
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -9842,6 +11371,28 @@ mantra_discriminate_apply <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_discriminate_study`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"discriminate study"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `vuong`: `vuong1989` (origin); `mantra_references("vuong")`.
+#' - `bic`: `schwarz1978` (origin); `mantra_references("bic")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Vuong, Quang H. (1989). Likelihood Ratio Tests for Model Selection and Non-Nested Hypotheses. Econometrica 57(2):307-333. https://doi.org/10.2307/1912557
+#'
+#' Schwarz, Gideon (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. https://doi.org/10.1214/aos/1176344136
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_discriminate_study <- function(
     model_a,
@@ -9907,19 +11458,19 @@ mantra_discriminate_study <- function(
 #' @param model_b A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Model B's package. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param calibration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--calibration`). A study report of the same request, for the empirical thresholds
 #' @param design A string (`--design`). The design of the calibrating report whose thresholds apply
@@ -9928,6 +11479,25 @@ mantra_discriminate_study <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_discriminate_mapped`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"discriminate mapped"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `discriminate-mapped`: `vong2012` (origin); `mantra_references("discriminate-mapped")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Vong, Camille; Bergstrand, Martin; Nyberg, Joakim; Karlsson, Mats O. (2012). Rapid Sample Size Calculations for a Defined Likelihood Ratio Test-Based Power in Mixed-Effects Models. The AAPS Journal 14(2):176-186. https://doi.org/10.1208/s12248-012-9327-8
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_discriminate_mapped <- function(
     model_a,
@@ -9995,19 +11565,19 @@ mantra_discriminate_mapped <- function(
 #' @param model_b A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Model B's package. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param checkpoint A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--checkpoint`).
 #' @param calibration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--calibration`). A study report of the same request, for an empirical threshold
@@ -10017,6 +11587,25 @@ mantra_discriminate_mapped <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_discriminate_parametric`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"discriminate parametric"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `discriminate-parametric`: `ueckert2016` (origin); `mantra_references("discriminate-parametric")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Ueckert, Sebastian; Karlsson, Mats O.; Hooker, Andrew C. (2016). Accelerating Monte Carlo power studies through parametric power estimation. Journal of Pharmacokinetics and Pharmacodynamics 43(2):223-234. https://doi.org/10.1007/s10928-016-9468-y
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_discriminate_parametric <- function(
     model_a,
@@ -10086,25 +11675,41 @@ mantra_discriminate_parametric <- function(
 #' @param model_b A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Model B's package. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
-#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
-#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
-#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`.
-#' @param threads A whole number (`--threads`).
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
-#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
-#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
-#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_discriminate_geometry`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"discriminate geometry"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #' @export
 mantra_discriminate_geometry <- function(
     model_a,
@@ -10173,6 +11778,29 @@ mantra_discriminate_geometry <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_prior_check`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"prior check"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `population-prior`: `gisleskog2002` (pharmacometric introduction), `nmhelpnwpri` (software precedent), `bauer2022` (software precedent), `johnston2024` (advocacy), `gelman2006` (advocacy); `mantra_references("population-prior")`.
+#' - `regularized-horseshoe`: `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
+#' - `bayesian-group-lasso`: `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
+#' @references
+#' Gisleskog, Per O.; Karlsson, Mats O.; Beal, Stuart L. (2002). Use of Prior Information to Stabilize a Population Data Analysis. Journal of Pharmacokinetics and Pharmacodynamics 29(5-6):473-505. https://doi.org/10.1023/a:1022972420004
+#'
+#' ICON plc (n.d.). NONMEM help: NWPRI. NONMEM online help (third-party mirror). https://nmhelp.tingjieguo.com/nwpri
+#'
+#' Bauer, Robert J. (2022). NONMEM Users Guide: Introduction to NONMEM 7.5.1. ICON plc. https://nmhelp.tingjieguo.com/guides/intro7.pdf
+#'
+#' Johnston, Curtis K.; Waterhouse, Timothy; Wiens, Matthew; Mondick, John; French, Jonathan; Gillespie, William R. (2024). Bayesian estimation in NONMEM. CPT: Pharmacometrics & Systems Pharmacology 13(2):192-207. https://doi.org/10.1002/psp4.13088
+#'
+#' Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
+#'
+#' Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
+#'
+#' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+#'
+#' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
 #' @export
 mantra_prior_check <- function(
     model,
@@ -10217,6 +11845,29 @@ mantra_prior_check <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_prior_predictive`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"prior predictive"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `population-prior`: `gisleskog2002` (pharmacometric introduction), `nmhelpnwpri` (software precedent), `bauer2022` (software precedent), `johnston2024` (advocacy), `gelman2006` (advocacy); `mantra_references("population-prior")`.
+#' - `regularized-horseshoe`: `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
+#' - `bayesian-group-lasso`: `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
+#' @references
+#' Gisleskog, Per O.; Karlsson, Mats O.; Beal, Stuart L. (2002). Use of Prior Information to Stabilize a Population Data Analysis. Journal of Pharmacokinetics and Pharmacodynamics 29(5-6):473-505. https://doi.org/10.1023/a:1022972420004
+#'
+#' ICON plc (n.d.). NONMEM help: NWPRI. NONMEM online help (third-party mirror). https://nmhelp.tingjieguo.com/nwpri
+#'
+#' Bauer, Robert J. (2022). NONMEM Users Guide: Introduction to NONMEM 7.5.1. ICON plc. https://nmhelp.tingjieguo.com/guides/intro7.pdf
+#'
+#' Johnston, Curtis K.; Waterhouse, Timothy; Wiens, Matthew; Mondick, John; French, Jonathan; Gillespie, William R. (2024). Bayesian estimation in NONMEM. CPT: Pharmacometrics & Systems Pharmacology 13(2):192-207. https://doi.org/10.1002/psp4.13088
+#'
+#' Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
+#'
+#' Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
+#'
+#' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+#'
+#' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
 #' @export
 mantra_prior_predictive <- function(
     model,
@@ -10276,6 +11927,21 @@ mantra_prior_predictive <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_prior_from_fit`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"prior from-fit"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `population-prior`: `gisleskog2002` (pharmacometric introduction), `nmhelpnwpri` (software precedent), `bauer2022` (software precedent), `johnston2024` (advocacy), `gelman2006` (advocacy); `mantra_references("population-prior")`.
+#' @references
+#' Gisleskog, Per O.; Karlsson, Mats O.; Beal, Stuart L. (2002). Use of Prior Information to Stabilize a Population Data Analysis. Journal of Pharmacokinetics and Pharmacodynamics 29(5-6):473-505. https://doi.org/10.1023/a:1022972420004
+#'
+#' ICON plc (n.d.). NONMEM help: NWPRI. NONMEM online help (third-party mirror). https://nmhelp.tingjieguo.com/nwpri
+#'
+#' Bauer, Robert J. (2022). NONMEM Users Guide: Introduction to NONMEM 7.5.1. ICON plc. https://nmhelp.tingjieguo.com/guides/intro7.pdf
+#'
+#' Johnston, Curtis K.; Waterhouse, Timothy; Wiens, Matthew; Mondick, John; French, Jonathan; Gillespie, William R. (2024). Bayesian estimation in NONMEM. CPT: Pharmacometrics & Systems Pharmacology 13(2):192-207. https://doi.org/10.1002/psp4.13088
+#'
+#' Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
 #' @export
 mantra_prior_from_fit <- function(
     bundle = NULL,
@@ -11226,6 +12892,15 @@ mantra_plot_observations <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_plot_residuals`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"plot residuals"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `npde`: `brendel2006` (origin), `comets2008` (variant implemented); `mantra_references("npde")`.
+#' @references
+#' Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
+#'
+#' Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
 #' @export
 mantra_plot_residuals <- function(
     source,
@@ -11275,6 +12950,13 @@ mantra_plot_residuals <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_plot_random_effects`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"plot random-effects"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `shrinkage`: `savic2009` (origin); `mantra_references("shrinkage")`.
+#' @references
+#' Savic, Radojka M.; Karlsson, Mats O. (2009). Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions. The AAPS Journal 11(3):558-569. https://doi.org/10.1208/s12248-009-9133-0
 #' @export
 mantra_plot_random_effects <- function(
     source,
@@ -11323,6 +13005,13 @@ mantra_plot_random_effects <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_plot_shrinkage`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"plot shrinkage"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `shrinkage`: `savic2009` (origin); `mantra_references("shrinkage")`.
+#' @references
+#' Savic, Radojka M.; Karlsson, Mats O. (2009). Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions. The AAPS Journal 11(3):558-569. https://doi.org/10.1208/s12248-009-9133-0
 #' @export
 mantra_plot_shrinkage <- function(
     source,
@@ -11436,6 +13125,15 @@ mantra_plot_trace <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_plot_residual_histogram`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"plot residual-histogram"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `npde`: `brendel2006` (origin), `comets2008` (variant implemented); `mantra_references("npde")`.
+#' @references
+#' Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
+#'
+#' Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
 #' @export
 mantra_plot_residual_histogram <- function(
     source,
@@ -11476,6 +13174,15 @@ mantra_plot_residual_histogram <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_plot_residual_qq`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"plot residual-qq"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `npde`: `brendel2006` (origin), `comets2008` (variant implemented); `mantra_references("npde")`.
+#' @references
+#' Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
+#'
+#' Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
 #' @export
 mantra_plot_residual_qq <- function(
     source,
@@ -11571,6 +13278,13 @@ mantra_plot_forest <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_plot_exposure_forest`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"plot exposure-forest"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `sample-quantiles`: `hyndman1996` (origin), `hyndman1996` (variant implemented), `hyndman1996` (advocacy); `mantra_references("sample-quantiles")`.
+#' @references
+#' Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. The American Statistician 50(4):361-365. https://doi.org/10.1080/00031305.1996.10473566
 #' @export
 mantra_plot_exposure_forest <- function(
     sources,
@@ -12431,6 +14145,13 @@ mantra_plot_trajectories <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_plot_envelope`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"plot envelope"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `sample-quantiles`: `hyndman1996` (origin), `hyndman1996` (variant implemented), `hyndman1996` (advocacy); `mantra_references("sample-quantiles")`.
+#' @references
+#' Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. The American Statistician 50(4):361-365. https://doi.org/10.1080/00031305.1996.10473566
 #' @export
 mantra_plot_envelope <- function(
     source,
@@ -12551,6 +14272,18 @@ mantra_plot_ridgeline <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_plot_vpc`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"plot vpc"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `vpc`: `holford2005` (pharmacometric introduction), `karlsson2008` (advocacy), `karlsson2008` (variant implemented); `mantra_references("vpc")`.
+#' - `categorical-vpc`: `tidyvpc` (software precedent); `mantra_references("categorical-vpc")`.
+#' @references
+#' Holford, Nick (2005). The Visual Predictive Check – Superiority to Standard Diagnostic (Rorschach) Plots. PAGE 14 (2005) Abstr 738. https://www.page-meeting.org/?abstract=738
+#'
+#' Karlsson, Mats O.; Holford, Nick (2008). A Tutorial on Visual Predictive Checks. PAGE 17 (2008) Abstr 1434. https://www.page-meeting.org/?abstract=1434
+#'
+#' Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
 #' @export
 mantra_plot_vpc <- function(
     source,
@@ -12604,6 +14337,15 @@ mantra_plot_vpc <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_plot_nca_check`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"plot nca-check"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `nca-check`: `pknca` (software precedent), `opnca` (software precedent); `mantra_references("nca-check")`.
+#' @references
+#' Denney, Bill; Buckeridge, Clare; Rodriguez, Gerardo Jose (2015). PKNCA: Perform Pharmacokinetic Non-Compartmental Analysis. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.pknca
+#'
+#' Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
 #' @export
 mantra_plot_nca_check <- function(
     source,
@@ -12918,7 +14660,7 @@ mantra_job_list <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Reports one job: its records, the state they imply, what the feed last said, and any record that did not parse. Always succeeds; the state is in the report
+#' Reports one job: its records, the state they imply, what the feed last said, and any record that did not parse. Succeeds for every job that exists, whatever its state: the state is in the report. A job that does not exist is an error (issue #430)
 #'
 #' @param job A string (positional). Required. A job id under the root, or a path to a job directory
 #' @param jobs_root A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--jobs-root`).

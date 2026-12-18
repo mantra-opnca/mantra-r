@@ -6,7 +6,7 @@
 #' The `mantra` CLI's global `--generic-ode-*` flags, for the `solver` argument of every
 #' command function. An argument left `NULL` keeps the CLI's default.
 #'
-#' @param generic_ode_solver_value_only A string (`--generic-ode-solver-value-only`). Override the `generic_ode` solver method for value-only solves (issue #137): `bdf` (default), `auto` (`tsit45`, falling back to `bdf` on a stiffness failure; issue #251), `tsit45`, `esdirk34`, `rodas4`, or `rodas4_jet` (not at value-only). Omitting a `--generic-ode-solver-*` flag keeps that order's default: `bdf`, except `auto` at second order
+#' @param generic_ode_solver_value_only A string (`--generic-ode-solver-value-only`). Override the `generic_ode` solver method for value-only solves (issue #137): `bdf` (default), `auto` (`tsit45`, falling back to `bdf` on a stiffness failure; issue #251), `tsit45`, `esdirk34`, `rodas4`, `rodas4_jet` (not at value-only) or `tsit45_jet` (issue #434: `tsit45` on the physical-width jets, every step decided by the state's value alone, so every order takes the same steps; not on the matrix-free directional path). Omitting a `--generic-ode-solver-*` flag keeps that order's default: `bdf`, except `auto` at second order
 #' @param generic_ode_solver_first_order A string (`--generic-ode-solver-first-order`). Override the `generic_ode` solver method for first-order (native sensitivity) solves. See `--generic-ode-solver-value-only`
 #' @param generic_ode_solver_second_order A string (`--generic-ode-solver-second-order`). Override the `generic_ode` solver method for eta-only/joint second-order augmented solves. See `--generic-ode-solver-value-only`
 #' @param generic_ode_solver_higher_order A string (`--generic-ode-solver-higher-order`). Override the `generic_ode` solver method for joint third-/fourth-order augmented solves. See `--generic-ode-solver-value-only`
@@ -862,7 +862,7 @@ mantra_design_sampling <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.mie-bioequivalence-design-request/v1alpha1`. Reads `mie-bioequivalence-design-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -870,6 +870,7 @@ mantra_design_sampling <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -894,6 +895,7 @@ mantra_design_mie_be <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -916,6 +918,7 @@ mantra_design_mie_be <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -1612,7 +1615,7 @@ mantra_identifiability <- function(
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.causal-er-request/v1alpha1`. Reads `causal-er-request` (`mantra_document_show()`).
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required. The popPK fit: a fit result (`estimates.json`) or a fit's run bundle, of `model`
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -1620,6 +1623,7 @@ mantra_identifiability <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -1644,6 +1648,7 @@ mantra_causal_er <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -1666,6 +1671,7 @@ mantra_causal_er <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -1692,7 +1698,7 @@ mantra_causal_er <- function(
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required. The fit: a fit result (`estimates.json`) or a fit's run bundle, of `model`
 #' @param scenario A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--scenario`). Required. The counterfactual template: the events of one or more single-period virtual subjects carrying the formulation, period and sequence records the analysis sets. Reads `events` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -1700,6 +1706,7 @@ mantra_causal_er <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -1727,6 +1734,7 @@ mantra_mie_be <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -1752,6 +1760,7 @@ mantra_mie_be <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -1779,7 +1788,7 @@ mantra_mie_be <- function(
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.fit-benchmark-request/v1alpha1` document. Reads `fit-benchmark-request` (`mantra_document_show()`).
 #' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -1787,6 +1796,7 @@ mantra_mie_be <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -1813,6 +1823,7 @@ mantra_benchmark_fit <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -1837,6 +1848,7 @@ mantra_benchmark_fit <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -2009,7 +2021,7 @@ mantra_sir <- function(
 #' @param saddle_max_trials A whole number (`--saddle-max-trials`). Trial radii per escape attempt, each refusal quartering the radius (default 8)
 #' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`, `gage`, `cma-es`, `multistart`, `full-fisher-rao-trust-region`, `iterative-two-stage`, `saem`, `importance-sampling`, `importance-em`, `nuts`, `metropolis-gibbs`, `npag`, `group-lasso`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (`mantra optimizers`, `latent_structures`; issue #314); any other is refused by name. See `validation/structured_optimizers/README.md`
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -2017,6 +2029,7 @@ mantra_sir <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -2103,6 +2116,7 @@ mantra_fit <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -2187,6 +2201,7 @@ mantra_fit <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -2248,7 +2263,7 @@ mantra_fit <- function(
 #' @param resume A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--resume`). A directory for the checkpoints of a stage that writes them (`importance-em`; issue #304), kept under the hash of the analysis's inputs: the model package, the bound data, the configuration or pipeline request, the held parameters and the runtime policy but its thread count. A rerun of the same analysis with the same directory resumes where the last one stopped, at any thread count, and gives the same result bytes; a pipeline reads a finished stage back whole. Another analysis keeps its own checkpoints there. A fit whose optimizer writes no checkpoints is refused
 #' @param checkpoint_every A whole number (`--checkpoint-every`). CLI default `100`. A posterior sampler's checkpoint interval, in transitions. An EM stage writes one after every iterate
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -2256,6 +2271,7 @@ mantra_fit <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -2287,6 +2303,7 @@ mantra_fit_pipeline <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -2316,6 +2333,7 @@ mantra_fit_pipeline <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -2346,7 +2364,7 @@ mantra_fit_pipeline <- function(
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `screening-request` (`mantra_document_show()`).
 #' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Enumerate, compile and estimate the resources of every candidate; fit nothing
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -2354,6 +2372,7 @@ mantra_fit_pipeline <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -2382,6 +2401,7 @@ mantra_screen_models <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -2408,6 +2428,7 @@ mantra_screen_models <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -2437,7 +2458,7 @@ mantra_screen_models <- function(
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required. The fitted null: the result of `mantra fit` on a plan of any latent structure (a single-level one under `LaplaceContinuous` or `AdaptiveGaussHermiteContinuous`), read by its `latent_structure` tag. Every candidate is scored at it, under its own objective
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `covariate-screening-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -2445,6 +2466,7 @@ mantra_screen_models <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -2471,6 +2493,7 @@ mantra_screen_covariates <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -2495,6 +2518,7 @@ mantra_screen_covariates <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -2522,7 +2546,7 @@ mantra_screen_covariates <- function(
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required. The base fit: the result of `mantra fit` on the single-level model, converged
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `covariate-search-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -2530,6 +2554,7 @@ mantra_screen_covariates <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -2556,6 +2581,7 @@ mantra_search_covariates <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -2580,6 +2606,7 @@ mantra_search_covariates <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -2681,7 +2708,7 @@ mantra_objective_decomposition <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The held-out subjects' events. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.held-out-density-request/v1alpha1`. Reads `held-out-density-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -2689,6 +2716,7 @@ mantra_objective_decomposition <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -2714,6 +2742,7 @@ mantra_held_out_density <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -2737,6 +2766,7 @@ mantra_held_out_density <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -7480,7 +7510,7 @@ mantra_frem_predict <- function(
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required. The base fit: a fit result or a fit's run bundle, of `model`
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.postre-request/v1alpha1`. Reads `postre-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -7488,6 +7518,7 @@ mantra_frem_predict <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -7513,6 +7544,7 @@ mantra_postre_bank <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -7536,6 +7568,7 @@ mantra_postre_bank <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -7603,7 +7636,7 @@ mantra_postre_surface <- function(
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -7611,6 +7644,7 @@ mantra_postre_surface <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -7639,6 +7673,7 @@ mantra_postre_select <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -7665,6 +7700,7 @@ mantra_postre_select <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -7693,7 +7729,7 @@ mantra_postre_select <- function(
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -7701,6 +7737,7 @@ mantra_postre_select <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -7729,6 +7766,7 @@ mantra_postre_stepwise <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -7755,6 +7793,7 @@ mantra_postre_stepwise <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -7784,7 +7823,7 @@ mantra_postre_stepwise <- function(
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -7792,6 +7831,7 @@ mantra_postre_stepwise <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -7820,6 +7860,7 @@ mantra_postre_lasso <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -7846,6 +7887,7 @@ mantra_postre_lasso <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -7876,7 +7918,7 @@ mantra_postre_lasso <- function(
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -7884,6 +7926,7 @@ mantra_postre_lasso <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -7911,6 +7954,7 @@ mantra_postre_full_model <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -7936,6 +7980,7 @@ mantra_postre_full_model <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -7964,7 +8009,7 @@ mantra_postre_full_model <- function(
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -7972,6 +8017,7 @@ mantra_postre_full_model <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -7999,6 +8045,7 @@ mantra_postre_frem <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -8024,6 +8071,7 @@ mantra_postre_frem <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -8051,7 +8099,7 @@ mantra_postre_frem <- function(
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -8059,6 +8107,7 @@ mantra_postre_frem <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -8087,6 +8136,7 @@ mantra_postre_search <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -8113,6 +8163,7 @@ mantra_postre_search <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -8143,7 +8194,7 @@ mantra_postre_search <- function(
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -8151,6 +8202,7 @@ mantra_postre_search <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -8178,6 +8230,7 @@ mantra_postre_projpred <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -8203,6 +8256,7 @@ mantra_postre_projpred <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -8231,7 +8285,7 @@ mantra_postre_projpred <- function(
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -8239,6 +8293,7 @@ mantra_postre_projpred <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -8264,6 +8319,7 @@ mantra_postre_library <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -8287,6 +8343,7 @@ mantra_postre_library <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -8314,7 +8371,7 @@ mantra_postre_library <- function(
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `postre-request` (`mantra_document_show()`).
 #' @param selection A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--selection`). Required.
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -8322,6 +8379,7 @@ mantra_postre_library <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -8348,6 +8406,7 @@ mantra_postre_refit <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -8372,6 +8431,7 @@ mantra_postre_refit <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -8599,7 +8659,7 @@ mantra_propose_effect_folds <- function(
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.effect-sample-request/v1alpha1`. Reads `effect-sample-request` (`mantra_document_show()`).
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required. The teacher's fit on every subject: a fit result or a fit's run bundle, of `model`
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -8607,6 +8667,7 @@ mantra_propose_effect_folds <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -8632,6 +8693,7 @@ mantra_propose_effect_sample <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -8655,6 +8717,7 @@ mantra_propose_effect_sample <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -8774,7 +8837,7 @@ mantra_propose_effect_lower <- function(
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.effect-refit-request/v1alpha1`. Reads `effect-refit-request` (`mantra_document_show()`).
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). Required.
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -8782,6 +8845,7 @@ mantra_propose_effect_lower <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -8809,6 +8873,7 @@ mantra_propose_effect_refit <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -8834,6 +8899,7 @@ mantra_propose_effect_refit <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -8861,7 +8927,7 @@ mantra_propose_effect_refit <- function(
 #' @param population A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population`). Required. The `mantra.population-description/v1alpha1`: each arm's covariate law. Reads `population-description` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.aggregation-request/v1alpha1`: the method, its budget and the rules. Reads `aggregation-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -8869,6 +8935,7 @@ mantra_propose_effect_refit <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -8893,6 +8960,7 @@ mantra_aggregate_check <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -8915,6 +8983,7 @@ mantra_aggregate_check <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -8940,7 +9009,7 @@ mantra_aggregate_check <- function(
 #' @param population A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population`). Required. The `mantra.population-description/v1alpha1`: each arm's covariate law. Reads `population-description` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.aggregation-request/v1alpha1`: the method, its budget and the rules. Reads `aggregation-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -8948,6 +9017,7 @@ mantra_aggregate_check <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -8972,6 +9042,7 @@ mantra_aggregate_moments <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -8994,6 +9065,7 @@ mantra_aggregate_moments <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9019,7 +9091,7 @@ mantra_aggregate_moments <- function(
 #' @param population A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population`). Required. The `mantra.population-description/v1alpha1`: each arm's covariate law. Reads `population-description` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.aggregation-request/v1alpha1`: the method, its budget and the rules. Reads `aggregation-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9027,6 +9099,7 @@ mantra_aggregate_moments <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -9051,6 +9124,7 @@ mantra_aggregate_evaluate <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9073,6 +9147,7 @@ mantra_aggregate_evaluate <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9098,7 +9173,7 @@ mantra_aggregate_evaluate <- function(
 #' @param population A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population`). Required. The `mantra.population-description/v1alpha1`: each arm's covariate law. Reads `population-description` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.aggregation-request/v1alpha1`: the method, its budget and the rules. Reads `aggregation-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9106,6 +9181,7 @@ mantra_aggregate_evaluate <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -9130,6 +9206,7 @@ mantra_aggregate_fit <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9152,6 +9229,7 @@ mantra_aggregate_fit <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9177,7 +9255,7 @@ mantra_aggregate_fit <- function(
 #' @param population A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--population`). Required. The `mantra.population-description/v1alpha1`: each arm's covariate law. Reads `population-description` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.aggregation-request/v1alpha1`: the method, its budget and the rules. Reads `aggregation-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9185,6 +9263,7 @@ mantra_aggregate_fit <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -9210,6 +9289,7 @@ mantra_aggregate_simulate <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9233,6 +9313,7 @@ mantra_aggregate_simulate <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9300,7 +9381,7 @@ mantra_qsp_compile <- function(
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package: `mantra.model-package/v1alpha5` with no random effect. Reads `model-package` (`mantra_document_show()`).
 #' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`. Reads `qsp-protocol` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9308,6 +9389,7 @@ mantra_qsp_compile <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -9337,6 +9419,7 @@ mantra_qsp_simulate <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9364,6 +9447,7 @@ mantra_qsp_simulate <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9396,7 +9480,7 @@ mantra_qsp_simulate <- function(
 #' @param measurements A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-measurements/v1alpha1` taken under the protocol. Reads `qsp-measurements` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-calibration-request/v1alpha1`. Reads `qsp-calibration-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9404,6 +9488,7 @@ mantra_qsp_simulate <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -9428,6 +9513,7 @@ mantra_qsp_fit <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9450,6 +9536,7 @@ mantra_qsp_fit <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9476,7 +9563,7 @@ mantra_qsp_fit <- function(
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-calibration-request/v1alpha1`. Reads `qsp-calibration-request` (`mantra_document_show()`).
 #' @param exploration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.surface-exploration-request/v1alpha1`: axes, nuisance treatment, design and summaries; anchored at `model` (the package's values) or `fit_report` (`--fit`). Reads `surface-exploration-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9484,6 +9571,7 @@ mantra_qsp_fit <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -9511,6 +9599,7 @@ mantra_qsp_profile <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9536,6 +9625,7 @@ mantra_qsp_profile <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9563,7 +9653,7 @@ mantra_qsp_profile <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9571,6 +9661,7 @@ mantra_qsp_profile <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -9595,6 +9686,7 @@ mantra_discriminate_check <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9617,6 +9709,7 @@ mantra_discriminate_check <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9642,7 +9735,7 @@ mantra_discriminate_check <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9650,6 +9743,7 @@ mantra_discriminate_check <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -9676,6 +9770,7 @@ mantra_discriminate_apply <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9700,6 +9795,7 @@ mantra_discriminate_apply <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9727,7 +9823,7 @@ mantra_discriminate_apply <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9735,6 +9831,7 @@ mantra_discriminate_apply <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -9760,6 +9857,7 @@ mantra_discriminate_study <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9783,6 +9881,7 @@ mantra_discriminate_study <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9809,7 +9908,7 @@ mantra_discriminate_study <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9817,6 +9916,7 @@ mantra_discriminate_study <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -9843,6 +9943,7 @@ mantra_discriminate_mapped <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9867,6 +9968,7 @@ mantra_discriminate_mapped <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9894,7 +9996,7 @@ mantra_discriminate_mapped <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9902,6 +10004,7 @@ mantra_discriminate_mapped <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -9929,6 +10032,7 @@ mantra_discriminate_parametric <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9954,6 +10058,7 @@ mantra_discriminate_parametric <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9982,7 +10087,7 @@ mantra_discriminate_parametric <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The events: the observed dataset for `apply`, the design template for `study`. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.model-discrimination-request/v1alpha1`; the paths it names are read beside it. Reads `model-discrimination-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`.
-#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there) and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
 #' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -9990,6 +10095,7 @@ mantra_discriminate_parametric <- function(
 #' @param threads A whole number (`--threads`).
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`.
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`.
@@ -10014,6 +10120,7 @@ mantra_discriminate_geometry <- function(
     threads = NULL,
     lanes = NULL,
     numerical_mode = NULL,
+    joint_pass = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -10036,6 +10143,7 @@ mantra_discriminate_geometry <- function(
     threads = threads,
     lanes = lanes,
     numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,

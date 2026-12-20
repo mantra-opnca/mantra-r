@@ -1759,6 +1759,7 @@ version = "0.1.0"
 dependencies = [
  "mantra-data",
  "mantra-engine",
+ "mantra-exec",
  "mantra-model",
  "mantra-types",
  "microlp",

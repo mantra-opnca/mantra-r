@@ -70,6 +70,7 @@ Published methods this command runs, each claim checked in the work cited
 (\code{docs/references/README.md} in the MANTRA repository):
 \itemize{
 \item \code{scrambled-sobol}: \code{joe2008} (variant implemented), \code{owen2023} (variant implemented); \code{mantra_references("scrambled-sobol")}.
+\item \code{composite-score}: \code{ueckert2014} (pharmacometric introduction), \code{ueckert2014} (advocacy), \code{ueckert2018} (pharmacometric introduction); \code{mantra_references("composite-score")}.
 }
 }
 
@@ -77,6 +78,10 @@ Published methods this command runs, each claim checked in the work cited
 Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
 
 Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
+
+Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
+
+Ueckert, Sebastian (2018). Modeling Composite Assessment Data Using Item Response Theory. CPT: Pharmacometrics & Systems Pharmacology 7(4):205-218. https://doi.org/10.1002/psp4.12280
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"design"}.

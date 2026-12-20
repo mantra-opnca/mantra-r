@@ -679,7 +679,7 @@ mantra_simulate <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Apply a derived-metric request (AUC, extrema and their times, threshold crossings and durations, responders, censored times to a condition, crossing and episode counts, running averages, ...) to the endpoint trajectory of every subject's scenario (issues #64 and #255). The request is a separate artifact from the model: it never changes the model hash. Observation records in EVENTS are ignored — only doses, resets and covariates define the scenario. An `individual` population with an `ebe` source reads its artifact (a diagnostics report, a population evaluation or a fit's estimates) relative to REQUEST
+#' Apply a derived-metric request (AUC, extrema and their times, threshold crossings and durations, responders, censored times to a condition, crossing and episode counts, running averages, ...) to the endpoint trajectory of every subject's scenario (issues #64 and #255), or to a composite item score's (a `v1alpha3` composite target, issue #422: its expected value and exact tails from its items' laws, never the score of the expected items). The request is a separate artifact from the model: it never changes the model hash. Observation records in EVENTS are ignored — only doses, resets and covariates define the scenario. An `individual` population with an `ebe` source reads its artifact (a diagnostics report, a population evaluation or a fit's estimates) relative to REQUEST
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
@@ -697,6 +697,15 @@ mantra_simulate <- function(
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
 #' @return A `mantra_result` of class `mantra_metrics`; see [mantra_run()].
 #' @seealso [mantra_cli_help()] with `"metrics"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `composite-score`: `ueckert2014` (pharmacometric introduction), `ueckert2014` (advocacy), `ueckert2018` (pharmacometric introduction); `mantra_references("composite-score")`.
+#' @references
+#' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
+#'
+#' Ueckert, Sebastian (2018). Modeling Composite Assessment Data Using Item Response Theory. CPT: Pharmacometrics & Systems Pharmacology 7(4):205-218. https://doi.org/10.1002/psp4.12280
 #' @export
 mantra_metrics <- function(
     model,
@@ -816,10 +825,15 @@ mantra_outputs <- function(
 #' (`docs/references/README.md` in the MANTRA repository):
 #'
 #' - `scrambled-sobol`: `joe2008` (variant implemented), `owen2023` (variant implemented); `mantra_references("scrambled-sobol")`.
+#' - `composite-score`: `ueckert2014` (pharmacometric introduction), `ueckert2014` (advocacy), `ueckert2018` (pharmacometric introduction); `mantra_references("composite-score")`.
 #' @references
 #' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
 #'
 #' Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
+#'
+#' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
+#'
+#' Ueckert, Sebastian (2018). Modeling Composite Assessment Data Using Item Response Theory. CPT: Pharmacometrics & Systems Pharmacology 7(4):205-218. https://doi.org/10.1002/psp4.12280
 #' @export
 mantra_design <- function(
     model,
@@ -1449,12 +1463,12 @@ mantra_information <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' A visual predictive check (issue #87, `docs/vpc.md`): the observed records against a simulation of the model on the same design, every denominator kept. The request's schema says which check: `mantra.vpc-request/v1alpha1` (percentiles of a continuous endpoint, binned or binless, stratified, prediction- or reference-corrected), `mantra.categorical-vpc-request/v1alpha1` (the proportion in each category of a discrete endpoint) or `mantra.survival-vpc-request/v1alpha1` (Kaplan-Meier curves of event times). Reads artifacts only: make the simulation with `mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S`. Draw it with `mantra plot vpc`
+#' A visual predictive check (issue #87, `docs/vpc.md`): the observed records against a simulation of the model on the same design, every denominator kept. The request's schema says which check: `mantra.vpc-request/v1alpha1` (percentiles of a continuous endpoint, binned or binless, stratified, prediction- or reference-corrected), `mantra.categorical-vpc-request/v1alpha1` (the proportion in each category of a discrete endpoint), `mantra.survival-vpc-request/v1alpha1` (Kaplan-Meier curves of event times), `mantra.derived-metric-vpc-request/v1alpha1` or `v1alpha2` (metrics derived from each subject's records; `v1alpha2` adds composite item scores, issue #422) or `mantra.state-occupancy-vpc-request/v1alpha1` (a hidden-Markov chain's decoded states, against each replicate's decoded or drawn states). Reads artifacts only: make the simulation with `mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S`. Draw it with `mantra plot vpc`
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param simulation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--simulation`). Required. The simulation of the fitted model on these events: a report or a run bundle, with or without parameter uncertainty
-#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.vpc-request/v1alpha1`. Reads `vpc-request`, `categorical-vpc-request`, `survival-vpc-request`, `derived-metric-vpc-request` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.vpc-request/v1alpha1`. Reads `vpc-request`, `categorical-vpc-request`, `state-occupancy-vpc-request`, `survival-vpc-request`, `derived-metric-vpc-request` (`mantra_document_show()`).
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). The fit the simulation is of: a fit result (`estimates.json`) or a fit's run bundle. Without it the simulation must be of the package as given
 #' @param reference_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--reference-events`). A reference-corrected check's reference dataset, record-matched to the events. Reads `events` (`mantra_document_show()`).
 #' @param reference_simulation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--reference-simulation`). A simulation of the fitted model on the reference dataset (the variability correction)
@@ -1477,6 +1491,7 @@ mantra_information <- function(
 #' - `kernel-proportion`: `rcoreteam_bandwidth` (software precedent); `mantra_references("kernel-proportion")`.
 #' - `penalized-multinomial-logit`: `eilers1996` (origin), `tidyvpc` (software precedent); `mantra_references("penalized-multinomial-logit")`.
 #' - `sample-quantiles`: `hyndman1996` (origin), `hyndman1996` (variant implemented), `hyndman1996` (advocacy); `mantra_references("sample-quantiles")`.
+#' - `composite-score`: `ueckert2014` (pharmacometric introduction), `ueckert2014` (advocacy), `ueckert2018` (pharmacometric introduction); `mantra_references("composite-score")`.
 #' @references
 #' Holford, Nick (2005). The Visual Predictive Check – Superiority to Standard Diagnostic (Rorschach) Plots. PAGE 14 (2005) Abstr 738. https://www.page-meeting.org/?abstract=738
 #'
@@ -1497,6 +1512,10 @@ mantra_information <- function(
 #' Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
 #'
 #' Eilers, Paul H. C.; Marx, Brian D. (1996). Flexible smoothing with B-splines and penalties. Statistical Science 11(2):89-121. https://doi.org/10.1214/ss/1038425655
+#'
+#' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
+#'
+#' Ueckert, Sebastian (2018). Modeling Composite Assessment Data Using Item Response Theory. CPT: Pharmacometrics & Systems Pharmacology 7(4):205-218. https://doi.org/10.1002/psp4.12280
 #' @export
 mantra_vpc <- function(
     model,
@@ -1626,6 +1645,64 @@ mantra_decode <- function(
     events = events,
     fit_result = fit_result,
     seed = seed,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Score composite items at each assessment, observed or simulated
+#'
+#' Runs `mantra score` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Composite item scores (issue #422, `mantra.score-definition/v1alpha1`, docs/composite-scores.md): every assessment of the observed events, or with `--simulation` of each replicate's drawn categories (no new draw), scored by the definition with its status (complete, prorated or not evaluable) and each item's record state. A simulation at one set of parameters also carries each assessment's expected score given the replicate's effects. Writes `mantra.composite-score-report/v1alpha1`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
+#' @param definition A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--definition`). Required. Reads `score-definition` (`mantra_document_show()`).
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). A fit result whose estimates the model takes
+#' @param simulation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--simulation`). A simulation of the model (or a run bundle of one) whose drawn items are scored
+#' @param enumeration_limit A whole number (`--enumeration-limit`). Joint outcomes of the items beyond which an expected score is refused (a nonlinear score is enumerated exactly)
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_score`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"score"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `composite-score`: `ueckert2014` (pharmacometric introduction), `ueckert2014` (advocacy), `ueckert2018` (pharmacometric introduction); `mantra_references("composite-score")`.
+#' @references
+#' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
+#'
+#' Ueckert, Sebastian (2018). Modeling Composite Assessment Data Using Item Response Theory. CPT: Pharmacometrics & Systems Pharmacology 7(4):205-218. https://doi.org/10.1002/psp4.12280
+#' @export
+mantra_score <- function(
+    model,
+    events,
+    definition,
+    fit = NULL,
+    simulation = NULL,
+    enumeration_limit = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("score",
+    list(
+    model = model,
+    events = events,
+    definition = definition,
+    fit = fit,
+    simulation = simulation,
+    enumeration_limit = enumeration_limit,
     output = output
     ),
     solver = solver,
@@ -3792,7 +3869,11 @@ mantra_commands <- function(
 #'
 #' Tierney, Luke (1994). Markov Chains for Exploring Posterior Distributions. The Annals of Statistics 22(4):1701-1728. https://doi.org/10.1214/aos/1176325750
 #'
+#' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
+#'
 #' Ueckert, Sebastian; Karlsson, Mats O.; Hooker, Andrew C. (2016). Accelerating Monte Carlo power studies through parametric power estimation. Journal of Pharmacokinetics and Pharmacodynamics 43(2):223-234. https://doi.org/10.1007/s10928-016-9468-y
+#'
+#' Ueckert, Sebastian (2018). Modeling Composite Assessment Data Using Item Response Theory. CPT: Pharmacometrics & Systems Pharmacology 7(4):205-218. https://doi.org/10.1002/psp4.12280
 #'
 #' Vehtari, Aki; Gelman, Andrew; Simpson, Daniel; Carpenter, Bob; Bürkner, Paul-Christian (2021). Rank-Normalization, Folding, and Localization: An Improved Rˆ for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718. https://doi.org/10.1214/20-BA1221
 #'
@@ -5207,7 +5288,7 @@ mantra_project_render_plotset <- function(
 #' @param kind A string (`--kind`). CLI default `fit-diagnostics`. One of `fit-diagnostics`, `covariate-frem`, `covariate-search`.
 #' @param fit A string (`--fit`). The fit: the one diagnosed, the response model whose VPC stands beside a FREM analysis (a FREM model itself is not simulated), or a search's base model
 #' @param simulation A string (`--simulation`). A simulation of the fitted model on the fit's events (`simulate --fit`), recorded in the project
-#' @param vpc_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--vpc-request`). A VPC request, kept in the plotset as a document. Reads `vpc-request`, `categorical-vpc-request`, `survival-vpc-request`, `derived-metric-vpc-request` (`mantra_document_show()`).
+#' @param vpc_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--vpc-request`). A VPC request, kept in the plotset as a document. Reads `vpc-request`, `categorical-vpc-request`, `state-occupancy-vpc-request`, `survival-vpc-request`, `derived-metric-vpc-request` (`mantra_document_show()`).
 #' @param frem_report A string (`--frem-report`). `covariate-frem`: the run `mantra frem report --bundle` wrote
 #' @param search A string (`--search`). `covariate-search`: the run of a search, a stepwise search or a score screen
 #' @param refit A string (`--refit`). `covariate-search`: the fit of the selected model
@@ -12068,6 +12149,52 @@ mantra_prior_from_fit <- function(
     precision_multiplier = precision_multiplier,
     allow_unqualified = allow_unqualified,
     source_posterior_as_prior = source_posterior_as_prior,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Derive a population prior from a base prior by a declared policy
+#'
+#' Runs `mantra prior policy` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Derive a prior from a base prior by a declared `mantra.prior-policy/v1alpha1` (issue #383, `docs/population-priors.md` section 17): retain, weaken, release (a Gaussian's marginal), a proper weak target, a skeptical deviation, hold or recenter, in order. The result keeps the base's provenance and records the base's digest and every step; it is checked against `--model`. A `hold` step's held-parameter request is written to `--held-output`
+#'
+#' @param base A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The base prior document. Reads `population-prior` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The policy request. Reads `prior-policy` (`mantra_document_show()`).
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model`). Required. The model package the derived prior will be read with. Reads `model-package` (`mantra_document_show()`).
+#' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). A held-parameter request the analysis already declares; a `hold` step adds to it. Reads `held-parameter-request` (`mantra_document_show()`).
+#' @param held_output A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-output`). Where a `hold` step's held-parameter request is written; required when there is one
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_prior_policy`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"prior policy"`.
+#' @export
+mantra_prior_policy <- function(
+    base,
+    request,
+    model,
+    held_request = NULL,
+    held_output = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("prior policy",
+    list(
+    base = base,
+    request = request,
+    model = model,
+    held_request = held_request,
+    held_output = held_output,
     output = output
     ),
     solver = solver,

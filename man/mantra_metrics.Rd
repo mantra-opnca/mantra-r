@@ -59,7 +59,21 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Apply a derived-metric request (AUC, extrema and their times, threshold crossings and durations, responders, censored times to a condition, crossing and episode counts, running averages, ...) to the endpoint trajectory of every subject's scenario (issues #64 and #255). The request is a separate artifact from the model: it never changes the model hash. Observation records in EVENTS are ignored — only doses, resets and covariates define the scenario. An \code{individual} population with an \code{ebe} source reads its artifact (a diagnostics report, a population evaluation or a fit's estimates) relative to REQUEST
+Apply a derived-metric request (AUC, extrema and their times, threshold crossings and durations, responders, censored times to a condition, crossing and episode counts, running averages, ...) to the endpoint trajectory of every subject's scenario (issues #64 and #255), or to a composite item score's (a \code{v1alpha3} composite target, issue #422: its expected value and exact tails from its items' laws, never the score of the expected items). The request is a separate artifact from the model: it never changes the model hash. Observation records in EVENTS are ignored — only doses, resets and covariates define the scenario. An \code{individual} population with an \code{ebe} source reads its artifact (a diagnostics report, a population evaluation or a fit's estimates) relative to REQUEST
+}
+\section{Credit}{
+
+Published methods this command runs, each claim checked in the work cited
+(\code{docs/references/README.md} in the MANTRA repository):
+\itemize{
+\item \code{composite-score}: \code{ueckert2014} (pharmacometric introduction), \code{ueckert2014} (advocacy), \code{ueckert2018} (pharmacometric introduction); \code{mantra_references("composite-score")}.
+}
+}
+
+\references{
+Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
+
+Ueckert, Sebastian (2018). Modeling Composite Assessment Data Using Item Response Theory. CPT: Pharmacometrics & Systems Pharmacology 7(4):205-218. https://doi.org/10.1002/psp4.12280
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"metrics"}.

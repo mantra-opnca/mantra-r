@@ -5,7 +5,7 @@
 \title{Import an SBML Core document as a model package with a translation certificate}
 \usage{
 mantra_exchange_sbml_import(
-  model,
+  sbml,
   output,
   certificate,
   observe,
@@ -18,7 +18,7 @@ mantra_exchange_sbml_import(
 )
 }
 \arguments{
-\item{model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The SBML document. Reads \code{model-package} (\code{mantra_document_show()}).}
+\item{sbml}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The SBML document}
 
 \item{output}{A path the command writes (\code{--output}). Required. Where the package is written}
 

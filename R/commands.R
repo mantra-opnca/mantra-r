@@ -11478,7 +11478,7 @@ mantra_qsp_profile <- function(
 #'
 #' Read an SBML Level 3 Version 1 or 2 Core document (or a Level 2 Version 4 one) into a `mantra.model-package/v1alpha5` package with one `generic_ode` component, its reactions declared and its derivatives written as `N v`, and a translation certificate. Every construct outside the subset is refused by name; anything lost (annotations, units UCUM cannot express) needs `--allow-lossy`. SBML has no observation model or dosing: each `--observe` symbol becomes an endpoint with an additive normal error whose SD the caller sets, and doses enter `--dose-compartment` (the first state by default)
 #'
-#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The SBML document. Reads `model-package` (`mantra_document_show()`).
+#' @param sbml A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The SBML document
 #' @param output A path the command writes (`--output`). Required. Where the package is written
 #' @param certificate A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--certificate`). Required. Where the translation certificate is written
 #' @param observe A string (several allowed) (`--observe`). Required. A symbol observed, read as SBML math reads it, or a species' `amount(ID)` or `concentration(ID)` (repeatable; at least one)
@@ -11492,7 +11492,7 @@ mantra_qsp_profile <- function(
 #' @seealso [mantra_cli_help()] with `"exchange sbml-import"`.
 #' @export
 mantra_exchange_sbml_import <- function(
-    model,
+    sbml,
     output,
     certificate,
     observe,
@@ -11504,7 +11504,7 @@ mantra_exchange_sbml_import <- function(
     progress = NULL) {
   mantra_run("exchange sbml-import",
     list(
-    model = model,
+    sbml = sbml,
     output = output,
     certificate = certificate,
     observe = observe,

@@ -2492,7 +2492,7 @@ mantra_sir <- function(
 #' @param its_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--its-request`). The iterative two-stage stage's declared rules, a JSON `IterativeTwoStagePolicy` (conditional-maximization steps, fixed-point tolerance, failed-subject policy); omitted, the defaults (issue #307)
 #' @param saem_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--saem-request`). The SAEM reference stage's declared rules, a JSON `SaemPolicy` (seed, chains, kernels, burn-in and averaging schedule, retention, stationarity test); omitted, the defaults (issue #54)
 #' @param importance_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--importance-request`). The importance-sampling evaluation's declared rules, a JSON `ImportanceSamplingPolicy` (seed, draws per subject, proposal family and scale, the effective-sample-size rule); omitted, the defaults (issue #54)
-#' @param importance_em_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--importance-em-request`). The importance-sampling EM stage's declared rules, a JSON `ImportanceEmPolicy` (seed, starting draws, proposal and its policy, iterations, the ascent rule, the final evaluation's rules); omitted, the defaults (issue #304)
+#' @param importance_em_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--importance-em-request`). The importance-sampling EM stage's declared rules, a JSON `ImportanceEmPolicy` (seed, starting draws, proposal and its policy, iterations, the ascent rule, the final evaluation's rules); omitted, the defaults (issue #304). `docs/requests/importance-em-mode-refreshed-normal.json` is the mode-refreshed preset (IMPMAP-style proposal refresh, a search term only): normal proposals at unit scale, re-centred on every subject's mode and observed conditional Hessian at every iterate (issue #438, `docs/importance-em.md`)
 #' @param sampling_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--sampling-request`). A posterior sampler's declared rules (`nuts`, `metropolis-gibbs`), a JSON `PosteriorSamplingPolicy` (seed, chains, warm-up and retained draws, starts, latent retention, the output model, the qualification rule, the kernel's settings); omitted, the defaults. Needs `--population-prior` (issue #304)
 #' @param support_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--support-request`). NPAG's declared rules, a JSON `SupportDistributionPolicy`: the box of random-effect coordinates the support lives in (required), the initial grid, the grid and interior-point settings, the shared parameters' rounds, the subject limit, the probes and an optional bootstrap (issue #304, docs/nonparametric.md)
 #' @param segmentation_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--segmentation-request`). The segmentation request of a model with an `inferred_occasion` block (issue #293, `docs/segmented-iov.md`), a `mantra.segmentation-request/v1alpha1`: candidate cuts, admissibility, the configuration cap and the analysis (`mixture`, the `SegmentedIovMixtureLaplace` objective; or `profile_map`, a comparator). Required to fit such a model; refused by name for every other. Reads `segmentation-request` (`mantra_document_show()`).
@@ -7708,6 +7708,174 @@ mantra_model_remove_hidden_chain <- function(
   )
 }
 
+#' Declare a reaction of a generic_ode component
+#'
+#' Runs `mantra model add-reaction` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Declares a reaction of the model's `generic_ode` component (issue #329), written in the grammar's shape: `{id = binding, stoichiometry = {L = -1, R = -1, C = 1}, rate = mass_action(forward = KON, reverse = KOFF), basis = concentration(volume = V)}`. Each state it changes has its term added to its derivative, unless `--declare-only`; the compiler proves the derivatives equal `N v` either way
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path. Reads `model-package` (`mantra_document_show()`).
+#' @param reaction A string (`--reaction`). Required. The reaction as text, or `@FILE`
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param declare_only `TRUE` or `FALSE` (`--declare-only`). CLI default `false`. Declare the reaction without changing the derivatives
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_reaction`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-reaction"`.
+#' @export
+mantra_model_add_reaction <- function(
+    model,
+    reaction,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    declare_only = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-reaction",
+    list(
+    model = model,
+    reaction = reaction,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest,
+    declare_only = declare_only
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Remove a declared reaction of a generic_ode component
+#'
+#' Runs `mantra model remove-reaction` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Removes a declared reaction; the derivatives of the states it changed are rewritten as `N v` of the reactions that remain, unless `--declare-only`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path. Reads `model-package` (`mantra_document_show()`).
+#' @param id A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param declare_only `TRUE` or `FALSE` (`--declare-only`). CLI default `false`. Remove the declaration without changing the derivatives
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_remove_reaction`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model remove-reaction"`.
+#' @export
+mantra_model_remove_reaction <- function(
+    model,
+    id,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    declare_only = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model remove-reaction",
+    list(
+    model = model,
+    id = id,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest,
+    declare_only = declare_only
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Write a generic_ode component's derivatives from its declared reactions
+#'
+#' Runs `mantra model derive-derivatives` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Rewrites every derivative of the `generic_ode` component as `N v` of its declared reactions (issue #329)
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path. Reads `model-package` (`mantra_document_show()`).
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_derive_derivatives`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model derive-derivatives"`.
+#' @export
+mantra_model_derive_derivatives <- function(
+    model,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model derive-derivatives",
+    list(
+    model = model,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Declare a model-event rule, written as text
 #'
 #' Runs `mantra model add-model-event` in process: the CLI's own parser and command, so the report
@@ -11302,6 +11470,95 @@ mantra_qsp_profile <- function(
   )
 }
 
+#' Import an SBML Core document as a model package with a translation certificate
+#'
+#' Runs `mantra exchange sbml-import` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Read an SBML Level 3 Version 1 or 2 Core document (or a Level 2 Version 4 one) into a `mantra.model-package/v1alpha5` package with one `generic_ode` component, its reactions declared and its derivatives written as `N v`, and a translation certificate. Every construct outside the subset is refused by name; anything lost (annotations, units UCUM cannot express) needs `--allow-lossy`. SBML has no observation model or dosing: each `--observe` symbol becomes an endpoint with an additive normal error whose SD the caller sets, and doses enter `--dose-compartment` (the first state by default)
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The SBML document. Reads `model-package` (`mantra_document_show()`).
+#' @param output A path the command writes (`--output`). Required. Where the package is written
+#' @param certificate A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--certificate`). Required. Where the translation certificate is written
+#' @param observe A string (several allowed) (`--observe`). Required. A symbol observed, read as SBML math reads it, or a species' `amount(ID)` or `concentration(ID)` (repeatable; at least one)
+#' @param time_unit A string (`--time-unit`). The UCUM time unit of SBML's time, where the model's `timeUnits` does not give one
+#' @param dose_compartment A string (`--dose-compartment`). The state doses enter
+#' @param allow_lossy `TRUE` or `FALSE` (`--allow-lossy`). CLI default `false`. Accept a lossy translation
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_exchange_sbml_import`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"exchange sbml-import"`.
+#' @export
+mantra_exchange_sbml_import <- function(
+    model,
+    output,
+    certificate,
+    observe,
+    time_unit = NULL,
+    dose_compartment = NULL,
+    allow_lossy = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("exchange sbml-import",
+    list(
+    model = model,
+    output = output,
+    certificate = certificate,
+    observe = observe,
+    time_unit = time_unit,
+    dose_compartment = dose_compartment,
+    allow_lossy = allow_lossy
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Export a generic_ode model package as SBML with a translation certificate
+#'
+#' Runs `mantra exchange sbml-export` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Write a model package's one `generic_ode` component as an SBML Level 3 Version 2 Core document, with a translation certificate: states are species in amount, declared reactions are SBML reactions (their flux the kinetic law), otherwise each derivative is a rate rule; individual parameters are initial assignments and outputs assignment rules. Any other component kind or an expression with no MathML form here is refused by name; endpoints, dosing, random effects (read at zero), parameter domains and units with no definition are lost and need `--allow-lossy`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package. Reads `model-package` (`mantra_document_show()`).
+#' @param output A path the command writes (`--output`). Required. Where the SBML document is written
+#' @param certificate A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--certificate`). Required. Where the translation certificate is written
+#' @param allow_lossy `TRUE` or `FALSE` (`--allow-lossy`). CLI default `false`. Accept a lossy translation
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_exchange_sbml_export`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"exchange sbml-export"`.
+#' @export
+mantra_exchange_sbml_export <- function(
+    model,
+    output,
+    certificate,
+    allow_lossy = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("exchange sbml-export",
+    list(
+    model = model,
+    output = output,
+    certificate = certificate,
+    allow_lossy = allow_lossy
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Check a model-discrimination request against two models and the events (research)
 #'
 #' Runs `mantra discriminate check` in process: the CLI's own parser and command, so the report
@@ -13136,6 +13393,49 @@ mantra_plot_residuals <- function(
     against = against,
     subject = subject,
     layout = layout,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Build an observations-against-predictions figure from a diagnostics report or run bundle
+#'
+#' Runs `mantra plot goodness-of-fit` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Observations against a prediction (issue #439): `pred` (E\[Y\] at eta = 0), `ipred` (at the conditional mode) or `cpred` (the first-order linearization about the mode, read at eta = 0; never NONMEM's CPRED), with an identity line and each kind's definition. Observed records only; censored, missing and excluded records are counted. One panel per endpoint on its own scales. A discrete endpoint is refused by name
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one
+#' @param against A string (`--against`). CLI default `pred`. pred, ipred or cpred
+#' @param endpoint A string (`--endpoint`). Keep one endpoint of a multi-endpoint report
+#' @param log `TRUE` or `FALSE` (`--log`). CLI default `false`. Both axes on log10; records with a non-positive coordinate are counted
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_plot_goodness_of_fit`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"plot goodness-of-fit"`.
+#' @export
+mantra_plot_goodness_of_fit <- function(
+    source,
+    against = NULL,
+    endpoint = NULL,
+    log = FALSE,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("plot goodness-of-fit",
+    list(
+    source = source,
+    against = against,
+    endpoint = endpoint,
+    log = log,
     output = output
     ),
     solver = solver,

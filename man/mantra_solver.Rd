@@ -11,6 +11,7 @@ mantra_solver(
   generic_ode_solver_higher_order = NULL,
   generic_ode_rtol = NULL,
   generic_ode_backend = NULL,
+  generic_ode_linear_solver = NULL,
   guard_margin = NULL,
   generic_ode_atol = NULL,
   generic_ode_deriv_atol_factor = NULL,
@@ -32,6 +33,8 @@ mantra_solver(
 \item{generic_ode_rtol}{A number (\code{--generic-ode-rtol}). Relative error tolerance of every \code{generic_ode} solve (issues #251, #253). Default \code{1e-8}, bit for bit what results were computed at before this flag existed. Loosening it is an explicit accuracy trade: faster, with a measured shift in the optimum (\code{validation/generic_ode_speed/README.md}). Must be in (0, 1e-2]}
 
 \item{generic_ode_backend}{A string (\code{--generic-ode-backend}). Which backend executes a \code{generic_ode} component (issue #139): \code{auto} (the default) takes the one compilation resolved — the matrix exponential for a component proved affine in its state (\code{inspect-model} reports \code{affine_in_state}), the integrator otherwise — and \code{integrator} integrates every \code{generic_ode}, also a proved-affine one. \code{affine_split} (declared, issue #437) solves a component's feed-forward affine block (\code{inspect-model} reports \code{affine_split}) in closed form by the matrix exponential and integrates the rest with it as a known input, the error test reading the rest alone; it runs on \code{tsit45_jet} or \code{vern7_jet} at every order and is refused by name otherwise. The \verb{--generic-ode-*} solver and tolerance flags apply only where the integrator runs}
+
+\item{generic_ode_linear_solver}{A string (\code{--generic-ode-linear-solver}). The linear solver of a \code{generic_ode}'s implicit (\code{bdf}, \code{esdirk34}, \code{rodas4}) value-only and first-order solves and of the checkpointed adjoint (issue #329, slice 5): \code{dense} (the default, every result's bits as before), \code{sparse} (sparse LU over the Jacobian's detected pattern: the same solve to the solver's tolerance, not the same bits), or \code{auto} (sparse where the component has at least 40 states and its derivatives' structural pattern fills at most 15\% of the square, dense otherwise; decided from the structure, never from a solve). Second- and higher-order solves keep their own solvers}
 
 \item{guard_margin}{A number (\code{--guard-margin}). The margin, as a fraction of a comparison's sides (at least one), within which a model-event guard's decisive comparison is refused by name (issue #326): runtime policy, recorded in run bundles. Default \code{1e-6}. Must be positive and below \code{1e-2}}
 

@@ -7,8 +7,18 @@
 mantra_plot_goodness_of_fit(
   source,
   against = NULL,
+  view = NULL,
+  bins = NULL,
+  simulation = NULL,
   endpoint = NULL,
   log = FALSE,
+  color_by = NULL,
+  facet_by = NULL,
+  max_levels = NULL,
+  cuts = NULL,
+  continuous_color = FALSE,
+  grouping_events = NULL,
+  grouping_model = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -18,11 +28,31 @@ mantra_plot_goodness_of_fit(
 \arguments{
 \item{source}{A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one}
 
-\item{against}{A string (\code{--against}). CLI default \code{pred}. pred, ipred or cpred}
+\item{against}{A string (\code{--against}). CLI default \code{pred}. pred, ipred, cpred, or epred (read from --simulation)}
+
+\item{view}{A string (\code{--view}). CLI default \code{scatter}. \code{scatter} (each observed record against the prediction) or \code{calibration} (records binned by the prediction's rank, mean observation against mean prediction; the view a discrete endpoint takes)}
+
+\item{bins}{A whole number (\code{--bins}). The calibration view's number of equal-count bins (declared, never defaulted)}
+
+\item{simulation}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--simulation}). A simulation of the fitted model (\code{simulate --fit}, random effects and residual error drawn) whose replicates' mean is each record's EPRED}
 
 \item{endpoint}{A string (\code{--endpoint}). Keep one endpoint of a multi-endpoint report}
 
 \item{log}{\code{TRUE} or \code{FALSE} (\code{--log}). CLI default \code{false}. Both axes on log10; records with a non-positive coordinate are counted}
+
+\item{color_by}{A string (\code{--color-by}). Colour the records by a variable: \code{subject}, \code{endpoint}, \code{record_state}, \code{replicate}, \code{occasion}, \code{dose_group}, a column of the figure, or a declared covariate or series of the event document (read at each record's time)}
+
+\item{facet_by}{A string (several allowed) (\code{--facet-by}). Panels by one variable, or two as \verb{ROWS,COLUMNS}; a figure already in panels (by endpoint) takes one more}
+
+\item{max_levels}{A whole number (\code{--max-levels}). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused}
+
+\item{cuts}{A string (several allowed) (\code{--cuts}). \verb{VAR=A,B,...}: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise}
+
+\item{continuous_color}{\code{TRUE} or \code{FALSE} (\code{--continuous-color}). CLI default \code{false}. Colour by a numeric \code{--color-by} on a continuous colour bar}
+
+\item{grouping_events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--grouping-events}). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads \code{events} (\code{mantra_document_show()}).}
+
+\item{grouping_model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--grouping-model}). The model package whose occasion rule \code{occasion} is read through (default: a run bundle's model). Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 
@@ -41,7 +71,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Observations against a prediction (issue #439): \code{pred} (E[Y] at eta = 0), \code{ipred} (at the conditional mode) or \code{cpred} (the first-order linearization about the mode, read at eta = 0; never NONMEM's CPRED), with an identity line and each kind's definition. Observed records only; censored, missing and excluded records are counted. One panel per endpoint on its own scales. A discrete endpoint is refused by name
+Observations against a prediction (issue #439): \code{pred} (E[Y] at eta = 0), \code{ipred} (at the conditional mode) or \code{cpred} (the first-order linearization about the mode, read at eta = 0; never NONMEM's CPRED) or \code{epred} (the mean of a simulation's replicates), with an identity line and each kind's definition. A censored record is drawn at its declared limit with its own marker; missing and excluded records are counted. One panel per endpoint on its own scales. A discrete endpoint takes \verb{--view calibration}
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"plot goodness-of-fit"}.

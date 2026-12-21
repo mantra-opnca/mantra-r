@@ -47,6 +47,7 @@ mantra_fit(
   lanes = NULL,
   numerical_mode = NULL,
   joint_pass = NULL,
+  ode_gradient = NULL,
   capture_failures = FALSE,
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
@@ -153,7 +154,7 @@ mantra_fit(
 
 \item{saddle_max_trials}{A whole number (\code{--saddle-max-trials}). Trial radii per escape attempt, each refusal quartering the radius (default 8)}
 
-\item{optimizer}{A string (\code{--optimizer}). CLI default \code{rtr}. One of \code{natural-gradient}, \code{fisher}, \code{euclidean}, \code{bfgs}, \code{lbfgs}, \code{rbfgs}, \code{rtr}, \code{riemannian-trust-region}, \code{joint-simultaneous}, \code{gage}, \code{cma-es}, \code{multistart}, \code{full-fisher-rao-trust-region}, \code{iterative-two-stage}, \code{saem}, \code{importance-sampling}, \code{importance-em}, \code{nuts}, \code{metropolis-gibbs}, \code{npag}, \code{group-lasso}. \code{joint-simultaneous} (issue #21) is opt-in only — \code{rtr} remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer \code{rtr} there. See \code{validation/joint_simultaneous_step/README.md} §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (\verb{mantra optimizers}, \code{latent_structures}; issue #314); any other is refused by name. See \code{validation/structured_optimizers/README.md}}
+\item{optimizer}{A string (\code{--optimizer}). CLI default \code{rtr}. One of \code{natural-gradient}, \code{fisher}, \code{euclidean}, \code{bfgs}, \code{lbfgs}, \code{rbfgs}, \code{rtr}, \code{riemannian-trust-region}, \code{joint-simultaneous}, \code{gage}, \code{cma-es}, \code{multistart}, \code{full-fisher-rao-trust-region}, \code{iterative-two-stage}, \code{saem}, \code{importance-sampling}, \code{importance-em}, \code{nuts}, \code{metropolis-gibbs}, \code{npag}, \code{group-lasso}, \code{ess}. \code{joint-simultaneous} (issue #21) is opt-in only — \code{rtr} remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer \code{rtr} there. See \code{validation/joint_simultaneous_step/README.md} §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (\verb{mantra optimizers}, \code{latent_structures}; issue #314); any other is refused by name. See \code{validation/structured_optimizers/README.md}}
 
 \item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}. How each subject's conditional mode is searched for: \code{damped-newton} (the default; the exact observed Hessian with damping and backtracking), \code{fisher-scoring} (the expected information in its place, same step mechanism) or \code{trust-region} (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's}
 
@@ -174,6 +175,8 @@ mantra_fit(
 \item{numerical_mode}{A string (\code{--numerical-mode}). CLI default \code{strict}. One of \code{strict}, \code{relaxed}. \code{relaxed} sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike \code{--threads} and \code{--lanes} it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (\code{docs/execution-contract.md}), is still the same at every thread count, and says so in its result's \code{execution} entry}
 
 \item{joint_pass}{A string (\code{--joint-pass}). CLI default \code{direct}. One of \code{direct}, \code{factored}. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): \code{direct} carries the joint coordinate through the kernel; \code{factored} runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like \verb{--numerical-mode relaxed}, a factored fit agrees with the direct one to a tolerance (\code{docs/execution-contract.md}) and says so in its result's \code{execution} entry. A \code{generic_ode} is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (\code{tsit45_jet}, \code{vern7_jet}, \code{rodas4_jet}). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a \code{generic_ode} its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)}
+
+\item{ode_gradient}{A string (\code{--ode-gradient}). CLI default \code{forward}. One of \code{forward}, \code{checkpointed_adjoint}. How a fit's gradient is taken through an integrated \code{generic_ode} (issue #329, slice 5): \code{forward} sensitivities carry one tangent per coordinate through the solve; \code{checkpointed_adjoint} takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's \code{execution} entry. Read only by a fit of a plan with no random effect, integrated by \code{bdf}, under \code{bfgs} or \code{lbfgs} (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value}
 
 \item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators}
 
@@ -291,6 +294,7 @@ Published methods this command runs, each claim checked in the work cited
 \item \code{gage}: \code{pillai2017} (pharmacometric introduction), \code{lee2026} (advocacy); \code{mantra_references("gage")}.
 \item \code{cma-es}: \code{hansen2001} (variant implemented), \code{hansen2016} (variant implemented), \code{auger2005} (variant implemented), \code{hansen2011} (variant implemented); \code{mantra_references("cma-es")}.
 \item \code{multistart}: \code{raue2013} (advocacy), \code{joe2008} (variant implemented); \code{mantra_references("multistart")}.
+\item \code{ess}: \code{pyscat} (software precedent); \code{mantra_references("ess")}.
 \item \code{full-fisher-rao-trust-region}: \code{amari1998} (advocacy); \code{mantra_references("full-fisher-rao-trust-region")}.
 \item \code{group-lasso}: \code{yuan2006} (variant implemented), \code{lee2014} (variant implemented); \code{mantra_references("group-lasso")}.
 \item \code{damped-newton}: \code{armijo1966} (variant implemented); \code{mantra_references("damped-newton")}.
@@ -373,6 +377,8 @@ Hansen, Nikolaus (2011). Injecting External Solutions Into CMA-ES. INRIA Researc
 Raue, Andreas; Schilling, Marcel; Bachmann, Julie; Matteson, Andrew; Schelke, Max; Kaschek, Daniel; Hug, Sabine; Kreutz, Clemens; Harms, Brian D.; Theis, Fabian J.; Klingmüller, Ursula; Timmer, Jens (2013). Lessons Learned from Quantitative Dynamical Modeling in Systems Biology. PLoS ONE 8(9):e74335. https://doi.org/10.1371/journal.pone.0074335
 
 Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
+
+Weindl, Daniel (n.d.). pyscat 0.1.0: a Python library for scatter-search metaheuristics (pyscat/ess.py, pyscat/refset.py). ICB-DCM (GitHub; BSD-3-Clause). https://github.com/ICB-DCM/pyscat
 
 Yuan, Ming; Lin, Yi (2006). Model Selection and Estimation in Regression with Grouped Variables. Journal of the Royal Statistical Society Series B: Statistical Methodology 68(1):49-67. https://doi.org/10.1111/j.1467-9868.2005.00532.x
 

@@ -41,6 +41,8 @@ Absil, P.-A.; Baker, C.G.; Gallivan, K.A. (2007). Trust-Region Methods on Rieman
 
 Absil, P.-A.; Mahony, R.; Sepulchre, R. (2008). Optimization Algorithms on Matrix Manifolds. Princeton University Press. ISBN 9781400830244. https://doi.org/10.1515/9781400830244
 
+Allen, RJ; Rieger, TR; Musante, CJ (2016). Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models. CPT: Pharmacometrics & Systems Pharmacology 5(3):140-146. https://doi.org/10.1002/psp4.12063
+
 Amari, Shun-ichi (1998). Natural Gradient Works Efficiently in Learning. Neural Computation 10(2):251-276. https://doi.org/10.1162/089976698300017746
 
 Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
@@ -120,6 +122,8 @@ Goldfarb, Donald (1970). A family of variable-metric methods derived by variatio
 Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
 
 Haem, Elham; Harling, Kajsa; Ayatollahi, Seyyed Mohammad Taghi; Zare, Najaf; Karlsson, Mats O. (2017). Adjusted adaptive Lasso for covariate model-building in nonlinear mixed-effect pharmacokinetic models. Journal of Pharmacokinetics and Pharmacodynamics 44(1):55-66. https://doi.org/10.1007/s10928-017-9504-6
+
+Hainmueller, Jens (2012). Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies. Political Analysis 20(1):25-46. https://doi.org/10.1093/pan/mpr025
 
 Hansen, Nikolaus; Ostermeier, Andreas (2001). Completely Derandomized Self-Adaptation in Evolution Strategies. Evolutionary Computation 9(2):159-195. https://doi.org/10.1162/106365601750190398
 
@@ -221,6 +225,8 @@ PsN (Perl-speaks-NONMEM) (2019). SCM user guide, PsN 5.7.2 (revised 2019-10-15).
 
 PsN (Perl-speaks-NONMEM) (2020). scmplus user guide, PsN 5.7.2 (revised 2020-09-15). Perl-speaks-NONMEM (PsN) documentation. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/scmplus_userguide.pdf
 
+Weindl, Daniel (n.d.). pyscat 0.1.0: a Python library for scatter-search metaheuristics (pyscat/ess.py, pyscat/refset.py). ICB-DCM (GitHub; BSD-3-Clause). https://github.com/ICB-DCM/pyscat
+
 Koenker, Roger (1999). quantreg: Quantile Regression. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.quantreg
 
 Raue, Andreas; Schilling, Marcel; Bachmann, Julie; Matteson, Andrew; Schelke, Max; Kaschek, Daniel; Hug, Sabine; Kreutz, Clemens; Harms, Brian D.; Theis, Fabian J.; Klingmüller, Ursula; Timmer, Jens (2013). Lessons Learned from Quantitative Dynamical Modeling in Systems Biology. PLoS ONE 8(9):e74335. https://doi.org/10.1371/journal.pone.0074335
@@ -268,6 +274,10 @@ Tibshirani, Robert (1996). Regression Shrinkage and Selection Via the Lasso. Jou
 Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
 
 Tierney, Luke (1994). Markov Chains for Exploring Posterior Distributions. The Annals of Statistics 22(4):1701-1728. https://doi.org/10.1214/aos/1176325750
+
+Transtrum, Mark K.; Qiu, Peng (2014). Model Reduction by Manifold Boundaries. Physical Review Letters 113(9):098701. https://doi.org/10.1103/PhysRevLett.113.098701
+
+Transtrum, Mark K.; Qiu, Peng (2016). Bridging Mechanistic and Phenomenological Models of Complex Biological Systems. PLOS Computational Biology 12(5):e1004915. https://doi.org/10.1371/journal.pcbi.1004915
 
 Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
 

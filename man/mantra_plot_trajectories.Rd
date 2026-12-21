@@ -9,6 +9,13 @@ mantra_plot_trajectories(
   subject = NULL,
   limit = NULL,
   layout = NULL,
+  color_by = NULL,
+  facet_by = NULL,
+  max_levels = NULL,
+  cuts = NULL,
+  continuous_color = FALSE,
+  grouping_events = NULL,
+  grouping_model = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -23,6 +30,20 @@ mantra_plot_trajectories(
 \item{limit}{A whole number (\code{--limit}). CLI default \code{200}.}
 
 \item{layout}{A string (\code{--layout}). CLI default \code{panels}. One of \code{panels}, \code{overlay}. Several endpoints in a panel each, or overlaid in their own colours}
+
+\item{color_by}{A string (\code{--color-by}). Colour the records by a variable: \code{subject}, \code{endpoint}, \code{record_state}, \code{replicate}, \code{occasion}, \code{dose_group}, a column of the figure, or a declared covariate or series of the event document (read at each record's time)}
+
+\item{facet_by}{A string (several allowed) (\code{--facet-by}). Panels by one variable, or two as \verb{ROWS,COLUMNS}; a figure already in panels (by endpoint) takes one more}
+
+\item{max_levels}{A whole number (\code{--max-levels}). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused}
+
+\item{cuts}{A string (several allowed) (\code{--cuts}). \verb{VAR=A,B,...}: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise}
+
+\item{continuous_color}{\code{TRUE} or \code{FALSE} (\code{--continuous-color}). CLI default \code{false}. Colour by a numeric \code{--color-by} on a continuous colour bar}
+
+\item{grouping_events}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--grouping-events}). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads \code{events} (\code{mantra_document_show()}).}
+
+\item{grouping_model}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--grouping-model}). The model package whose occasion rule \code{occasion} is read through (default: a run bundle's model). Reads \code{model-package} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 

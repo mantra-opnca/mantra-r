@@ -19,6 +19,7 @@ mantra_aggregate_simulate(
   lanes = NULL,
   numerical_mode = NULL,
   joint_pass = NULL,
+  ode_gradient = NULL,
   capture_failures = FALSE,
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
@@ -57,6 +58,8 @@ mantra_aggregate_simulate(
 \item{numerical_mode}{A string (\code{--numerical-mode}). CLI default \code{strict}. One of \code{strict}, \code{relaxed}. \code{relaxed} sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike \code{--threads} and \code{--lanes} it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (\code{docs/execution-contract.md}), is still the same at every thread count, and says so in its result's \code{execution} entry}
 
 \item{joint_pass}{A string (\code{--joint-pass}). CLI default \code{direct}. One of \code{direct}, \code{factored}. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): \code{direct} carries the joint coordinate through the kernel; \code{factored} runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like \verb{--numerical-mode relaxed}, a factored fit agrees with the direct one to a tolerance (\code{docs/execution-contract.md}) and says so in its result's \code{execution} entry. A \code{generic_ode} is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (\code{tsit45_jet}, \code{vern7_jet}, \code{rodas4_jet}). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a \code{generic_ode} its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)}
+
+\item{ode_gradient}{A string (\code{--ode-gradient}). CLI default \code{forward}. One of \code{forward}, \code{checkpointed_adjoint}. How a fit's gradient is taken through an integrated \code{generic_ode} (issue #329, slice 5): \code{forward} sensitivities carry one tangent per coordinate through the solve; \code{checkpointed_adjoint} takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's \code{execution} entry. Read only by a fit of a plan with no random effect, integrated by \code{bdf}, under \code{bfgs} or \code{lbfgs} (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value}
 
 \item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators}
 

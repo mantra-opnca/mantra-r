@@ -12,6 +12,7 @@
 #' @param generic_ode_solver_higher_order A string (`--generic-ode-solver-higher-order`). Override the `generic_ode` solver method for joint third-/fourth-order augmented solves. See `--generic-ode-solver-value-only`
 #' @param generic_ode_rtol A number (`--generic-ode-rtol`). Relative error tolerance of every `generic_ode` solve (issues #251, #253). Default `1e-8`, bit for bit what results were computed at before this flag existed. Loosening it is an explicit accuracy trade: faster, with a measured shift in the optimum (`validation/generic_ode_speed/README.md`). Must be in (0, 1e-2\]
 #' @param generic_ode_backend A string (`--generic-ode-backend`). Which backend executes a `generic_ode` component (issue #139): `auto` (the default) takes the one compilation resolved — the matrix exponential for a component proved affine in its state (`inspect-model` reports `affine_in_state`), the integrator otherwise — and `integrator` integrates every `generic_ode`, also a proved-affine one. `affine_split` (declared, issue #437) solves a component's feed-forward affine block (`inspect-model` reports `affine_split`) in closed form by the matrix exponential and integrates the rest with it as a known input, the error test reading the rest alone; it runs on `tsit45_jet` or `vern7_jet` at every order and is refused by name otherwise. The `--generic-ode-*` solver and tolerance flags apply only where the integrator runs
+#' @param generic_ode_linear_solver A string (`--generic-ode-linear-solver`). The linear solver of a `generic_ode`'s implicit (`bdf`, `esdirk34`, `rodas4`) value-only and first-order solves and of the checkpointed adjoint (issue #329, slice 5): `dense` (the default, every result's bits as before), `sparse` (sparse LU over the Jacobian's detected pattern: the same solve to the solver's tolerance, not the same bits), or `auto` (sparse where the component has at least 40 states and its derivatives' structural pattern fills at most 15% of the square, dense otherwise; decided from the structure, never from a solve). Second- and higher-order solves keep their own solvers
 #' @param guard_margin A number (`--guard-margin`). The margin, as a fraction of a comparison's sides (at least one), within which a model-event guard's decisive comparison is refused by name (issue #326): runtime policy, recorded in run bundles. Default `1e-6`. Must be positive and below `1e-2`
 #' @param generic_ode_atol A number (`--generic-ode-atol`). Absolute error tolerance of every `generic_ode` solve. Default `1e-10`. Must be positive
 #' @param generic_ode_deriv_atol_factor A number (`--generic-ode-deriv-atol-factor`). Factor applied to `--generic-ode-atol` for the derivative slots of the second- and higher-order `generic_ode` solves (issue #256, gate C); value slots keep the plain `atol`. Default `1e2` (derivative atol `1e-8` at the default `atol`). `1` reproduces the earlier behaviour bit for bit. Must be at least 1
@@ -28,6 +29,7 @@ mantra_solver <- function(
     generic_ode_solver_higher_order = NULL,
     generic_ode_rtol = NULL,
     generic_ode_backend = NULL,
+    generic_ode_linear_solver = NULL,
     guard_margin = NULL,
     generic_ode_atol = NULL,
     generic_ode_deriv_atol_factor = NULL,
@@ -35,7 +37,7 @@ mantra_solver <- function(
     generic_ode_step_budget = NULL,
     generic_ode_sensitivity_error_control = NULL,
     status_snapshot = NULL) {
-  settings <- list(generic_ode_solver_value_only = generic_ode_solver_value_only, generic_ode_solver_first_order = generic_ode_solver_first_order, generic_ode_solver_second_order = generic_ode_solver_second_order, generic_ode_solver_higher_order = generic_ode_solver_higher_order, generic_ode_rtol = generic_ode_rtol, generic_ode_backend = generic_ode_backend, guard_margin = guard_margin, generic_ode_atol = generic_ode_atol, generic_ode_deriv_atol_factor = generic_ode_deriv_atol_factor, generic_ode_state_atol = generic_ode_state_atol, generic_ode_step_budget = generic_ode_step_budget, generic_ode_sensitivity_error_control = generic_ode_sensitivity_error_control, status_snapshot = status_snapshot)
+  settings <- list(generic_ode_solver_value_only = generic_ode_solver_value_only, generic_ode_solver_first_order = generic_ode_solver_first_order, generic_ode_solver_second_order = generic_ode_solver_second_order, generic_ode_solver_higher_order = generic_ode_solver_higher_order, generic_ode_rtol = generic_ode_rtol, generic_ode_backend = generic_ode_backend, generic_ode_linear_solver = generic_ode_linear_solver, guard_margin = guard_margin, generic_ode_atol = generic_ode_atol, generic_ode_deriv_atol_factor = generic_ode_deriv_atol_factor, generic_ode_state_atol = generic_ode_state_atol, generic_ode_step_budget = generic_ode_step_budget, generic_ode_sensitivity_error_control = generic_ode_sensitivity_error_control, status_snapshot = status_snapshot)
   structure(settings[!vapply(settings, is.null, logical(1))], class = "mantra_solver")
 }
 
@@ -959,6 +961,7 @@ mantra_design_sampling <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -1005,6 +1008,7 @@ mantra_design_mie_be <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -1028,6 +1032,7 @@ mantra_design_mie_be <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -1886,6 +1891,46 @@ mantra_laplace_adequacy <- function(
   )
 }
 
+#' Test the structural identifiability of a generic_ode model's unknowns
+#'
+#' Runs `mantra structural-identifiability` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Structural identifiability of a `generic_ode` model's unknowns (issue #329, slice 5): Sedoglavic's exact rank test of the observed outputs' Taylor coefficients over a prime field at random points, from a `mantra.structural-identifiability-request/v1alpha1`. It is the noise-free question, what the outputs as functions of time determine under the declared input, never what a dataset determines (that is `mantra identifiability`). Full rank is certain; a deficiency carries the reported probability bound. Only rational dynamics are evaluated, and any other node that depends on an unknown or the state is refused by name
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. Reads `structural-identifiability-request` (`mantra_document_show()`).
+#' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). The parameters a fit holds (`mantra.held-parameter-request/v1alpha1`), known in the question. Reads `held-parameter-request` (`mantra_document_show()`).
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_structural_identifiability`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"structural-identifiability"`.
+#' @export
+mantra_structural_identifiability <- function(
+    model,
+    request,
+    held_request = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("structural-identifiability",
+    list(
+    model = model,
+    request = request,
+    held_request = held_request,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Local identifiability assessment
 #'
 #' Runs `mantra identifiability` in process: the CLI's own parser and command, so the report
@@ -1969,6 +2014,7 @@ mantra_identifiability <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -2017,6 +2063,7 @@ mantra_causal_er <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -2040,6 +2087,7 @@ mantra_causal_er <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -2075,6 +2123,7 @@ mantra_causal_er <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -2124,6 +2173,7 @@ mantra_mie_be <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -2150,6 +2200,7 @@ mantra_mie_be <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -2186,6 +2237,7 @@ mantra_mie_be <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -2229,6 +2281,7 @@ mantra_benchmark_fit <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -2254,6 +2307,7 @@ mantra_benchmark_fit <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -2458,7 +2512,7 @@ mantra_sir <- function(
 #' @param saddle_radius A number (`--saddle-radius`). The first escape trial's radius in the metric's units (default 1)
 #' @param saddle_min_radius A number (`--saddle-min-radius`). The radius below which no escape trial is made (default 1e-6)
 #' @param saddle_max_trials A whole number (`--saddle-max-trials`). Trial radii per escape attempt, each refusal quartering the radius (default 8)
-#' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`, `gage`, `cma-es`, `multistart`, `full-fisher-rao-trust-region`, `iterative-two-stage`, `saem`, `importance-sampling`, `importance-em`, `nuts`, `metropolis-gibbs`, `npag`, `group-lasso`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (`mantra optimizers`, `latent_structures`; issue #314); any other is refused by name. See `validation/structured_optimizers/README.md`
+#' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`, `gage`, `cma-es`, `multistart`, `full-fisher-rao-trust-region`, `iterative-two-stage`, `saem`, `importance-sampling`, `importance-em`, `nuts`, `metropolis-gibbs`, `npag`, `group-lasso`, `ess`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (`mantra optimizers`, `latent_structures`; issue #314); any other is refused by name. See `validation/structured_optimizers/README.md`
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
@@ -2469,6 +2523,7 @@ mantra_sir <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -2534,6 +2589,7 @@ mantra_sir <- function(
 #' - `gage`: `pillai2017` (pharmacometric introduction), `lee2026` (advocacy); `mantra_references("gage")`.
 #' - `cma-es`: `hansen2001` (variant implemented), `hansen2016` (variant implemented), `auger2005` (variant implemented), `hansen2011` (variant implemented); `mantra_references("cma-es")`.
 #' - `multistart`: `raue2013` (advocacy), `joe2008` (variant implemented); `mantra_references("multistart")`.
+#' - `ess`: `pyscat` (software precedent); `mantra_references("ess")`.
 #' - `full-fisher-rao-trust-region`: `amari1998` (advocacy); `mantra_references("full-fisher-rao-trust-region")`.
 #' - `group-lasso`: `yuan2006` (variant implemented), `lee2014` (variant implemented); `mantra_references("group-lasso")`.
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
@@ -2613,6 +2669,8 @@ mantra_sir <- function(
 #' Raue, Andreas; Schilling, Marcel; Bachmann, Julie; Matteson, Andrew; Schelke, Max; Kaschek, Daniel; Hug, Sabine; Kreutz, Clemens; Harms, Brian D.; Theis, Fabian J.; Klingmüller, Ursula; Timmer, Jens (2013). Lessons Learned from Quantitative Dynamical Modeling in Systems Biology. PLoS ONE 8(9):e74335. https://doi.org/10.1371/journal.pone.0074335
 #'
 #' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
+#'
+#' Weindl, Daniel (n.d.). pyscat 0.1.0: a Python library for scatter-search metaheuristics (pyscat/ess.py, pyscat/refset.py). ICB-DCM (GitHub; BSD-3-Clause). https://github.com/ICB-DCM/pyscat
 #'
 #' Yuan, Ming; Lin, Yi (2006). Model Selection and Estimation in Regression with Grouped Variables. Journal of the Royal Statistical Society Series B: Statistical Methodology 68(1):49-67. https://doi.org/10.1111/j.1467-9868.2005.00532.x
 #'
@@ -2709,6 +2767,7 @@ mantra_fit <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -2794,6 +2853,7 @@ mantra_fit <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -2864,6 +2924,7 @@ mantra_fit <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -2997,6 +3058,7 @@ mantra_fit_pipeline <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -3027,6 +3089,7 @@ mantra_fit_pipeline <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -3066,6 +3129,7 @@ mantra_fit_pipeline <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -3115,6 +3179,7 @@ mantra_screen_models <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -3142,6 +3207,7 @@ mantra_screen_models <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -3180,6 +3246,7 @@ mantra_screen_models <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -3230,6 +3297,7 @@ mantra_screen_covariates <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -3255,6 +3323,7 @@ mantra_screen_covariates <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -3291,6 +3360,7 @@ mantra_screen_covariates <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -3343,6 +3413,7 @@ mantra_search_covariates <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -3368,6 +3439,7 @@ mantra_search_covariates <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -3480,6 +3552,7 @@ mantra_objective_decomposition <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -3527,6 +3600,7 @@ mantra_held_out_density <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -3551,6 +3625,7 @@ mantra_held_out_density <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -3641,6 +3716,8 @@ mantra_commands <- function(
 #'
 #' Absil, P.-A.; Mahony, R.; Sepulchre, R. (2008). Optimization Algorithms on Matrix Manifolds. Princeton University Press. ISBN 9781400830244. https://doi.org/10.1515/9781400830244
 #'
+#' Allen, RJ; Rieger, TR; Musante, CJ (2016). Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models. CPT: Pharmacometrics & Systems Pharmacology 5(3):140-146. https://doi.org/10.1002/psp4.12063
+#'
 #' Amari, Shun-ichi (1998). Natural Gradient Works Efficiently in Learning. Neural Computation 10(2):251-276. https://doi.org/10.1162/089976698300017746
 #'
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
@@ -3720,6 +3797,8 @@ mantra_commands <- function(
 #' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
 #'
 #' Haem, Elham; Harling, Kajsa; Ayatollahi, Seyyed Mohammad Taghi; Zare, Najaf; Karlsson, Mats O. (2017). Adjusted adaptive Lasso for covariate model-building in nonlinear mixed-effect pharmacokinetic models. Journal of Pharmacokinetics and Pharmacodynamics 44(1):55-66. https://doi.org/10.1007/s10928-017-9504-6
+#'
+#' Hainmueller, Jens (2012). Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies. Political Analysis 20(1):25-46. https://doi.org/10.1093/pan/mpr025
 #'
 #' Hansen, Nikolaus; Ostermeier, Andreas (2001). Completely Derandomized Self-Adaptation in Evolution Strategies. Evolutionary Computation 9(2):159-195. https://doi.org/10.1162/106365601750190398
 #'
@@ -3821,6 +3900,8 @@ mantra_commands <- function(
 #'
 #' PsN (Perl-speaks-NONMEM) (2020). scmplus user guide, PsN 5.7.2 (revised 2020-09-15). Perl-speaks-NONMEM (PsN) documentation. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/scmplus_userguide.pdf
 #'
+#' Weindl, Daniel (n.d.). pyscat 0.1.0: a Python library for scatter-search metaheuristics (pyscat/ess.py, pyscat/refset.py). ICB-DCM (GitHub; BSD-3-Clause). https://github.com/ICB-DCM/pyscat
+#'
 #' Koenker, Roger (1999). quantreg: Quantile Regression. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.quantreg
 #'
 #' Raue, Andreas; Schilling, Marcel; Bachmann, Julie; Matteson, Andrew; Schelke, Max; Kaschek, Daniel; Hug, Sabine; Kreutz, Clemens; Harms, Brian D.; Theis, Fabian J.; Klingmüller, Ursula; Timmer, Jens (2013). Lessons Learned from Quantitative Dynamical Modeling in Systems Biology. PLoS ONE 8(9):e74335. https://doi.org/10.1371/journal.pone.0074335
@@ -3868,6 +3949,10 @@ mantra_commands <- function(
 #' Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
 #'
 #' Tierney, Luke (1994). Markov Chains for Exploring Posterior Distributions. The Annals of Statistics 22(4):1701-1728. https://doi.org/10.1214/aos/1176325750
+#'
+#' Transtrum, Mark K.; Qiu, Peng (2014). Model Reduction by Manifold Boundaries. Physical Review Letters 113(9):098701. https://doi.org/10.1103/PhysRevLett.113.098701
+#'
+#' Transtrum, Mark K.; Qiu, Peng (2016). Bridging Mechanistic and Phenomenological Models of Complex Biological Systems. PLOS Computational Biology 12(5):e1004915. https://doi.org/10.1371/journal.pcbi.1004915
 #'
 #' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
 #'
@@ -7876,6 +7961,116 @@ mantra_model_derive_derivatives <- function(
   )
 }
 
+#' Declare a state assignment of a generic_ode component
+#'
+#' Runs `mantra model add-assignment` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Declares a state assignment of the model's `generic_ode` component (issue #329), written in the grammar's shape: `{id = wash, values = {L = literal(value = 0)}}`. A `reset` event naming it (`{"kind": "reset", "assignment": "wash"}`) sets those states to its values
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path. Reads `model-package` (`mantra_document_show()`).
+#' @param assignment A string (`--assignment`). Required. The assignment as text, or `@FILE`
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_add_assignment`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model add-assignment"`.
+#' @export
+mantra_model_add_assignment <- function(
+    model,
+    assignment,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model add-assignment",
+    list(
+    model = model,
+    assignment = assignment,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Remove a declared state assignment of a generic_ode component
+#'
+#' Runs `mantra model remove-assignment` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Removes a declared state assignment
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path. Reads `model-package` (`mantra_document_show()`).
+#' @param id A string (positional). Required.
+#' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
+#' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
+#' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
+#' @param summary `TRUE` or `FALSE` (`--summary`). CLI default `false`. Also print the draft's status for a person on stderr: what is missing and what to run next. stdout is the report alone either way
+#' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
+#' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
+#' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_remove_assignment`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model remove-assignment"`.
+#' @export
+mantra_model_remove_assignment <- function(
+    model,
+    id,
+    output = NULL,
+    dry_run = FALSE,
+    require = NULL,
+    summary = FALSE,
+    to_batch = NULL,
+    preview = FALSE,
+    expect_digest = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model remove-assignment",
+    list(
+    model = model,
+    id = id,
+    output = output,
+    dry_run = dry_run,
+    require = require,
+    summary = summary,
+    to_batch = to_batch,
+    preview = preview,
+    expect_digest = expect_digest
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Declare a model-event rule, written as text
 #'
 #' Runs `mantra model add-model-event` in process: the CLI's own parser and command, so the report
@@ -8907,6 +9102,7 @@ mantra_frem_predict <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -8949,6 +9145,7 @@ mantra_postre_bank <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -8973,6 +9170,7 @@ mantra_postre_bank <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9049,6 +9247,7 @@ mantra_postre_surface <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -9094,6 +9293,7 @@ mantra_postre_select <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9121,6 +9321,7 @@ mantra_postre_select <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9158,6 +9359,7 @@ mantra_postre_select <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -9213,6 +9415,7 @@ mantra_postre_stepwise <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9240,6 +9443,7 @@ mantra_postre_stepwise <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9278,6 +9482,7 @@ mantra_postre_stepwise <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -9339,6 +9544,7 @@ mantra_postre_lasso <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9366,6 +9572,7 @@ mantra_postre_lasso <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9405,6 +9612,7 @@ mantra_postre_lasso <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -9452,6 +9660,7 @@ mantra_postre_full_model <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9478,6 +9687,7 @@ mantra_postre_full_model <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9515,6 +9725,7 @@ mantra_postre_full_model <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -9564,6 +9775,7 @@ mantra_postre_frem <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9590,6 +9802,7 @@ mantra_postre_frem <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9626,6 +9839,7 @@ mantra_postre_frem <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -9679,6 +9893,7 @@ mantra_postre_search <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9706,6 +9921,7 @@ mantra_postre_search <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9745,6 +9961,7 @@ mantra_postre_search <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -9818,6 +10035,7 @@ mantra_postre_projpred <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9844,6 +10062,7 @@ mantra_postre_projpred <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9881,6 +10100,7 @@ mantra_postre_projpred <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -9926,6 +10146,7 @@ mantra_postre_library <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -9950,6 +10171,7 @@ mantra_postre_library <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -9986,6 +10208,7 @@ mantra_postre_library <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -10029,6 +10252,7 @@ mantra_postre_refit <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -10054,6 +10278,7 @@ mantra_postre_refit <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -10309,6 +10534,7 @@ mantra_propose_effect_folds <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -10351,6 +10577,7 @@ mantra_propose_effect_sample <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -10375,6 +10602,7 @@ mantra_propose_effect_sample <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -10510,6 +10738,7 @@ mantra_propose_effect_lower <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -10554,6 +10783,7 @@ mantra_propose_effect_refit <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -10580,6 +10810,7 @@ mantra_propose_effect_refit <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -10616,6 +10847,7 @@ mantra_propose_effect_refit <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -10657,6 +10889,7 @@ mantra_aggregate_check <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -10680,6 +10913,7 @@ mantra_aggregate_check <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -10714,6 +10948,7 @@ mantra_aggregate_check <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -10758,6 +10993,7 @@ mantra_aggregate_moments <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -10781,6 +11017,7 @@ mantra_aggregate_moments <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -10815,6 +11052,7 @@ mantra_aggregate_moments <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -10859,6 +11097,7 @@ mantra_aggregate_evaluate <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -10882,6 +11121,7 @@ mantra_aggregate_evaluate <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -10916,6 +11156,7 @@ mantra_aggregate_evaluate <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -10960,6 +11201,7 @@ mantra_aggregate_fit <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -10983,6 +11225,7 @@ mantra_aggregate_fit <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -11017,6 +11260,7 @@ mantra_aggregate_fit <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -11059,6 +11303,7 @@ mantra_aggregate_simulate <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -11083,6 +11328,7 @@ mantra_aggregate_simulate <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -11159,16 +11405,24 @@ mantra_qsp_compile <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
 #' @param grid A whole number (`--grid`). Add this many evenly spaced times, from each experiment's state start to its last declared output time, to every requested output
+#' @param states `TRUE` or `FALSE` (`--states`). CLI default `false`. Add every dynamic state's amount at each experiment's output times
+#' @param fluxes `TRUE` or `FALSE` (`--fluxes`). CLI default `false`. Add every declared reaction's flux at each experiment's output times; refused for a model that declares no reactions (fluxes are never inferred from the derivatives)
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). A `mantra.qsp-fit-result/v1alpha1` of this model, protocol, measurements and request
 #' @param measurements A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--measurements`). The `mantra.qsp-measurements/v1alpha1` the fit read. Reads `qsp-measurements` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). The `mantra.qsp-calibration-request/v1alpha1` the fit ran under. Reads `qsp-calibration-request` (`mantra_document_show()`).
 #' @param band_level A number (`--band-level`). The central probability of each record's prediction band. Under `DeterministicMechanisticLikelihood` it is read from keyed draws of the endpoint's residual law; under `WeightedResidualCost` only with `known_inverse_variance` weights, in closed form, and refused otherwise
 #' @param band_draws A whole number (`--band-draws`). CLI default `2000`. Draws per record for a band under the likelihood objective
 #' @param seed A whole number (`--seed`). CLI default `329`. The seed of those draws
+#' @param vpop A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--vpop`). A `mantra.qsp-vpop/v1alpha1` (`qsp vpop`): simulate its weighted virtual patients under this protocol instead (`mantra.qsp-vpop-simulation/v1alpha1`), each kept by its candidate index, with weighted summaries of the prevalence-weighted virtual population at every declared output: never a posterior predictive or parameter uncertainty. A VP that fails keeps its weight, named in every summary
+#' @param ledger A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--ledger`). The cohort ledger (`qsp cohort --ledger`) the VPop was weighted over, checked by its digest
+#' @param quantiles A number (several allowed) (`--quantiles`). The probabilities of the weighted quantiles (the inverse of the weighted empirical distribution function), comma separated
+#' @param contrast A string (several allowed) (`--contrast`). A paired contrast `EXPERIMENT:REFERENCE`, summarised over the same VPs; repeatable
+#' @param metrics A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--metrics`). A `mantra.derived-metric-request` read on every VP's scenario under each experiment, summarised by weight over the VPs whose metric is `ok`, the rest named by reason. Reads `derived-metric-request` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -11205,16 +11459,24 @@ mantra_qsp_simulate <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
     grid = NULL,
+    states = FALSE,
+    fluxes = FALSE,
     fit = NULL,
     measurements = NULL,
     request = NULL,
     band_level = NULL,
     band_draws = NULL,
     seed = NULL,
+    vpop = NULL,
+    ledger = NULL,
+    quantiles = NULL,
+    contrast = NULL,
+    metrics = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -11233,16 +11495,497 @@ mantra_qsp_simulate <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
     grid = grid,
+    states = states,
+    fluxes = fluxes,
     fit = fit,
     measurements = measurements,
     request = request,
     band_level = band_level,
     band_draws = band_draws,
     seed = seed,
+    vpop = vpop,
+    ledger = ledger,
+    quantiles = quantiles,
+    contrast = contrast,
+    metrics = metrics,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Draw QSP virtual patients and hold each to the declared plausibility rules
+#'
+#' Runs `mantra qsp cohort` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Draw candidate virtual patients from the request's declared measure over mechanistic axes, simulate each under the protocol and hold it to the declared plausibility rules (`mantra.qsp-cohort-request/v1alpha1`). Every candidate is a ledger row (`mantra.qsp-cohort-ledger/v1alpha1` NDJSON, `--ledger`) with its point, outputs, rule margins and status (`accepted`, `impossible_bounds`, `solver_failed`, `output_failed`, `equilibrium_failed`, `implausible`); the report (`mantra.qsp-cohort-report/v1alpha1`) counts them and names the ledger by its SHA-256. Candidate `k` is drawn on its own keyed stream, so the ledger does not depend on the threads
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package: `mantra.model-package/v1alpha5` with no random effect. Reads `model-package` (`mantra_document_show()`).
+#' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`. Reads `qsp-protocol` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-cohort-request/v1alpha1`. Reads `qsp-cohort-request` (`mantra_document_show()`).
+#' @param ledger A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--ledger`). Required. Where to write the ledger
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_qsp_cohort`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"qsp cohort"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `qsp-virtual-population`: `allen2016` (pharmacometric introduction), `hainmueller2012` (origin); `mantra_references("qsp-virtual-population")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Allen, RJ; Rieger, TR; Musante, CJ (2016). Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models. CPT: Pharmacometrics & Systems Pharmacology 5(3):140-146. https://doi.org/10.1002/psp4.12063
+#'
+#' Hainmueller, Jens (2012). Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies. Political Analysis 20(1):25-46. https://doi.org/10.1093/pan/mpr025
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
+#' @export
+mantra_qsp_cohort <- function(
+    model,
+    protocol,
+    request,
+    ledger,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    joint_pass = NULL,
+    ode_gradient = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("qsp cohort",
+    list(
+    model = model,
+    protocol = protocol,
+    request = request,
+    ledger = ledger,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Screen a QSP cohort's candidates by Gaussian-process surrogates of the rules (research)
+#'
+#' Runs `mantra qsp surrogate-cohort` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' A cohort whose candidates are screened by Gaussian-process surrogates of the rules' margins before any is simulated (`mantra.qsp-surrogate-cohort-request/v1alpha1`; research, `docs/qsp-sbi.md`). The candidates are the embedded cohort request's own, on the same keyed streams as `qsp cohort`; the pilot trains the surrogates, the hold-out is simulated and screened to measure their errors, and a later candidate the screen refuses is `surrogate_screened`, never simulated and never accepted. The ledger is `qsp cohort`'s format; the report (`mantra.qsp-surrogate-cohort-report/v1alpha1`) adds the surrogates and the hold-out's false reject and false accept rates
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package: `mantra.model-package/v1alpha5` with no random effect. Reads `model-package` (`mantra_document_show()`).
+#' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`. Reads `qsp-protocol` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-surrogate-cohort-request/v1alpha1`. Reads `qsp-surrogate-cohort-request` (`mantra_document_show()`).
+#' @param ledger A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--ledger`). Required. Where to write the ledger
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_qsp_surrogate_cohort`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"qsp surrogate-cohort"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
+#' @export
+mantra_qsp_surrogate_cohort <- function(
+    model,
+    protocol,
+    request,
+    ledger,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    joint_pass = NULL,
+    ode_gradient = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("qsp surrogate-cohort",
+    list(
+    model = model,
+    protocol = protocol,
+    request = request,
+    ledger = ledger,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Calibrate one QSP patient by approximate Bayesian computation with sequential Monte Carlo (research)
+#'
+#' Runs `mantra qsp abc` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' One patient's measurements calibrated by approximate Bayesian computation with sequential Monte Carlo, Beaumont et al.'s population Monte Carlo sampler (`mantra.qsp-abc-request/v1alpha1`; research, `docs/qsp-sbi.md`). The particles are a sample of `ApproximateBayesianComputationPosterior`, the posterior given that the simulated records lie within the final tolerance of the observed ones under the declared distance, never the posterior given the data and never prevalence weights (`mantra.qsp-abc-report/v1alpha1`). Every particle is drawn on its own keyed streams, so the report does not depend on the threads
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package: `mantra.model-package/v1alpha5` with no random effect. Reads `model-package` (`mantra_document_show()`).
+#' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`. Reads `qsp-protocol` (`mantra_document_show()`).
+#' @param measurements A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-measurements/v1alpha1`: one patient, one replicate per experiment. Reads `qsp-measurements` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-abc-request/v1alpha1`. Reads `qsp-abc-request` (`mantra_document_show()`).
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_qsp_abc`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"qsp abc"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
+#' @export
+mantra_qsp_abc <- function(
+    model,
+    protocol,
+    measurements,
+    request,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    joint_pass = NULL,
+    ode_gradient = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("qsp abc",
+    list(
+    model = model,
+    protocol = protocol,
+    measurements = measurements,
+    request = request,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Global sensitivity of one QSP protocol output over the model's chart coordinates
+#'
+#' Runs `mantra qsp sensitivity` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Global sensitivity of one protocol output over the model's chart coordinates (`mantra.qsp-sensitivity-result/v1alpha1`): a `mantra.surface-exploration-request/v1alpha1` with a `morris` or `saltelli_sobol` design over a box of chart coordinates and one `supplied_quantity` evaluand named by the target (`protocol_output:EXPERIMENT/ENDPOINT@TIME` or `derived_metric:EXPERIMENT/METRIC`, `@time` for a metric's time). The measure is independent and uniform on the box: a VPop's weights or a correlated measure are never assumed. Each point, failed ones with their reasons, in `--points`
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package: `mantra.model-package/v1alpha5` with no random effect. Reads `model-package` (`mantra_document_show()`).
+#' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`. Reads `qsp-protocol` (`mantra_document_show()`).
+#' @param exploration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.surface-exploration-request/v1alpha1`. Reads `surface-exploration-request` (`mantra_document_show()`).
+#' @param experiment A string (`--experiment`). Required. The experiment the target is read under
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param endpoint A string (`--endpoint`). The endpoint the target reads, at `--time`, one of the experiment's output times
+#' @param time A number (`--time`).
+#' @param metric A string (`--metric`). A derived metric of the experiment's scenario, by its id in `--metrics`
+#' @param metrics A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--metrics`). The `mantra.derived-metric-request` holding `--metric`. Reads `derived-metric-request` (`mantra_document_show()`).
+#' @param metric_time `TRUE` or `FALSE` (`--metric-time`). CLI default `false`. Read the metric's time (a `time_of_maximum`, a `first_crossing`) instead of its value
+#' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). Where to write the points (NDJSON, one `mantra.surface-exploration-point/v1alpha1` per line after its header)
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_qsp_sensitivity`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"qsp sensitivity"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
+#' @export
+mantra_qsp_sensitivity <- function(
+    model,
+    protocol,
+    exploration,
+    experiment,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    joint_pass = NULL,
+    ode_gradient = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    endpoint = NULL,
+    time = NULL,
+    metric = NULL,
+    metrics = NULL,
+    metric_time = FALSE,
+    points = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("qsp sensitivity",
+    list(
+    model = model,
+    protocol = protocol,
+    exploration = exploration,
+    experiment = experiment,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    endpoint = endpoint,
+    time = time,
+    metric = metric,
+    metrics = metrics,
+    metric_time = metric_time,
+    points = points,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Weight a QSP cohort's accepted virtual patients to declared population targets
+#'
+#' Runs `mantra qsp vpop` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Weight a cohort's accepted virtual patients to declared population targets (`mantra.qsp-vpop-request/v1alpha1`): the weights minimize the targets' discrepancy plus `lambda KL(w || uniform)`, solved exactly through its dual with its duality gap reported (`mantra.qsp-vpop/v1alpha1`). A calibration target no weighting reaches is refused; a weighting below the declared ESS floor is reported `degenerate`; held-out targets are reported, never fitted
+#'
+#' @param ledger A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The cohort ledger, checked against the request's `ledger_sha256`
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-vpop-request/v1alpha1`. Reads `qsp-vpop-request` (`mantra_document_show()`).
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_qsp_vpop`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"qsp vpop"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `qsp-virtual-population`: `allen2016` (pharmacometric introduction), `hainmueller2012` (origin); `mantra_references("qsp-virtual-population")`.
+#' @references
+#' Allen, RJ; Rieger, TR; Musante, CJ (2016). Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models. CPT: Pharmacometrics & Systems Pharmacology 5(3):140-146. https://doi.org/10.1002/psp4.12063
+#'
+#' Hainmueller, Jens (2012). Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies. Political Analysis 20(1):25-46. https://doi.org/10.1093/pan/mpr025
+#' @export
+mantra_qsp_vpop <- function(
+    ledger,
+    request,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("qsp vpop",
+    list(
+    ledger = ledger,
+    request = request,
     output = output
     ),
     solver = solver,
@@ -11274,6 +12017,7 @@ mantra_qsp_simulate <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -11325,6 +12069,7 @@ mantra_qsp_fit <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -11348,6 +12093,7 @@ mantra_qsp_fit <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -11383,6 +12129,7 @@ mantra_qsp_fit <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -11430,6 +12177,7 @@ mantra_qsp_profile <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -11456,11 +12204,230 @@ mantra_qsp_profile <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
     fit = fit,
     points = points,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Trace the weakest direction of a model's QoI manifold to a candidate boundary
+#'
+#' Runs `mantra reduce trace` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Trace the weakest direction of the design QoIs' prediction manifold (`mantra.reduction-request/v1alpha1`): the scaled Jacobian's singular values at the package's values, then both signs of the weakest resolved direction along the geodesic of the pullback metric `J'J` to a candidate boundary, each branch's outcome named (`mantra.reduction-trace/v1alpha1`). A boundary candidate is traced again under tighter tolerances and kept only where the two agree
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package: `mantra.model-package/v1alpha5` with no random effect. Reads `model-package` (`mantra_document_show()`).
+#' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`: design QoIs on its calibration split, validation QoIs on its validation split. Reads `qsp-protocol` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.reduction-request/v1alpha1`. Reads `reduction-request` (`mantra_document_show()`).
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_reduce_trace`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"reduce trace"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `mbam`: `transtrum2014` (origin), `transtrum2016` (variant implemented); `mantra_references("mbam")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
+#'
+#' Transtrum, Mark K.; Qiu, Peng (2014). Model Reduction by Manifold Boundaries. Physical Review Letters 113(9):098701. https://doi.org/10.1103/PhysRevLett.113.098701
+#'
+#' Transtrum, Mark K.; Qiu, Peng (2016). Bridging Mechanistic and Phenomenological Models of Complex Biological Systems. PLOS Computational Biology 12(5):e1004915. https://doi.org/10.1371/journal.pcbi.1004915
+#' @export
+mantra_reduce_trace <- function(
+    model,
+    protocol,
+    request,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    joint_pass = NULL,
+    ode_gradient = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("reduce trace",
+    list(
+    model = model,
+    protocol = protocol,
+    request = request,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Compile, calibrate and gate a declared limit of a traced boundary
+#'
+#' Runs `mantra reduce limit` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Compile a declared limit of a traced boundary (`mantra.reduction-limit/v1alpha1`) into a child package, check it, move the parent toward the limit, calibrate the child to the parent's anchor predictions on the design QoIs by `WeightedResidualCost`, and gate it on the validation QoIs (`mantra.reduction-report/v1alpha1`). The child is written only when it is accepted
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The parent model package the trace was made from. Reads `model-package` (`mantra_document_show()`).
+#' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1` the trace was made from. Reads `qsp-protocol` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.reduction-request/v1alpha1` the trace was made from. Reads `reduction-request` (`mantra_document_show()`).
+#' @param trace A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.reduction-trace/v1alpha1`
+#' @param limit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.reduction-limit/v1alpha1`. Reads `reduction-limit` (`mantra_document_show()`).
+#' @param child A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--child`). Required. Where to write the accepted child (`mantra.model-package/v1alpha5`); nothing is written for a rejected or exploratory one
+#' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
+#' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
+#' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
+#' @param rtr_curvature A string (`--rtr-curvature`). CLI default `exact`. One of `exact`, `adaptive`. Issue #256: the curvature `rtr` builds its trust-region model from. `exact` (the default) is the historical exact Hessian. `adaptive` starts without the Hessian of `0.5 log det H_i` (the costliest term: a fourth-order jet per subject) and switches to the exact one once three consecutive accepted steps mispredict the gradient change by more than 10%; measured at about -39% wall time on the `generic_ode` benchmark cases, and one start of one analytic case that converges under `exact` errors under it (`validation/generic_ode_speed/README.md`, 5.13). Rejected, not ignored, for any other optimizer, for `implicit-adjoint` and with `population_mixture`; it composes with `eta_predictor`. Reported uncertainty always uses the exact Hessian
+#' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`. What a subject's random effects the data do not inform are given: `ignore` (the default; every effect searched), `shrink-to-prior-mean` (an effect whose data information is below `--identifiability-threshold` is held at its prior conditional mean given the others, `Omega_UA Omega_AA^-1 eta_A`) or `strict-error` (such a subject's evaluation fails by name)
+#' @param identifiability_threshold A number (`--identifiability-threshold`). CLI default `0.01`. The data information below which `--unidentifiable-eta-policy` calls a random effect uninformed: the diagonal of the subject's data Fisher information at `eta = 0`, without the prior's curvature. Default `0.01`; read only by the two policies other than `ignore`
+#' @param threads A whole number (`--threads`). Worker threads. Runtime policy: no result changes by a bit with the count
+#' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
+#' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
+#' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
+#' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
+#' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
+#' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param reduced_package A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--reduced-package`). The caller's reduced package, for a `supplied` limit. Reads `model-package` (`mantra_document_show()`).
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_reduce_limit`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"reduce limit"`.
+#' @section Credit:
+#' Published methods this command runs, each claim checked in the work cited
+#' (`docs/references/README.md` in the MANTRA repository):
+#'
+#' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
+#' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
+#' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `mbam`: `transtrum2014` (origin), `transtrum2016` (variant implemented); `mantra_references("mbam")`.
+#' @references
+#' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
+#'
+#' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
+#'
+#' Transtrum, Mark K.; Qiu, Peng (2014). Model Reduction by Manifold Boundaries. Physical Review Letters 113(9):098701. https://doi.org/10.1103/PhysRevLett.113.098701
+#'
+#' Transtrum, Mark K.; Qiu, Peng (2016). Bridging Mechanistic and Phenomenological Models of Complex Biological Systems. PLOS Computational Biology 12(5):e1004915. https://doi.org/10.1371/journal.pcbi.1004915
+#' @export
+mantra_reduce_limit <- function(
+    model,
+    protocol,
+    request,
+    trace,
+    limit,
+    child,
+    eta_optimizer = NULL,
+    laplace_gradient_backend = NULL,
+    eta_predictor = NULL,
+    rtr_curvature = NULL,
+    unidentifiable_eta_policy = NULL,
+    identifiability_threshold = NULL,
+    threads = NULL,
+    lanes = NULL,
+    numerical_mode = NULL,
+    joint_pass = NULL,
+    ode_gradient = NULL,
+    capture_failures = FALSE,
+    retry_captured_subjects = NULL,
+    no_retry_captured_subjects = FALSE,
+    reduced_package = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("reduce limit",
+    list(
+    model = model,
+    protocol = protocol,
+    request = request,
+    trace = trace,
+    limit = limit,
+    child = child,
+    eta_optimizer = eta_optimizer,
+    laplace_gradient_backend = laplace_gradient_backend,
+    eta_predictor = eta_predictor,
+    rtr_curvature = rtr_curvature,
+    unidentifiable_eta_policy = unidentifiable_eta_policy,
+    identifiability_threshold = identifiability_threshold,
+    threads = threads,
+    lanes = lanes,
+    numerical_mode = numerical_mode,
+    joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
+    capture_failures = capture_failures,
+    retry_captured_subjects = retry_captured_subjects,
+    no_retry_captured_subjects = no_retry_captured_subjects,
+    reduced_package = reduced_package,
     output = output
     ),
     solver = solver,
@@ -11559,6 +12526,107 @@ mantra_exchange_sbml_export <- function(
   )
 }
 
+#' Import a PEtab v2 problem as a QSP model, protocol, measurement set and calibration request
+#'
+#' Runs `mantra exchange petab-import` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Read a PEtab v2 problem (its YAML file) into the four inputs of a QSP calibration (`mantra qsp fit`): `model.json`, `protocol.json`, `measurements.json` and `request.json`, with `certificate.json`, in `--output-dir`. Its one SBML model goes through `sbml-import` with the observables written in as assignment rules; a condition's parameter targets become covariates of the protocol's conditions, its species targets declared state assignments; a period at `-inf` an equilibrated start (`auto`) with its condition the pre-condition; each noise distribution its full density; the parameter table the held set, the estimated parameters' charts and the conventional trust region's box. PEtab v1, a required extension, a later parameter change and every other construct outside the subset are refused by name; priors, labels and units (PEtab's tables carry none) need `--allow-lossy`
+#'
+#' @param problem A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The PEtab v2 problem file (YAML)
+#' @param output_dir A path the command writes (`--output-dir`). Required. The directory the five files are written to (created if absent)
+#' @param time_unit A string (`--time-unit`). The UCUM time unit of the model's time, where its `timeUnits` does not give one
+#' @param residual_tolerance A number (`--residual-tolerance`). CLI default `0.00000001`. The scaled residual a `-inf` period's equilibrium must meet, per time unit
+#' @param absolute_floor A number (`--absolute-floor`). CLI default `0.00000001`. The amount below which a state is read as zero in that residual
+#' @param max_iterations A whole number (`--max-iterations`). CLI default `100`. The most Newton and continuation steps of an equilibration
+#' @param allow_lossy `TRUE` or `FALSE` (`--allow-lossy`). CLI default `false`. Accept a lossy translation
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_exchange_petab_import`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"exchange petab-import"`.
+#' @export
+mantra_exchange_petab_import <- function(
+    problem,
+    output_dir,
+    time_unit = NULL,
+    residual_tolerance = NULL,
+    absolute_floor = NULL,
+    max_iterations = NULL,
+    allow_lossy = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("exchange petab-import",
+    list(
+    problem = problem,
+    output_dir = output_dir,
+    time_unit = time_unit,
+    residual_tolerance = residual_tolerance,
+    absolute_floor = absolute_floor,
+    max_iterations = max_iterations,
+    allow_lossy = allow_lossy
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Export a QSP protocol's simulations as a COMBINE archive with SED-ML
+#'
+#' Runs `mantra exchange omex-export` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Write a QSP protocol's simulations as a COMBINE archive (OMEX): the model as SBML Level 3 Version 2 (as `sbml-export` writes it, each covariate a constant parameter), a SED-ML Level 1 Version 5 document, MANTRA's model and protocol, and `mantra/provenance.json` (digests, the solver stated, each report's rows). An experiment from its declared state is a uniform time course over the coarsest grid holding its output times; one from a Newton or `auto` equilibrium a steady state under its pre-condition. The algorithm is the KiSAO term of the method `--generic-ode-solver-value-only` names, with the tolerances. A dose, a reset, an `integrate` or assigned equilibration and the time course after an equilibrium are not written and need `--allow-lossy`. With `--fit`, the values are the fit's estimates
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package: `mantra.model-package/v1alpha5` with no random effect. Reads `model-package` (`mantra_document_show()`).
+#' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`. Reads `qsp-protocol` (`mantra_document_show()`).
+#' @param output A path the command writes (`--output`). Required. Where the archive is written
+#' @param certificate A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--certificate`). Required. Where the translation certificate is written
+#' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). A `mantra.qsp-fit-result/v1alpha1` of this model, protocol, measurements and request
+#' @param measurements A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--measurements`). The `mantra.qsp-measurements/v1alpha1` the fit read. Reads `qsp-measurements` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). The `mantra.qsp-calibration-request/v1alpha1` the fit ran under. Reads `qsp-calibration-request` (`mantra_document_show()`).
+#' @param allow_lossy `TRUE` or `FALSE` (`--allow-lossy`). CLI default `false`. Accept a lossy translation
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_exchange_omex_export`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"exchange omex-export"`.
+#' @export
+mantra_exchange_omex_export <- function(
+    model,
+    protocol,
+    output,
+    certificate,
+    fit = NULL,
+    measurements = NULL,
+    request = NULL,
+    allow_lossy = FALSE,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("exchange omex-export",
+    list(
+    model = model,
+    protocol = protocol,
+    output = output,
+    certificate = certificate,
+    fit = fit,
+    measurements = measurements,
+    request = request,
+    allow_lossy = allow_lossy
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' Check a model-discrimination request against two models and the events (research)
 #'
 #' Runs `mantra discriminate check` in process: the CLI's own parser and command, so the report
@@ -11581,6 +12649,7 @@ mantra_exchange_sbml_export <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -11622,6 +12691,7 @@ mantra_discriminate_check <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -11645,6 +12715,7 @@ mantra_discriminate_check <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -11679,6 +12750,7 @@ mantra_discriminate_check <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -11728,6 +12800,7 @@ mantra_discriminate_apply <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -11753,6 +12826,7 @@ mantra_discriminate_apply <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -11789,6 +12863,7 @@ mantra_discriminate_apply <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -11837,6 +12912,7 @@ mantra_discriminate_study <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -11861,6 +12937,7 @@ mantra_discriminate_study <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -11896,6 +12973,7 @@ mantra_discriminate_study <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -11942,6 +13020,7 @@ mantra_discriminate_mapped <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -11967,6 +13046,7 @@ mantra_discriminate_mapped <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -12003,6 +13083,7 @@ mantra_discriminate_mapped <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -12050,6 +13131,7 @@ mantra_discriminate_parametric <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -12076,6 +13158,7 @@ mantra_discriminate_parametric <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -12113,6 +13196,7 @@ mantra_discriminate_parametric <- function(
 #' @param lanes A whole number (`--lanes`). Carry this many subjects through one kernel pass, one per lane: 2, 4 or 8 (issue #17). Like `--threads` it changes how a result is computed and never the result. A pass with no lane form is taken per subject, and the result's `lanes` entry says how many passes were offered and how many were taken in lanes
 #' @param numerical_mode A string (`--numerical-mode`). CLI default `strict`. One of `strict`, `relaxed`. `relaxed` sums the population objective and its derivatives over subjects as a fixed pairwise tree instead of a left fold (issue #17). Unlike `--threads` and `--lanes` it changes the last bits of a result: a relaxed fit agrees with the strict one to a tolerance (`docs/execution-contract.md`), is still the same at every thread count, and says so in its result's `execution` entry
 #' @param joint_pass A string (`--joint-pass`). CLI default `direct`. One of `direct`, `factored`. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): `direct` carries the joint coordinate through the kernel; `factored` runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like `--numerical-mode relaxed`, a factored fit agrees with the direct one to a tolerance (`docs/execution-contract.md`) and says so in its result's `execution` entry. A `generic_ode` is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (`tsit45_jet`, `vern7_jet`, `rodas4_jet`). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a `generic_ode` its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)
+#' @param ode_gradient A string (`--ode-gradient`). CLI default `forward`. One of `forward`, `checkpointed_adjoint`. How a fit's gradient is taken through an integrated `generic_ode` (issue #329, slice 5): `forward` sensitivities carry one tangent per coordinate through the solve; `checkpointed_adjoint` takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's `execution` entry. Read only by a fit of a plan with no random effect, integrated by `bdf`, under `bfgs` or `lbfgs` (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
@@ -12154,6 +13238,7 @@ mantra_discriminate_geometry <- function(
     lanes = NULL,
     numerical_mode = NULL,
     joint_pass = NULL,
+    ode_gradient = NULL,
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
@@ -12177,6 +13262,7 @@ mantra_discriminate_geometry <- function(
     lanes = lanes,
     numerical_mode = numerical_mode,
     joint_pass = joint_pass,
+    ode_gradient = ode_gradient,
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
@@ -13294,6 +14380,13 @@ mantra_plot_timeline <- function(
 #' @param mark_sampled_maximum `TRUE` or `FALSE` (`--mark-sampled-maximum`). CLI default `false`. Mark each curve's largest probe value as a sampled-grid maximum (never Cmax)
 #' @param annotate_covariate A string (several allowed) (`--annotate-covariate`). A declared time-invariant covariate printed in each subject's panel (repeatable)
 #' @param max_subjects A whole number (`--max-subjects`). CLI default `12`. The most subjects a trace profile draws
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -13317,6 +14410,13 @@ mantra_plot_observations <- function(
     mark_sampled_maximum = FALSE,
     annotate_covariate = NULL,
     max_subjects = NULL,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -13338,6 +14438,13 @@ mantra_plot_observations <- function(
     mark_sampled_maximum = mark_sampled_maximum,
     annotate_covariate = annotate_covariate,
     max_subjects = max_subjects,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -13360,6 +14467,13 @@ mantra_plot_observations <- function(
 #' @param against A string (`--against`). CLI default `time`. One of `time`, `prediction`.
 #' @param subject A string (`--subject`).
 #' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Several endpoints in a panel each, or overlaid in their own colours
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -13382,6 +14496,13 @@ mantra_plot_residuals <- function(
     against = NULL,
     subject = NULL,
     layout = NULL,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -13393,6 +14514,13 @@ mantra_plot_residuals <- function(
     against = against,
     subject = subject,
     layout = layout,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -13408,12 +14536,22 @@ mantra_plot_residuals <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Observations against a prediction (issue #439): `pred` (E\[Y\] at eta = 0), `ipred` (at the conditional mode) or `cpred` (the first-order linearization about the mode, read at eta = 0; never NONMEM's CPRED), with an identity line and each kind's definition. Observed records only; censored, missing and excluded records are counted. One panel per endpoint on its own scales. A discrete endpoint is refused by name
+#' Observations against a prediction (issue #439): `pred` (E\[Y\] at eta = 0), `ipred` (at the conditional mode) or `cpred` (the first-order linearization about the mode, read at eta = 0; never NONMEM's CPRED) or `epred` (the mean of a simulation's replicates), with an identity line and each kind's definition. A censored record is drawn at its declared limit with its own marker; missing and excluded records are counted. One panel per endpoint on its own scales. A discrete endpoint takes `--view calibration`
 #'
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one
-#' @param against A string (`--against`). CLI default `pred`. pred, ipred or cpred
+#' @param against A string (`--against`). CLI default `pred`. pred, ipred, cpred, or epred (read from --simulation)
+#' @param view A string (`--view`). CLI default `scatter`. `scatter` (each observed record against the prediction) or `calibration` (records binned by the prediction's rank, mean observation against mean prediction; the view a discrete endpoint takes)
+#' @param bins A whole number (`--bins`). The calibration view's number of equal-count bins (declared, never defaulted)
+#' @param simulation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--simulation`). A simulation of the fitted model (`simulate --fit`, random effects and residual error drawn) whose replicates' mean is each record's EPRED
 #' @param endpoint A string (`--endpoint`). Keep one endpoint of a multi-endpoint report
 #' @param log `TRUE` or `FALSE` (`--log`). CLI default `false`. Both axes on log10; records with a non-positive coordinate are counted
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -13424,8 +14562,18 @@ mantra_plot_residuals <- function(
 mantra_plot_goodness_of_fit <- function(
     source,
     against = NULL,
+    view = NULL,
+    bins = NULL,
+    simulation = NULL,
     endpoint = NULL,
     log = FALSE,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -13434,8 +14582,18 @@ mantra_plot_goodness_of_fit <- function(
     list(
     source = source,
     against = against,
+    view = view,
+    bins = bins,
+    simulation = simulation,
     endpoint = endpoint,
     log = log,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -13461,6 +14619,13 @@ mantra_plot_goodness_of_fit <- function(
 #' @param standardized `TRUE` or `FALSE` (`--standardized`). CLI default `false`. Each estimate over its prior SD (the QQ view always is)
 #' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. The effects in a panel each, or overlaid in their own colours
 #' @param max_panels A whole number (`--max-panels`). CLI default `12`. At most this many effects, in the report's order; the rest are counted
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -13484,6 +14649,13 @@ mantra_plot_random_effects <- function(
     standardized = FALSE,
     layout = NULL,
     max_panels = NULL,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -13498,6 +14670,13 @@ mantra_plot_random_effects <- function(
     standardized = standardized,
     layout = layout,
     max_panels = max_panels,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -13516,6 +14695,13 @@ mantra_plot_random_effects <- function(
 #' SD shrinkage per random effect
 #'
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -13532,6 +14718,13 @@ mantra_plot_random_effects <- function(
 #' @export
 mantra_plot_shrinkage <- function(
     source,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -13539,6 +14732,13 @@ mantra_plot_shrinkage <- function(
   mantra_run("plot shrinkage",
     list(
     source = source,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -13560,6 +14760,13 @@ mantra_plot_shrinkage <- function(
 #' @param subject A string (`--subject`).
 #' @param replicate A whole number (`--replicate`).
 #' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Several endpoints in a panel each, or overlaid in their own colours
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -13572,6 +14779,13 @@ mantra_plot_simulation <- function(
     subject = NULL,
     replicate = NULL,
     layout = NULL,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -13582,6 +14796,13 @@ mantra_plot_simulation <- function(
     subject = subject,
     replicate = replicate,
     layout = layout,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -13636,6 +14857,13 @@ mantra_plot_trace <- function(
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one
 #' @param kind A string (`--kind`). CLI default `cwres`.
 #' @param subject A string (`--subject`).
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -13656,6 +14884,13 @@ mantra_plot_residual_histogram <- function(
     source,
     kind = NULL,
     subject = NULL,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -13665,6 +14900,13 @@ mantra_plot_residual_histogram <- function(
     source = source,
     kind = kind,
     subject = subject,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -13685,6 +14927,13 @@ mantra_plot_residual_histogram <- function(
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A diagnostics report, or a run bundle holding one
 #' @param kind A string (`--kind`). CLI default `cwres`.
 #' @param subject A string (`--subject`).
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -13705,6 +14954,13 @@ mantra_plot_residual_qq <- function(
     source,
     kind = NULL,
     subject = NULL,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -13714,6 +14970,13 @@ mantra_plot_residual_qq <- function(
     source = source,
     kind = kind,
     subject = subject,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -13737,6 +15000,13 @@ mantra_plot_residual_qq <- function(
 #' @param relative_to A string (`--relative-to`). Every run's estimates divided by this run's, on one ratio axis (a run is named by its bundle id or file stem); otherwise a panel per parameter
 #' @param half_eye `TRUE` or `FALSE` (`--half-eye`). CLI default `false`. Each estimate's distribution above it: the report's parameter draws, else the normal its interval implies (labelled as such)
 #' @param layout A string (`--layout`). CLI default `overlay`. One of `panels`, `overlay`. With `--relative-to`: the runs side by side in each row (`overlay`), or a panel each
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -13751,6 +15021,13 @@ mantra_plot_forest <- function(
     relative_to = NULL,
     half_eye = FALSE,
     layout = NULL,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -13763,6 +15040,13 @@ mantra_plot_forest <- function(
     relative_to = relative_to,
     half_eye = half_eye,
     layout = layout,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -13789,6 +15073,13 @@ mantra_plot_forest <- function(
 #' @param paired `TRUE` or `FALSE` (`--paired`). CLI default `false`. Ratio of each realisation to the reference's same realisation (same subjects, draws and seed; refused otherwise) instead of to the reference's median
 #' @param half_eye `TRUE` or `FALSE` (`--half-eye`). CLI default `false`.
 #' @param layout A string (`--layout`). CLI default `overlay`. One of `panels`, `overlay`. The metrics side by side in each row (`overlay`), or a panel each
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -13813,6 +15104,13 @@ mantra_plot_exposure_forest <- function(
     paired = FALSE,
     half_eye = FALSE,
     layout = NULL,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -13828,6 +15126,13 @@ mantra_plot_exposure_forest <- function(
     paired = paired,
     half_eye = half_eye,
     layout = layout,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -14575,6 +15880,13 @@ mantra_plot_sensitivity <- function(
 #' A QSP calibration's fitted view (`mantra qsp simulate --fit`, issue #329): a panel per experiment and endpoint with the fitted trajectory, each observed record (a validation experiment's as a held-out protocol prediction), each record's band when one was written, and every missing, excluded or censored record at its prediction
 #'
 #' @param source A path, or a data frame (written as CSV) (positional). Required. The `mantra.qsp-trajectories/v1alpha1` written with `--fit`
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -14584,6 +15896,13 @@ mantra_plot_sensitivity <- function(
 #' @export
 mantra_plot_qsp_fit <- function(
     source,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -14591,6 +15910,13 @@ mantra_plot_qsp_fit <- function(
   mantra_run("plot qsp-fit",
     list(
     source = source,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -14612,6 +15938,13 @@ mantra_plot_qsp_fit <- function(
 #' @param subject A string (`--subject`).
 #' @param limit A whole number (`--limit`). CLI default `200`.
 #' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Several endpoints in a panel each, or overlaid in their own colours
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -14624,6 +15957,13 @@ mantra_plot_trajectories <- function(
     subject = NULL,
     limit = NULL,
     layout = NULL,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -14634,6 +15974,13 @@ mantra_plot_trajectories <- function(
     subject = subject,
     limit = limit,
     layout = layout,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -14656,6 +16003,13 @@ mantra_plot_trajectories <- function(
 #' @param upper A number (`--upper`). CLI default `0.95`.
 #' @param minimum A whole number (`--minimum`). CLI default `10`. Times with fewer simulated values have no envelope point and are named
 #' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Several endpoints in a panel each, or overlaid in their own colours
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -14676,6 +16030,13 @@ mantra_plot_envelope <- function(
     upper = NULL,
     minimum = NULL,
     layout = NULL,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -14687,6 +16048,13 @@ mantra_plot_envelope <- function(
     upper = upper,
     minimum = minimum,
     layout = layout,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,
@@ -14783,6 +16151,13 @@ mantra_plot_ridgeline <- function(
 #' @param view A string (`--view`). For a derived-metric check, the view drawn, by name (the first where absent)
 #' @param against A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--against`). A second summary of the same check under another model (issue #380): the two are drawn side by side, a column per model and a row per stratum. Refused unless request, observed events, endpoint and strata are the same. Reads `vpc-summary` (`mantra_document_show()`).
 #' @param labels A string (`--labels`). The two models' names, `SOURCE's,AGAINST's` (`base,refit`)
+#' @param color_by A string (`--color-by`). Colour the records by a variable: `subject`, `endpoint`, `record_state`, `replicate`, `occasion`, `dose_group`, a column of the figure, or a declared covariate or series of the event document (read at each record's time)
+#' @param facet_by A string (several allowed) (`--facet-by`). Panels by one variable, or two as `ROWS,COLUMNS`; a figure already in panels (by endpoint) takes one more
+#' @param max_levels A whole number (`--max-levels`). Cap a variable at N levels: the first N - 1 kept, the rest drawn as one level, named in the notes. Without it, a variable with more levels than a colour scale (8) or a panel grid (12) shows is refused
+#' @param cuts A string (several allowed) (`--cuts`). `VAR=A,B,...`: bin a numeric variable at these increasing cut points (repeatable); never binned otherwise
+#' @param continuous_color `TRUE` or `FALSE` (`--continuous-color`). CLI default `false`. Colour by a numeric `--color-by` on a continuous colour bar
+#' @param grouping_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-events`). The event document covariates and dose groups are read from (default: the source's own, where it is a run bundle or an event document). Reads `events` (`mantra_document_show()`).
+#' @param grouping_model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--grouping-model`). The model package whose occasion rule `occasion` is read through (default: a run bundle's model). Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -14812,6 +16187,13 @@ mantra_plot_vpc <- function(
     view = NULL,
     against = NULL,
     labels = NULL,
+    color_by = NULL,
+    facet_by = NULL,
+    max_levels = NULL,
+    cuts = NULL,
+    continuous_color = FALSE,
+    grouping_events = NULL,
+    grouping_model = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -14827,6 +16209,13 @@ mantra_plot_vpc <- function(
     view = view,
     against = against,
     labels = labels,
+    color_by = color_by,
+    facet_by = facet_by,
+    max_levels = max_levels,
+    cuts = cuts,
+    continuous_color = continuous_color,
+    grouping_events = grouping_events,
+    grouping_model = grouping_model,
     output = output
     ),
     solver = solver,

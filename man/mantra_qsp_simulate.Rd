@@ -17,16 +17,24 @@ mantra_qsp_simulate(
   lanes = NULL,
   numerical_mode = NULL,
   joint_pass = NULL,
+  ode_gradient = NULL,
   capture_failures = FALSE,
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
   grid = NULL,
+  states = FALSE,
+  fluxes = FALSE,
   fit = NULL,
   measurements = NULL,
   request = NULL,
   band_level = NULL,
   band_draws = NULL,
   seed = NULL,
+  vpop = NULL,
+  ledger = NULL,
+  quantiles = NULL,
+  contrast = NULL,
+  metrics = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -58,6 +66,8 @@ mantra_qsp_simulate(
 
 \item{joint_pass}{A string (\code{--joint-pass}). CLI default \code{direct}. One of \code{direct}, \code{factored}. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): \code{direct} carries the joint coordinate through the kernel; \code{factored} runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like \verb{--numerical-mode relaxed}, a factored fit agrees with the direct one to a tolerance (\code{docs/execution-contract.md}) and says so in its result's \code{execution} entry. A \code{generic_ode} is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (\code{tsit45_jet}, \code{vern7_jet}, \code{rodas4_jet}). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a \code{generic_ode} its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)}
 
+\item{ode_gradient}{A string (\code{--ode-gradient}). CLI default \code{forward}. One of \code{forward}, \code{checkpointed_adjoint}. How a fit's gradient is taken through an integrated \code{generic_ode} (issue #329, slice 5): \code{forward} sensitivities carry one tangent per coordinate through the solve; \code{checkpointed_adjoint} takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's \code{execution} entry. Read only by a fit of a plan with no random effect, integrated by \code{bdf}, under \code{bfgs} or \code{lbfgs} (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value}
+
 \item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators}
 
 \item{retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--retry-captured-subjects}). CLI default \code{true}. One of \code{true}, \code{false}. With \code{--capture-failures}, whether a subject that failed at one point is evaluated again at later points (the default, \code{true}) or left out of the rest of the run}
@@ -65,6 +75,10 @@ mantra_qsp_simulate(
 \item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}. The same as \verb{--retry-captured-subjects false}}
 
 \item{grid}{A whole number (\code{--grid}). Add this many evenly spaced times, from each experiment's state start to its last declared output time, to every requested output}
+
+\item{states}{\code{TRUE} or \code{FALSE} (\code{--states}). CLI default \code{false}. Add every dynamic state's amount at each experiment's output times}
+
+\item{fluxes}{\code{TRUE} or \code{FALSE} (\code{--fluxes}). CLI default \code{false}. Add every declared reaction's flux at each experiment's output times; refused for a model that declares no reactions (fluxes are never inferred from the derivatives)}
 
 \item{fit}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--fit}). A \code{mantra.qsp-fit-result/v1alpha1} of this model, protocol, measurements and request}
 
@@ -77,6 +91,16 @@ mantra_qsp_simulate(
 \item{band_draws}{A whole number (\code{--band-draws}). CLI default \code{2000}. Draws per record for a band under the likelihood objective}
 
 \item{seed}{A whole number (\code{--seed}). CLI default \code{329}. The seed of those draws}
+
+\item{vpop}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--vpop}). A \code{mantra.qsp-vpop/v1alpha1} (\verb{qsp vpop}): simulate its weighted virtual patients under this protocol instead (\code{mantra.qsp-vpop-simulation/v1alpha1}), each kept by its candidate index, with weighted summaries of the prevalence-weighted virtual population at every declared output: never a posterior predictive or parameter uncertainty. A VP that fails keeps its weight, named in every summary}
+
+\item{ledger}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--ledger}). The cohort ledger (\verb{qsp cohort --ledger}) the VPop was weighted over, checked by its digest}
+
+\item{quantiles}{A number (several allowed) (\code{--quantiles}). The probabilities of the weighted quantiles (the inverse of the weighted empirical distribution function), comma separated}
+
+\item{contrast}{A string (several allowed) (\code{--contrast}). A paired contrast \code{EXPERIMENT:REFERENCE}, summarised over the same VPs; repeatable}
+
+\item{metrics}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--metrics}). A \code{mantra.derived-metric-request} read on every VP's scenario under each experiment, summarised by weight over the VPs whose metric is \code{ok}, the rest named by reason. Reads \code{derived-metric-request} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 

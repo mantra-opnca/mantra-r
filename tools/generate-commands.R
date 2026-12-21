@@ -136,6 +136,7 @@ titles <- c(
   "exchange petab-import" = "Import a PEtab v2 problem as a QSP model, protocol, measurement set and calibration request",
   "exchange omex-export" = "Export a QSP protocol's simulations as a COMBINE archive with SED-ML",
   "structural-identifiability" = "Test the structural identifiability of a generic_ode model's unknowns",
+  "spatial-refinement" = "Check a spatial field's declared mesh against twice and four times as many cells",
   "reduce trace" = "Trace the weakest direction of a model's QoI manifold to a candidate boundary",
   "reduce limit" = "Compile, calibrate and gate a declared limit of a traced boundary",
   "discriminate check" = "Check a model-discrimination request against two models and the events (research)",

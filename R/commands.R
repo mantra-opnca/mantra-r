@@ -14,6 +14,7 @@
 #' @param generic_ode_backend A string (`--generic-ode-backend`). Which backend executes a `generic_ode` component (issue #139): `auto` (the default) takes the one compilation resolved — the matrix exponential for a component proved affine in its state (`inspect-model` reports `affine_in_state`), the integrator otherwise — and `integrator` integrates every `generic_ode`, also a proved-affine one. `affine_split` (declared, issue #437) solves a component's feed-forward affine block (`inspect-model` reports `affine_split`) in closed form by the matrix exponential and integrates the rest with it as a known input, the error test reading the rest alone; it runs on `tsit45_jet` or `vern7_jet` at every order and is refused by name otherwise. The `--generic-ode-*` solver and tolerance flags apply only where the integrator runs
 #' @param generic_ode_linear_solver A string (`--generic-ode-linear-solver`). The linear solver of a `generic_ode`'s implicit (`bdf`, `esdirk34`, `rodas4`) value-only and first-order solves and of the checkpointed adjoint (issue #329, slice 5): `dense` (the default, every result's bits as before), `sparse` (sparse LU over the Jacobian's detected pattern: the same solve to the solver's tolerance, not the same bits), or `auto` (sparse where the component has at least 40 states and its derivatives' structural pattern fills at most 15% of the square, dense otherwise; decided from the structure, never from a solve). Second- and higher-order solves keep their own solvers
 #' @param guard_margin A number (`--guard-margin`). The margin, as a fraction of a comparison's sides (at least one), within which a model-event guard's decisive comparison is refused by name (issue #326): runtime policy, recorded in run bundles. Default `1e-6`. Must be positive and below `1e-2`
+#' @param algebraic_pivot_floor A number (`--algebraic-pivot-floor`). The floor on a `generic_ode` algebraic root's constraint-Jacobian pivot, relative to its row of `[g_x g_z]` (issue #22, `docs/differential-dae.md`): below it the solve is refused by name, since the algebraic variables' derivatives there lose their digits without an error. Runtime policy, recorded in run bundles. Default `1e-6`. Must be in (0, 1). Read by models with algebraic variables alone
 #' @param generic_ode_atol A number (`--generic-ode-atol`). Absolute error tolerance of every `generic_ode` solve. Default `1e-10`. Must be positive
 #' @param generic_ode_deriv_atol_factor A number (`--generic-ode-deriv-atol-factor`). Factor applied to `--generic-ode-atol` for the derivative slots of the second- and higher-order `generic_ode` solves (issue #256, gate C); value slots keep the plain `atol`. Default `1e2` (derivative atol `1e-8` at the default `atol`). `1` reproduces the earlier behaviour bit for bit. Must be at least 1
 #' @param generic_ode_state_atol `STATE=ATOL` strings, or a named vector (several allowed) (`--generic-ode-state-atol`). Absolute tolerance of one named state of every `generic_ode` solve, in place of `--generic-ode-atol` for that state (issue #34), as `STATE=ATOL`; repeat for several. Its derivative slots take that times `--generic-ode-deriv-atol-factor`. A name that is not a state of the solved model is an error. For a state whose natural size is far from the others', such as a composite's PK amounts beside a PD response (`docs/model-composition.md`)
@@ -31,13 +32,14 @@ mantra_solver <- function(
     generic_ode_backend = NULL,
     generic_ode_linear_solver = NULL,
     guard_margin = NULL,
+    algebraic_pivot_floor = NULL,
     generic_ode_atol = NULL,
     generic_ode_deriv_atol_factor = NULL,
     generic_ode_state_atol = NULL,
     generic_ode_step_budget = NULL,
     generic_ode_sensitivity_error_control = NULL,
     status_snapshot = NULL) {
-  settings <- list(generic_ode_solver_value_only = generic_ode_solver_value_only, generic_ode_solver_first_order = generic_ode_solver_first_order, generic_ode_solver_second_order = generic_ode_solver_second_order, generic_ode_solver_higher_order = generic_ode_solver_higher_order, generic_ode_rtol = generic_ode_rtol, generic_ode_backend = generic_ode_backend, generic_ode_linear_solver = generic_ode_linear_solver, guard_margin = guard_margin, generic_ode_atol = generic_ode_atol, generic_ode_deriv_atol_factor = generic_ode_deriv_atol_factor, generic_ode_state_atol = generic_ode_state_atol, generic_ode_step_budget = generic_ode_step_budget, generic_ode_sensitivity_error_control = generic_ode_sensitivity_error_control, status_snapshot = status_snapshot)
+  settings <- list(generic_ode_solver_value_only = generic_ode_solver_value_only, generic_ode_solver_first_order = generic_ode_solver_first_order, generic_ode_solver_second_order = generic_ode_solver_second_order, generic_ode_solver_higher_order = generic_ode_solver_higher_order, generic_ode_rtol = generic_ode_rtol, generic_ode_backend = generic_ode_backend, generic_ode_linear_solver = generic_ode_linear_solver, guard_margin = guard_margin, algebraic_pivot_floor = algebraic_pivot_floor, generic_ode_atol = generic_ode_atol, generic_ode_deriv_atol_factor = generic_ode_deriv_atol_factor, generic_ode_state_atol = generic_ode_state_atol, generic_ode_step_budget = generic_ode_step_budget, generic_ode_sensitivity_error_control = generic_ode_sensitivity_error_control, status_snapshot = status_snapshot)
   structure(settings[!vapply(settings, is.null, logical(1))], class = "mantra_solver")
 }
 
@@ -150,6 +152,46 @@ mantra_inspect_model <- function(
   mantra_run("inspect-model",
     list(
     model = model,
+    output = output
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Check a spatial field's declared mesh against twice and four times as many cells
+#'
+#' Runs `mantra spatial-refinement` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' The mesh refinement check of a model's spatial field (issue #22, PDE slice 1; `docs/differential-pde.md`): solves the package's typical subject (random effects zero) at the declared cell count N and at 2N and 4N, and reports per record the Richardson bound `|u_N - u_4N| * 16/15` on the declared mesh's spatial error, set against the record's residual standard deviation. A record is within when the bound is at most `--sd-fraction` of that SD. An analysis: it never changes the package
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
+#' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
+#' @param sd_fraction A number (`--sd-fraction`). CLI default `0.1`. The largest bound, as a fraction of the residual SD, a record may carry. Default 0.1
+#' @param output A path the command writes (`--output`).
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_spatial_refinement`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"spatial-refinement"`.
+#' @export
+mantra_spatial_refinement <- function(
+    model,
+    events,
+    sd_fraction = NULL,
+    output = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("spatial-refinement",
+    list(
+    model = model,
+    events = events,
+    sd_fraction = sd_fraction,
     output = output
     ),
     solver = solver,
@@ -581,6 +623,8 @@ mantra_model_events <- function(
 #' @param with_variability `TRUE` or `FALSE` (`--with-variability`). CLI default `false`.
 #' @param no_random_effects `TRUE` or `FALSE` (`--no-random-effects`). CLI default `false`.
 #' @param no_residual_noise `TRUE` or `FALSE` (`--no-residual-noise`). CLI default `false`.
+#' @param sde_step A number (`--sde-step`). Issue #22: the Euler-Maruyama grid's base step `h` (the cells of each driver's Brownian tree) for a plan whose `generic_ode` declares `process_noise`; required to simulate one, refused for every other plan. Recorded in the run's policy and report
+#' @param sde_refinement A whole number (`--sde-refinement`). The grid's refinement `L` (default 0): the scheme steps `h / 2^L` on the same Brownian paths, so refining compares one path at several steps
 #' @param parameter_uncertainty_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--parameter-uncertainty-report`).
 #' @param allow_unqualified_parameter_uncertainty `TRUE` or `FALSE` (`--allow-unqualified-parameter-uncertainty`). CLI default `false`.
 #' @param threads A whole number (`--threads`).
@@ -620,6 +664,8 @@ mantra_simulate <- function(
     with_variability = FALSE,
     no_random_effects = FALSE,
     no_residual_noise = FALSE,
+    sde_step = NULL,
+    sde_refinement = NULL,
     parameter_uncertainty_report = NULL,
     allow_unqualified_parameter_uncertainty = FALSE,
     threads = NULL,
@@ -650,6 +696,8 @@ mantra_simulate <- function(
     with_variability = with_variability,
     no_random_effects = no_random_effects,
     no_residual_noise = no_residual_noise,
+    sde_step = sde_step,
+    sde_refinement = sde_refinement,
     parameter_uncertainty_report = parameter_uncertainty_report,
     allow_unqualified_parameter_uncertainty = allow_unqualified_parameter_uncertainty,
     threads = threads,
@@ -816,6 +864,8 @@ mantra_outputs <- function(
 #' @param allow_unqualified_parameter_uncertainty `TRUE` or `FALSE` (`--allow-unqualified-parameter-uncertainty`). CLI default `false`.
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). A held-parameter request (issue #199) applied to the model and to every `--scenario` model: the request a held fit used, so its `--parameter-uncertainty-report` draws are read on the plan they were drawn on (issue #421). Reads `held-parameter-request` (`mantra_document_show()`).
 #' @param scenarios `ID=MODEL` strings, or a named vector (several allowed) (`--scenario`). A structural scenario for a `scenario_set` treatment: `ID=MODEL.json` (repeatable); the weights are declared in the request's `robustness.scenarios`
+#' @param vpop A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--vpop`). A prevalence-weighted virtual population (`mantra qsp vpop`) as the population layer (issue #452): every candidate is evaluated over its VPs and every criterion reduced by their weights. The request's `virtual_population` names it and `--ledger` by digest
+#' @param ledger A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--ledger`). The cohort ledger (`mantra qsp cohort`) the `--vpop` was weighted over
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -827,11 +877,16 @@ mantra_outputs <- function(
 #' (`docs/references/README.md` in the MANTRA repository):
 #'
 #' - `scrambled-sobol`: `joe2008` (variant implemented), `owen2023` (variant implemented); `mantra_references("scrambled-sobol")`.
+#' - `qsp-virtual-population`: `allen2016` (pharmacometric introduction), `hainmueller2012` (origin); `mantra_references("qsp-virtual-population")`.
 #' - `composite-score`: `ueckert2014` (pharmacometric introduction), `ueckert2014` (advocacy), `ueckert2018` (pharmacometric introduction); `mantra_references("composite-score")`.
 #' @references
 #' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
 #'
 #' Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
+#'
+#' Allen, RJ; Rieger, TR; Musante, CJ (2016). Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models. CPT: Pharmacometrics & Systems Pharmacology 5(3):140-146. https://doi.org/10.1002/psp4.12063
+#'
+#' Hainmueller, Jens (2012). Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies. Political Analysis 20(1):25-46. https://doi.org/10.1093/pan/mpr025
 #'
 #' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
 #'
@@ -849,6 +904,8 @@ mantra_design <- function(
     allow_unqualified_parameter_uncertainty = FALSE,
     held_request = NULL,
     scenarios = NULL,
+    vpop = NULL,
+    ledger = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -866,6 +923,8 @@ mantra_design <- function(
     allow_unqualified_parameter_uncertainty = allow_unqualified_parameter_uncertainty,
     held_request = held_request,
     scenarios = scenarios,
+    vpop = vpop,
+    ledger = ledger,
     output = output
     ),
     solver = solver,
@@ -965,6 +1024,7 @@ mantra_design_sampling <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param checkpoint A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--checkpoint`). An append-only NDJSON of every study's outcome: a run given an existing one reads the outcomes it holds instead of recomputing them, and reports exactly what a fresh run would
 #' @param studies A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--studies`). An existing directory each simulated study is written to as an event document (`<candidate>.<truth>.<replicate>.events.json`), for an external comparator to read the datasets the evaluation analysed. A study read from the checkpoint is not written
 #' @param output A path the command writes (`--output`).
@@ -1012,6 +1072,7 @@ mantra_design_mie_be <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     checkpoint = NULL,
     studies = NULL,
     output = NULL,
@@ -1036,6 +1097,7 @@ mantra_design_mie_be <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     checkpoint = checkpoint,
     studies = studies,
     output = output
@@ -2018,6 +2080,7 @@ mantra_identifiability <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -2067,6 +2130,7 @@ mantra_causal_er <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -2091,6 +2155,7 @@ mantra_causal_er <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -2127,6 +2192,7 @@ mantra_causal_er <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param parameter_uncertainty_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--parameter-uncertainty-report`). An uncertainty report of the fit's structure (`mantra uncertainty --output`) in place of the one the fit recorded
 #' @param sir_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--sir-report`). A `mantra sir` report of the fit
 #' @param output A path the command writes (`--output`).
@@ -2177,6 +2243,7 @@ mantra_mie_be <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     parameter_uncertainty_report = NULL,
     sir_report = NULL,
     output = NULL,
@@ -2204,6 +2271,7 @@ mantra_mie_be <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     parameter_uncertainty_report = parameter_uncertainty_report,
     sir_report = sir_report,
     output = output
@@ -2241,6 +2309,7 @@ mantra_mie_be <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). The parameters the fit holds (`mantra.held-parameter-request/v1alpha1`). Reads `held-parameter-request` (`mantra_document_show()`).
 #' @param start_package A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--start-package`). A start package for a synthetic request whose `start.source` is `package`. Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`). Where the report is written; without it the report is the JSON on stdout. With it, a concise table is printed on stdout beside the file
@@ -2285,6 +2354,7 @@ mantra_benchmark_fit <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     held_request = NULL,
     start_package = NULL,
     output = NULL,
@@ -2311,6 +2381,7 @@ mantra_benchmark_fit <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     held_request = held_request,
     start_package = start_package,
     output = output
@@ -2527,6 +2598,7 @@ mantra_sir <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param fixed_effect_metric A string (`--fixed-effect-metric`). CLI default `auto`. One of `auto`, `eta-zero`, `conditional-gauss-newton`. Issue #190: which operator supplies the fixed-effect block of the Fisher-type metric. Only meaningful for `optimizer` in \{natural-gradient, fisher, rbfgs, rtr\}; a non-default value is rejected, not silently ignored, for the others. The default `auto` is the historical `eta-zero` block, bit for bit, unless that block is numerically rank-deficient (e.g. a `random_effect_transforms` shape parameter, which the eta=0 linearization carries no information on), where it switches to `conditional-gauss-newton` and reports the switch. See `validation/random_effect_transforms/metric_degeneracy/README.md`
 #' @param latent_coordinates A string (`--latent-coordinates`). CLI default `centered`. One of `centered`, `non-centered`. Issue #282: the coordinates `optimizer = joint-simultaneous` carries each subject's random effects in. `centered` (the default) carries `eta` itself, the better state where the data inform each subject's effects. `non-centered` carries `w` with `eta = B(theta) w`, `B B^T = Omega`, so the effects move with Omega: the state for an optimum at or near a singular Omega, where the centered step can stall, and slower where Omega is well inside the cone. Either stops on the gradient over `(theta, w)`, and a non-default value is named in the result's `optimizer`. No other optimizer carries the random effects as a state; a non-default value is rejected for them, not silently ignored. See `validation/joint_simultaneous_step/README.md` section 3c
 #' @param uncertainty_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--uncertainty-request`). The parameter-uncertainty request the fit's default uncertainty step reads (as `mantra uncertainty --request`): which metric, chart and provider; every field at its default without one. Reads `parameter-uncertainty-request`, `occasion-parameter-uncertainty-request`, `group-parameter-uncertainty-request`, `group-occasion-parameter-uncertainty-request` (`mantra_document_show()`).
@@ -2771,6 +2843,7 @@ mantra_fit <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     fixed_effect_metric = NULL,
     latent_coordinates = NULL,
     uncertainty_request = NULL,
@@ -2857,6 +2930,7 @@ mantra_fit <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     fixed_effect_metric = fixed_effect_metric,
     latent_coordinates = latent_coordinates,
     uncertainty_request = uncertainty_request,
@@ -2928,6 +3002,7 @@ mantra_fit <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param max_quadrature_points A whole number (`--max-quadrature-points`). Refuse an adaptive grid larger than this many nodes per subject in any stage (default 100000)
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). A `mantra.held-parameter-request/v1alpha1` document, applied to every stage. Reads `held-parameter-request` (`mantra_document_show()`).
 #' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`. Skip the uncertainty of the authoritative stage, which is otherwise computed for that stage alone
@@ -3062,6 +3137,7 @@ mantra_fit_pipeline <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     max_quadrature_points = NULL,
     held_request = NULL,
     no_uncertainty = FALSE,
@@ -3093,6 +3169,7 @@ mantra_fit_pipeline <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     max_quadrature_points = max_quadrature_points,
     held_request = held_request,
     no_uncertainty = no_uncertainty,
@@ -3133,6 +3210,7 @@ mantra_fit_pipeline <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param resume A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--resume`). A checkpoint directory: a completed candidate is written there and a later run with the same request resumes from it, evaluating no completed candidate twice
 #' @param stop_after_candidates A whole number (`--stop-after-candidates`). Evaluate this many candidates (canonical order), checkpoint them under `--resume` and stop with an error naming the count; no report is written
 #' @param output A path the command writes (`--output`).
@@ -3183,6 +3261,7 @@ mantra_screen_models <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     resume = NULL,
     stop_after_candidates = NULL,
     output = NULL,
@@ -3211,6 +3290,7 @@ mantra_screen_models <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     resume = resume,
     stop_after_candidates = stop_after_candidates,
     output = output,
@@ -3250,6 +3330,7 @@ mantra_screen_models <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -3301,6 +3382,7 @@ mantra_screen_covariates <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -3327,6 +3409,7 @@ mantra_screen_covariates <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output,
     bundle = bundle,
     overwrite = overwrite
@@ -3364,6 +3447,7 @@ mantra_screen_covariates <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the base fit: what a project plotset reads (issue #380)
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -3417,6 +3501,7 @@ mantra_search_covariates <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -3443,6 +3528,7 @@ mantra_search_covariates <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output,
     bundle = bundle,
     overwrite = overwrite
@@ -3556,6 +3642,7 @@ mantra_objective_decomposition <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param posterior_sample A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--posterior-sample`). A posterior sample: a stage result or its run bundle
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). A fit result or its run bundle: the plug-in density at its estimates
 #' @param output A path the command writes (`--output`).
@@ -3604,6 +3691,7 @@ mantra_held_out_density <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     posterior_sample = NULL,
     fit_result = NULL,
     output = NULL,
@@ -3629,6 +3717,7 @@ mantra_held_out_density <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     posterior_sample = posterior_sample,
     fit_result = fit_result,
     output = output
@@ -9106,6 +9195,7 @@ mantra_frem_predict <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param parent A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--parent`). The bank an augmentation appends to
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -9149,6 +9239,7 @@ mantra_postre_bank <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     parent = NULL,
     output = NULL,
     solver = NULL,
@@ -9174,6 +9265,7 @@ mantra_postre_bank <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     parent = parent,
     output = output
     ),
@@ -9251,6 +9343,7 @@ mantra_postre_surface <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param bank_output A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank-output`). Where the bank the selection ran on is written, when the request's `augmentation_loop` extends it (required then)
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
@@ -9297,6 +9390,7 @@ mantra_postre_select <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     bank_output = NULL,
     output = NULL,
     bundle = NULL,
@@ -9325,6 +9419,7 @@ mantra_postre_select <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     bank_output = bank_output,
     output = output,
     bundle = bundle,
@@ -9363,6 +9458,7 @@ mantra_postre_select <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). The bank. Without one, the commands that read only the candidate dictionary (`export`, `decide --posterior-sample`, `lasso --exact`, `stepwise --exact`) build the structure from the fit and the request alone, and say so in what they write
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
@@ -9419,6 +9515,7 @@ mantra_postre_stepwise <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     bank = NULL,
     exact = FALSE,
     output = NULL,
@@ -9447,6 +9544,7 @@ mantra_postre_stepwise <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     bank = bank,
     exact = exact,
     output = output,
@@ -9486,6 +9584,7 @@ mantra_postre_stepwise <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). The bank. Without one, the commands that read only the candidate dictionary (`export`, `decide --posterior-sample`, `lasso --exact`, `stepwise --exact`) build the structure from the fit and the request alone, and say so in what they write
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
@@ -9548,6 +9647,7 @@ mantra_postre_lasso <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     bank = NULL,
     exact = FALSE,
     output = NULL,
@@ -9576,6 +9676,7 @@ mantra_postre_lasso <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     bank = bank,
     exact = exact,
     output = output,
@@ -9616,6 +9717,7 @@ mantra_postre_lasso <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -9664,6 +9766,7 @@ mantra_postre_full_model <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -9691,6 +9794,7 @@ mantra_postre_full_model <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output,
     bundle = bundle,
     overwrite = overwrite
@@ -9729,6 +9833,7 @@ mantra_postre_full_model <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -9779,6 +9884,7 @@ mantra_postre_frem <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -9806,6 +9912,7 @@ mantra_postre_frem <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output,
     bundle = bundle,
     overwrite = overwrite
@@ -9843,6 +9950,7 @@ mantra_postre_frem <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param bank A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--bank`). The bank. Without one, the commands that read only the candidate dictionary (`export`, `decide --posterior-sample`, `lasso --exact`, `stepwise --exact`) build the structure from the fit and the request alone, and say so in what they write
 #' @param exact `TRUE` or `FALSE` (`--exact`). CLI default `false`. Run the method on the production objective (`LaplaceContinuous`), every evaluation a model evaluation with every free parameter re-estimated: the exact counterpart of the bank's method (the exact LASSO and AALASSO; a direct stepwise search). The bank gives the dictionary's axes and subjects only
 #' @param output A path the command writes (`--output`).
@@ -9897,6 +10005,7 @@ mantra_postre_search <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     bank = NULL,
     exact = FALSE,
     output = NULL,
@@ -9925,6 +10034,7 @@ mantra_postre_search <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     bank = bank,
     exact = exact,
     output = output,
@@ -9965,6 +10075,7 @@ mantra_postre_search <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the fit it read: what a project plotset reads (issue #380). The bank is named by the report's digest
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
@@ -10039,6 +10150,7 @@ mantra_postre_projpred <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     bundle = NULL,
     overwrite = FALSE,
@@ -10066,6 +10178,7 @@ mantra_postre_projpred <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output,
     bundle = bundle,
     overwrite = overwrite
@@ -10104,6 +10217,7 @@ mantra_postre_projpred <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -10150,6 +10264,7 @@ mantra_postre_library <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -10175,6 +10290,7 @@ mantra_postre_library <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -10212,6 +10328,7 @@ mantra_postre_library <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -10256,6 +10373,7 @@ mantra_postre_refit <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -10282,6 +10400,7 @@ mantra_postre_refit <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -10538,6 +10657,7 @@ mantra_propose_effect_folds <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param fold_fits A string (several allowed) (`--fold-fit`). `K=PATH`: the fit of `model` on fold K's training events. Repeat per fold; a fold without one has no teacher, and its rows say so
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -10581,6 +10701,7 @@ mantra_propose_effect_sample <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     fold_fits = NULL,
     output = NULL,
     solver = NULL,
@@ -10606,6 +10727,7 @@ mantra_propose_effect_sample <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     fold_fits = fold_fits,
     output = output
     ),
@@ -10742,6 +10864,7 @@ mantra_propose_effect_lower <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param fold_fits A string (several allowed) (`--fold-fit`). `K=PATH`: the teacher's fit on fold K's training events, read by the `teacher` comparator's held-out score
 #' @param models A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--models`). Where each entry's model package and fit result are written
 #' @param output A path the command writes (`--output`).
@@ -10787,6 +10910,7 @@ mantra_propose_effect_refit <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     fold_fits = NULL,
     models = NULL,
     output = NULL,
@@ -10814,6 +10938,7 @@ mantra_propose_effect_refit <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     fold_fits = fold_fits,
     models = models,
     output = output
@@ -10851,6 +10976,7 @@ mantra_propose_effect_refit <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -10893,6 +11019,7 @@ mantra_aggregate_check <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -10917,6 +11044,7 @@ mantra_aggregate_check <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -10952,6 +11080,7 @@ mantra_aggregate_check <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -10997,6 +11126,7 @@ mantra_aggregate_moments <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -11021,6 +11151,7 @@ mantra_aggregate_moments <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -11056,6 +11187,7 @@ mantra_aggregate_moments <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -11101,6 +11233,7 @@ mantra_aggregate_evaluate <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -11125,6 +11258,7 @@ mantra_aggregate_evaluate <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -11160,6 +11294,7 @@ mantra_aggregate_evaluate <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -11205,6 +11340,7 @@ mantra_aggregate_fit <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -11229,6 +11365,7 @@ mantra_aggregate_fit <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -11264,6 +11401,7 @@ mantra_aggregate_fit <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param replicate A whole number (`--replicate`). CLI default `0`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -11307,6 +11445,7 @@ mantra_aggregate_simulate <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     replicate = NULL,
     solver = NULL,
@@ -11332,6 +11471,7 @@ mantra_aggregate_simulate <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output,
     replicate = replicate
     ),
@@ -11409,6 +11549,7 @@ mantra_qsp_compile <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param grid A whole number (`--grid`). Add this many evenly spaced times, from each experiment's state start to its last declared output time, to every requested output
 #' @param states `TRUE` or `FALSE` (`--states`). CLI default `false`. Add every dynamic state's amount at each experiment's output times
 #' @param fluxes `TRUE` or `FALSE` (`--fluxes`). CLI default `false`. Add every declared reaction's flux at each experiment's output times; refused for a model that declares no reactions (fluxes are never inferred from the derivatives)
@@ -11463,6 +11604,7 @@ mantra_qsp_simulate <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     grid = NULL,
     states = FALSE,
     fluxes = FALSE,
@@ -11499,6 +11641,7 @@ mantra_qsp_simulate <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     grid = grid,
     states = states,
     fluxes = fluxes,
@@ -11548,6 +11691,7 @@ mantra_qsp_simulate <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -11595,6 +11739,7 @@ mantra_qsp_cohort <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -11619,6 +11764,7 @@ mantra_qsp_cohort <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -11654,6 +11800,7 @@ mantra_qsp_cohort <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -11696,6 +11843,7 @@ mantra_qsp_surrogate_cohort <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -11720,6 +11868,7 @@ mantra_qsp_surrogate_cohort <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -11755,6 +11904,7 @@ mantra_qsp_surrogate_cohort <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -11797,6 +11947,7 @@ mantra_qsp_abc <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -11821,6 +11972,7 @@ mantra_qsp_abc <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -11856,6 +12008,7 @@ mantra_qsp_abc <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param endpoint A string (`--endpoint`). The endpoint the target reads, at `--time`, one of the experiment's output times
 #' @param time A number (`--time`).
 #' @param metric A string (`--metric`). A derived metric of the experiment's scenario, by its id in `--metrics`
@@ -11904,6 +12057,7 @@ mantra_qsp_sensitivity <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     endpoint = NULL,
     time = NULL,
     metric = NULL,
@@ -11934,6 +12088,7 @@ mantra_qsp_sensitivity <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     endpoint = endpoint,
     time = time,
     metric = metric,
@@ -12021,6 +12176,7 @@ mantra_qsp_vpop <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -12073,6 +12229,7 @@ mantra_qsp_fit <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -12097,6 +12254,7 @@ mantra_qsp_fit <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -12133,6 +12291,7 @@ mantra_qsp_fit <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). A `mantra.qsp-fit-result/v1alpha1` of the same inputs and objective to anchor at
 #' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). Where to write the points (NDJSON, one `mantra.surface-exploration-point/v1alpha1` per line after its header)
 #' @param output A path the command writes (`--output`).
@@ -12181,6 +12340,7 @@ mantra_qsp_profile <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     fit = NULL,
     points = NULL,
     output = NULL,
@@ -12208,6 +12368,7 @@ mantra_qsp_profile <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     fit = fit,
     points = points,
     output = output
@@ -12244,6 +12405,7 @@ mantra_qsp_profile <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -12290,6 +12452,7 @@ mantra_reduce_trace <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -12313,6 +12476,7 @@ mantra_reduce_trace <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -12350,6 +12514,7 @@ mantra_reduce_trace <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param reduced_package A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--reduced-package`). The caller's reduced package, for a `supplied` limit. Reads `model-package` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -12400,6 +12565,7 @@ mantra_reduce_limit <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     reduced_package = NULL,
     output = NULL,
     solver = NULL,
@@ -12427,6 +12593,7 @@ mantra_reduce_limit <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     reduced_package = reduced_package,
     output = output
     ),
@@ -12653,6 +12820,7 @@ mantra_exchange_omex_export <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -12695,6 +12863,7 @@ mantra_discriminate_check <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -12719,6 +12888,7 @@ mantra_discriminate_check <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,
@@ -12754,6 +12924,7 @@ mantra_discriminate_check <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param calibration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--calibration`). A study report of the same request, for the empirical thresholds
 #' @param design A string (`--design`). The design of the calibrating report whose thresholds apply
@@ -12804,6 +12975,7 @@ mantra_discriminate_apply <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     calibration = NULL,
     design = NULL,
@@ -12830,6 +13002,7 @@ mantra_discriminate_apply <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output,
     calibration = calibration,
     design = design
@@ -12867,6 +13040,7 @@ mantra_discriminate_apply <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param checkpoint A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--checkpoint`). An append-only NDJSON of every replicate's outcome: a run given an existing one reads the outcomes it holds instead of recomputing them and reports exactly what a fresh run would. It holds the fits and their evidence, so a request that changes only the statistic, the rule, the gates or the replicate counts reads the same file without refitting; a checkpoint of other models, events, fit specifications, scenarios, designs or seed is refused
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -12916,6 +13090,7 @@ mantra_discriminate_study <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     checkpoint = NULL,
     solver = NULL,
@@ -12941,6 +13116,7 @@ mantra_discriminate_study <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output,
     checkpoint = checkpoint
     ),
@@ -12977,6 +13153,7 @@ mantra_discriminate_study <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param calibration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--calibration`). A study report of the same request, for the empirical thresholds
 #' @param design A string (`--design`). The design of the calibrating report whose thresholds apply
@@ -13024,6 +13201,7 @@ mantra_discriminate_mapped <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     calibration = NULL,
     design = NULL,
@@ -13050,6 +13228,7 @@ mantra_discriminate_mapped <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output,
     calibration = calibration,
     design = design
@@ -13087,6 +13266,7 @@ mantra_discriminate_mapped <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param checkpoint A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--checkpoint`).
 #' @param calibration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--calibration`). A study report of the same request, for an empirical threshold
@@ -13135,6 +13315,7 @@ mantra_discriminate_parametric <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     checkpoint = NULL,
     calibration = NULL,
@@ -13162,6 +13343,7 @@ mantra_discriminate_parametric <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output,
     checkpoint = checkpoint,
     calibration = calibration,
@@ -13200,6 +13382,7 @@ mantra_discriminate_parametric <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators
 #' @param retry_captured_subjects `TRUE` or `FALSE` (`--retry-captured-subjects`). CLI default `true`. One of `true`, `false`. With `--capture-failures`, whether a subject that failed at one point is evaluated again at later points (the default, `true`) or left out of the rest of the run
 #' @param no_retry_captured_subjects `TRUE` or `FALSE` (`--no-retry-captured-subjects`). CLI default `false`. The same as `--retry-captured-subjects false`
+#' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -13242,6 +13425,7 @@ mantra_discriminate_geometry <- function(
     capture_failures = FALSE,
     retry_captured_subjects = NULL,
     no_retry_captured_subjects = FALSE,
+    sde_information_route = NULL,
     output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
@@ -13266,6 +13450,7 @@ mantra_discriminate_geometry <- function(
     capture_failures = capture_failures,
     retry_captured_subjects = retry_captured_subjects,
     no_retry_captured_subjects = no_retry_captured_subjects,
+    sde_information_route = sde_information_route,
     output = output
     ),
     solver = solver,

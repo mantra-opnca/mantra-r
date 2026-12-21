@@ -1433,6 +1433,7 @@ dependencies = [
  "mantra-interop",
  "mantra-manifolds",
  "mantra-model",
+ "mantra-qsp",
  "mantra-types",
  "nalgebra 0.33.3",
  "schemars",

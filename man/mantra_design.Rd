@@ -16,6 +16,8 @@ mantra_design(
   allow_unqualified_parameter_uncertainty = FALSE,
   held_request = NULL,
   scenarios = NULL,
+  vpop = NULL,
+  ledger = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -45,6 +47,10 @@ mantra_design(
 
 \item{scenarios}{\code{ID=MODEL} strings, or a named vector (several allowed) (\code{--scenario}). A structural scenario for a \code{scenario_set} treatment: \code{ID=MODEL.json} (repeatable); the weights are declared in the request's \code{robustness.scenarios}}
 
+\item{vpop}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--vpop}). A prevalence-weighted virtual population (\verb{mantra qsp vpop}) as the population layer (issue #452): every candidate is evaluated over its VPs and every criterion reduced by their weights. The request's \code{virtual_population} names it and \code{--ledger} by digest}
+
+\item{ledger}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--ledger}). The cohort ledger (\verb{mantra qsp cohort}) the \code{--vpop} was weighted over}
+
 \item{output}{A path the command writes (\code{--output}).}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
@@ -70,6 +76,7 @@ Published methods this command runs, each claim checked in the work cited
 (\code{docs/references/README.md} in the MANTRA repository):
 \itemize{
 \item \code{scrambled-sobol}: \code{joe2008} (variant implemented), \code{owen2023} (variant implemented); \code{mantra_references("scrambled-sobol")}.
+\item \code{qsp-virtual-population}: \code{allen2016} (pharmacometric introduction), \code{hainmueller2012} (origin); \code{mantra_references("qsp-virtual-population")}.
 \item \code{composite-score}: \code{ueckert2014} (pharmacometric introduction), \code{ueckert2014} (advocacy), \code{ueckert2018} (pharmacometric introduction); \code{mantra_references("composite-score")}.
 }
 }
@@ -78,6 +85,10 @@ Published methods this command runs, each claim checked in the work cited
 Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
 
 Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
+
+Allen, RJ; Rieger, TR; Musante, CJ (2016). Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models. CPT: Pharmacometrics & Systems Pharmacology 5(3):140-146. https://doi.org/10.1002/psp4.12063
+
+Hainmueller, Jens (2012). Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies. Political Analysis 20(1):25-46. https://doi.org/10.1093/pan/mpr025
 
 Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
 

@@ -13,6 +13,7 @@ mantra_solver(
   generic_ode_backend = NULL,
   generic_ode_linear_solver = NULL,
   guard_margin = NULL,
+  algebraic_pivot_floor = NULL,
   generic_ode_atol = NULL,
   generic_ode_deriv_atol_factor = NULL,
   generic_ode_state_atol = NULL,
@@ -37,6 +38,8 @@ mantra_solver(
 \item{generic_ode_linear_solver}{A string (\code{--generic-ode-linear-solver}). The linear solver of a \code{generic_ode}'s implicit (\code{bdf}, \code{esdirk34}, \code{rodas4}) value-only and first-order solves and of the checkpointed adjoint (issue #329, slice 5): \code{dense} (the default, every result's bits as before), \code{sparse} (sparse LU over the Jacobian's detected pattern: the same solve to the solver's tolerance, not the same bits), or \code{auto} (sparse where the component has at least 40 states and its derivatives' structural pattern fills at most 15\% of the square, dense otherwise; decided from the structure, never from a solve). Second- and higher-order solves keep their own solvers}
 
 \item{guard_margin}{A number (\code{--guard-margin}). The margin, as a fraction of a comparison's sides (at least one), within which a model-event guard's decisive comparison is refused by name (issue #326): runtime policy, recorded in run bundles. Default \code{1e-6}. Must be positive and below \code{1e-2}}
+
+\item{algebraic_pivot_floor}{A number (\code{--algebraic-pivot-floor}). The floor on a \code{generic_ode} algebraic root's constraint-Jacobian pivot, relative to its row of \verb{[g_x g_z]} (issue #22, \code{docs/differential-dae.md}): below it the solve is refused by name, since the algebraic variables' derivatives there lose their digits without an error. Runtime policy, recorded in run bundles. Default \code{1e-6}. Must be in (0, 1). Read by models with algebraic variables alone}
 
 \item{generic_ode_atol}{A number (\code{--generic-ode-atol}). Absolute error tolerance of every \code{generic_ode} solve. Default \code{1e-10}. Must be positive}
 

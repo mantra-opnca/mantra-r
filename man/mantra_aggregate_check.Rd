@@ -23,6 +23,7 @@ mantra_aggregate_check(
   capture_failures = FALSE,
   retry_captured_subjects = NULL,
   no_retry_captured_subjects = FALSE,
+  sde_information_route = NULL,
   output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
@@ -65,6 +66,8 @@ mantra_aggregate_check(
 \item{retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--retry-captured-subjects}). CLI default \code{true}. One of \code{true}, \code{false}. With \code{--capture-failures}, whether a subject that failed at one point is evaluated again at later points (the default, \code{true}) or left out of the rest of the run}
 
 \item{no_retry_captured_subjects}{\code{TRUE} or \code{FALSE} (\code{--no-retry-captured-subjects}). CLI default \code{false}. The same as \verb{--retry-captured-subjects false}}
+
+\item{sde_information_route}{A string (\code{--sde-information-route}). CLI default \code{sensitivity-filter}. One of \code{sensitivity-filter}, \code{joint-covariance}. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)}
 
 \item{output}{A path the command writes (\code{--output}).}
 

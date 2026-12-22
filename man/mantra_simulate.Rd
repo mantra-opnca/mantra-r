@@ -13,6 +13,8 @@ mantra_simulate(
   with_variability = FALSE,
   no_random_effects = FALSE,
   no_residual_noise = FALSE,
+  sde_step = NULL,
+  sde_refinement = NULL,
   parameter_uncertainty_report = NULL,
   allow_unqualified_parameter_uncertainty = FALSE,
   threads = NULL,
@@ -51,6 +53,10 @@ mantra_simulate(
 \item{no_random_effects}{\code{TRUE} or \code{FALSE} (\code{--no-random-effects}). CLI default \code{false}.}
 
 \item{no_residual_noise}{\code{TRUE} or \code{FALSE} (\code{--no-residual-noise}). CLI default \code{false}.}
+
+\item{sde_step}{A number (\code{--sde-step}). Issue #22: the Euler-Maruyama grid's base step \code{h} (the cells of each driver's Brownian tree) for a plan whose \code{generic_ode} declares \code{process_noise}; required to simulate one, refused for every other plan. Recorded in the run's policy and report}
+
+\item{sde_refinement}{A whole number (\code{--sde-refinement}). The grid's refinement \code{L} (default 0): the scheme steps \code{h / 2^L} on the same Brownian paths, so refining compares one path at several steps}
 
 \item{parameter_uncertainty_report}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--parameter-uncertainty-report}).}
 

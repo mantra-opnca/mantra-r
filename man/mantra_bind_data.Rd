@@ -6,10 +6,14 @@
 \usage{
 mantra_bind_data(
   source,
-  binding,
+  binding = NULL,
   output = NULL,
   report_output = NULL,
   unit_definitions = NULL,
+  adppk_request = NULL,
+  provenance_output = NULL,
+  resolved_binding_output = NULL,
+  normalized_output = NULL,
   solver = NULL,
   solver_telemetry = NULL,
   progress = NULL
@@ -26,12 +30,6 @@ mantra_bind_data(
 
 \item{unit_definitions}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--unit-definitions}). The \code{mantra.unit-definitions/v1alpha1} document the profile names by digest (issue #240): a conversion crossing a molar mass or a potency equivalence is checked against it, and the bound events carry it. Reads \code{unit-definitions} (\code{mantra_document_show()}).}
 
-\item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
-
-\item{solver_telemetry}{A path for the CLI's \code{--solver-telemetry} output.}
-
-\item{progress}{Live status settings from \code{\link[=mantra_progress]{mantra_progress()}}; see \code{\link[=mantra_run]{mantra_run()}}.}
-
 \item{adppk_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--adppk-request}). The \code{mantra.adppk-import/v1alpha1} request to bind the source by, in place of a profile. Reads \code{adppk-import} (\code{mantra_document_show()}).}
 
 \item{provenance_output}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--provenance-output}). Where the ADPPK import report is written, for a refused import too}
@@ -39,6 +37,12 @@ mantra_bind_data(
 \item{resolved_binding_output}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--resolved-binding-output}). Where the ordinary binding profile the ADPPK request resolved to is written}
 
 \item{normalized_output}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--normalized-output}). Where the normalized CSV that profile binds is written; its row k is the source's row k}
+
+\item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
+
+\item{solver_telemetry}{A path for the CLI's \code{--solver-telemetry} output.}
+
+\item{progress}{Live status settings from \code{\link[=mantra_progress]{mantra_progress()}}; see \code{\link[=mantra_run]{mantra_run()}}.}
 }
 \value{
 A \code{mantra_result} of class \code{mantra_bind_data}; see \code{\link[=mantra_run]{mantra_run()}}.

@@ -64,6 +64,7 @@ mantra_fit(
   search_project = NULL,
   trust_region_step = NULL,
   trust_region_bounds = NULL,
+  block_schedule = NULL,
   group_lasso_request = NULL,
   population_objective = NULL,
   first_order_information = NULL,
@@ -73,6 +74,7 @@ mantra_fit(
   saem_request = NULL,
   importance_request = NULL,
   importance_em_request = NULL,
+  variational_request = NULL,
   sampling_request = NULL,
   support_request = NULL,
   segmentation_request = NULL,
@@ -177,7 +179,7 @@ mantra_fit(
 
 \item{joint_pass}{A string (\code{--joint-pass}). CLI default \code{direct}. One of \code{direct}, \code{factored}. How a subject's joint conditional derivative of third or fourth order is taken (issue #434): \code{direct} carries the joint coordinate through the kernel; \code{factored} runs the kernel over its individual values and scores each record over them and the residual parameters, then takes the sum into the joint coordinate by Faa di Bruno's formula. The same derivative, not the same bits: like \verb{--numerical-mode relaxed}, a factored fit agrees with the direct one to a tolerance (\code{docs/execution-contract.md}) and says so in its result's \code{execution} entry. A \code{generic_ode} is covered through the individual parameters its dynamics read, on the matrix exponential or, integrated, under a higher-order method whose steps read the state alone (\code{tsit45_jet}, \code{vern7_jet}, \code{rodas4_jet}). Refused by name for a plan whose records read the parameters other than through the kernel's individual values (transit absorption and matrix-exponential kernels, a \code{generic_ode} its factored dynamics do not cover or integrated under another higher-order method, initial amounts or doses read from the parameters, lumped occasion effects, series-backed covariates, hidden chains, likelihoods that read the state)}
 
-\item{ode_gradient}{A string (\code{--ode-gradient}). CLI default \code{forward}. One of \code{forward}, \code{checkpointed_adjoint}. How a fit's gradient is taken through an integrated \code{generic_ode} (issue #329, slice 5): \code{forward} sensitivities carry one tangent per coordinate through the solve; \code{checkpointed_adjoint} takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's \code{execution} entry. Read only by a fit of a plan with no random effect, integrated by \code{bdf}, under \code{bfgs} or \code{lbfgs} (or a search polished by one), and refused by name by every other fit; a command that takes no gradient is unchanged under either value}
+\item{ode_gradient}{A string (\code{--ode-gradient}). CLI default \code{forward}. One of \code{forward}, \code{checkpointed_adjoint}, \code{contracted_adjoint}. How a fit's gradient is taken through an integrated \code{generic_ode} (issue #329, slice 5): \code{forward} sensitivities carry one tangent per coordinate through the solve; \code{checkpointed_adjoint} takes one backward solve per subject over the forward solve's checkpoints, whatever the number of coordinates. The same gradient, not the same bits: a fit under it agrees with the forward one to the solver's tolerance and says so in its result's \code{execution} entry. Read by a fit of a plan with no random effect under \code{bfgs} or \code{lbfgs} (or a search polished by one) and by the \code{variational} stage, integrated at first order (\code{--generic-ode-solver-first-order}) by \code{bdf}, or by \code{tsit45_jet} or \code{vern7_jet} for a narrower set of models, and refused by name by every other fit. \code{contracted_adjoint} (issue #455) is the \code{LaplaceContinuous} gradient of a \code{generic_ode} with subject-level random effects by one forward solve and one backward sweep per subject, for a model with many structural parameters such as a neural ODE: read under \code{bfgs} or \code{lbfgs} with \verb{--generic-ode-solver-higher-order tsit45_jet} or \code{vern7_jet}, and refused by name outside its envelope. A command that takes no gradient is unchanged under any value}
 
 \item{capture_failures}{\code{TRUE} or \code{FALSE} (\code{--capture-failures}). CLI default \code{false}. Keep a subject whose evaluation fails as a named failure in the result, out of the objective it could not score, instead of failing the run; every captured failure stays in the result's denominators}
 
@@ -211,6 +213,8 @@ mantra_fit(
 
 \item{trust_region_bounds}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--trust-region-bounds}). Issue #413: the box and units of \verb{--trust-region-step conventional}, a JSON document \verb{\{"bounds": [...], "scales": [...]\}}: each bound a chart coordinate's label with an \code{absolute} or \code{offset} range (a population search's coordinate box), each scale the unit of an unbounded coordinate with none of its own. A coordinate not named is unbounded; absent, every coordinate is. A start not strictly inside is refused, never clipped. Reads \code{conventional-trust-region} (\code{mantra_document_show()}).}
 
+\item{block_schedule}{A string (\code{--block-schedule}). Alternating updates of a neural model's weights and its other population parameters (issue #177), as \verb{NETWORK,POPULATION} steps per turn, for example \verb{5,5}: \code{bfgs} and \code{lbfgs} only, on the same objective and the same convergence test. Absent, every coordinate moves at once. The result's optimizer names it}
+
 \item{group_lasso_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--group-lasso-request}). Issue #368: a group-LASSO request, required by \verb{--optimizer group-lasso} and refused for every other optimizer: groups of real-domain fixed effects, the penalty \code{lambda}, each group's weight (the root of its size unless given) and each parameter's unit. The fit minimizes \code{LaplaceContinuous} plus \verb{lambda sum_g w_g ||u_g theta_g||} on a single-level plan; its estimate is \verb{lasso(<objective>)}, recorded with the likelihood and the penalty apart, and is refused by every reader of a marginal fit (uncertainty, SIR, the score screen, PostRe's banks, information criteria). See \code{docs/group-lasso.md}. The bundle carries the request. Reads \code{group-lasso-request} (\code{mantra_document_show()}).}
 
 \item{population_objective}{A string (\code{--population-objective}). CLI default \code{marginal-integral}. One of \code{marginal-integral}, \code{first-order-gaussian-continuous}, \code{first-order-conditional-gaussian-continuous}, \code{prior-moment-gaussian-continuous}, \code{iterative-two-stage-gaussian}, \code{stochastic-approximation-em}, \code{importance-sampling-continuous}, \code{importance-sampling-em}, \code{gaussian-variational-bound}, \code{bayesian-joint-continuous}, \code{discrete-mixing-continuous}. The population objective (issues #305, #222): \code{marginal-integral} (the default; the \code{LaplaceContinuous}, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by \verb{--optimizer full-fisher-rao-trust-region}: \code{first-order-gaussian-continuous} (linearized at eta = 0) or \code{first-order-conditional-gaussian-continuous} (linearized at each subject's conditional mode), or \code{prior-moment-gaussian-continuous} (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; a research pilot, issue #222, \code{--prior-moment-nodes}). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a \code{mantra.stage-result} (\code{docs/lower-laplace.md}); it is never an estimate of a marginal objective. \code{iterative-two-stage-gaussian} is the iterative two-stage recovery stage, run only by \verb{--optimizer iterative-two-stage} (issue #307, \code{docs/iterative-two-stage.md}), whose iterates \code{LaplaceContinuous} evaluates; it too is a recovery stage with no uncertainty}
@@ -228,6 +232,8 @@ mantra_fit(
 \item{importance_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--importance-request}). The importance-sampling evaluation's declared rules, a JSON \code{ImportanceSamplingPolicy} (seed, draws per subject, proposal family and scale, the effective-sample-size rule); omitted, the defaults (issue #54)}
 
 \item{importance_em_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--importance-em-request}). The importance-sampling EM stage's declared rules, a JSON \code{ImportanceEmPolicy} (seed, starting draws, proposal and its policy, iterations, the ascent rule, the final evaluation's rules); omitted, the defaults (issue #304). \code{docs/requests/importance-em-mode-refreshed-normal.json} is the mode-refreshed preset (IMPMAP-style proposal refresh, a search term only): normal proposals at unit scale, re-centred on every subject's mode and observed conditional Hessian at every iterate (issue #438, \code{docs/importance-em.md})}
+
+\item{variational_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--variational-request}). The variational stage's declared rules, a JSON \code{VariationalPolicy} (seed, posterior family, draws and whether they are fixed, the schedule and its optimizers, the posteriors' start, iterations, tolerances); omitted, the defaults (issue #55, docs/variational.md). Its \code{amortization} block gives every posterior by one encoder trained with the parameters (its shape and inputs, the pretraining and the warm-up, subjects per batch); hold Omega with \code{--held-request} for a fixed prior}
 
 \item{sampling_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--sampling-request}). A posterior sampler's declared rules (\code{nuts}, \code{metropolis-gibbs}), a JSON \code{PosteriorSamplingPolicy} (seed, chains, warm-up and retained draws, starts, latent retention, the output model, the qualification rule, the kernel's settings); omitted, the defaults. Needs \code{--population-prior} (issue #304)}
 
@@ -262,10 +268,6 @@ mantra_fit(
 \item{solver_telemetry}{A path for the CLI's \code{--solver-telemetry} output.}
 
 \item{progress}{Live status settings from \code{\link[=mantra_progress]{mantra_progress()}}; see \code{\link[=mantra_run]{mantra_run()}}.}
-
-\item{block_schedule}{A string (\code{--block-schedule}). Alternating updates of a neural model's weights and its other population parameters (issue #177), as \verb{NETWORK,POPULATION} steps per turn, for example \verb{5,5}: \code{bfgs} and \code{lbfgs} only, on the same objective and the same convergence test. Absent, every coordinate moves at once. The result's optimizer names it}
-
-\item{variational_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--variational-request}). The variational stage's declared rules, a JSON \code{VariationalPolicy} (seed, posterior family, draws and whether they are fixed, the schedule and its optimizers, the posteriors' start, iterations, tolerances); omitted, the defaults (issue #55, docs/variational.md)}
 }
 \value{
 A \code{mantra_result} of class \code{mantra_fit}; see \code{\link[=mantra_run]{mantra_run()}}.
@@ -291,7 +293,7 @@ Published methods this command runs, each claim checked in the work cited
 \item \code{saem}: \code{delyon1999} (origin), \code{kuhn2004} (variant implemented), \code{nlmixr2est_saem} (software precedent); \code{mantra_references("saem")}.
 \item \code{importance-sampling}: \code{bauer2019} (software precedent); \code{mantra_references("importance-sampling")}.
 \item \code{importance-em}: \code{caffo2005} (variant implemented), \code{bauer2019} (software precedent); \code{mantra_references("importance-em")}.
-\item \code{variational}: \code{kucukelbir2016} (variant implemented), \code{ong2017} (variant implemented), \code{lin2020} (advocacy), \code{kingma2014} (variant implemented); \code{mantra_references("variational")}.
+\item \code{variational}: \code{kucukelbir2016} (variant implemented), \code{ong2017} (variant implemented), \code{lin2020} (advocacy), \code{kingma2014} (variant implemented), \code{baaz2026} (variant implemented); \code{mantra_references("variational")}.
 \item \code{npag}: \code{lindsay1983} (origin), \code{yamada2021} (variant implemented), \code{neely2012} (software precedent), \code{pharmsol2026} (software precedent); \code{mantra_references("npag")}.
 \item \code{natural-gradient}: \code{amari1998} (origin); \code{mantra_references("natural-gradient")}.
 \item \code{fisher}: \code{fisher1925} (origin); \code{mantra_references("fisher")}.
@@ -347,6 +349,8 @@ Ong, Victor M.-H.; Nott, David J.; Smith, Michael S. (2017). Gaussian variationa
 Lin, Wu; Khan, Mohammad Emtiyaz; Schmidt, Mark (2020). Fast and Simple Natural-Gradient Variational Inference with Mixture of Exponential-family Approximations. arXiv. https://arxiv.org/abs/1906.02914v3
 
 Kingma, Diederik P.; Ba, Jimmy (2014). Adam: A Method for Stochastic Optimization. arXiv. https://arxiv.org/abs/1412.6980v9
+
+Baaz, Marcus; Sjöberg, Anders; Jirstrand, Mats (2026). The Empirical Bayes Variational Autoencoder—A Neural ODE Approach for Population Modeling in Pharmacology. CPT: Pharmacometrics & Systems Pharmacology 15(7):e70280. https://doi.org/10.1002/psp4.70280
 
 Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
 

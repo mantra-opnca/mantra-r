@@ -1481,6 +1481,7 @@ dependencies = [
  "mantra-engine",
  "mantra-exec",
  "mantra-fit",
+ "mantra-interop",
  "mantra-model",
  "mantra-types",
  "schemars",

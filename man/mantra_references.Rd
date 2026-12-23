@@ -51,6 +51,8 @@ Auger, A.; Hansen, N. (2005). A Restart CMA Evolution Strategy With Increasing P
 
 Ayral, Géraldine; Si Abdallah, Jean‐François; Magnard, Claude; Chauvin, Jonathan (2021). A novel method based on unbiased correlations tests for covariate selection in nonlinear mixed effects models: The COSSAC approach. CPT: Pharmacometrics & Systems Pharmacology 10(4):318-329. https://doi.org/10.1002/psp4.12612
 
+Baaz, Marcus; Sjöberg, Anders; Jirstrand, Mats (2026). The Empirical Bayes Variational Autoencoder—A Neural ODE Approach for Population Modeling in Pharmacology. CPT: Pharmacometrics & Systems Pharmacology 15(7):e70280. https://doi.org/10.1002/psp4.70280
+
 Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
 
 Bauer, Robert J. (2022). NONMEM Users Guide: Introduction to NONMEM 7.5.1. ICON plc. https://nmhelp.tingjieguo.com/guides/intro7.pdf

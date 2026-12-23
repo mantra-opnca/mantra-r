@@ -49,13 +49,19 @@ mantra_solver <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Binds a CSV dataset to a canonical event document by a declared data-binding profile (`--binding`, `docs/data-binding.md`): each source row resolved to typed dose, observation, covariate and reset records, the events written to `--output` (or stdout) and the binding report, every row's disposition and diagnostics, to `--report-output`. A binding that fails writes its report and no events
+#' Binds a CSV dataset to a canonical event document by a declared data-binding profile (`--binding`, `docs/data-binding.md`): each source row resolved to typed dose, observation, covariate and reset records, the events written to `--output` (or stdout) and the binding report, every row's disposition and diagnostics, to `--report-output`. A binding that fails writes its report and no events.
+#' 
+#' `--adppk-request` binds a CSV laid out after CDISC ADPPK instead (issue #428, `docs/adppk-import.md`): the request declares every reading, expands to an ordinary profile and a normalized table, and every source row's state, rule and records are written to `--provenance-output`. ADaM conformance is not evaluated.
 #'
 #' @param source A path, or a data frame (written as CSV) (positional). Required.
-#' @param binding A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--binding`). Required. Reads `data-binding` (`mantra_document_show()`).
+#' @param binding A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--binding`). The data-binding profile; required unless `--adppk-request` is given. Reads `data-binding` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param report_output A path the command writes (`--report-output`).
 #' @param unit_definitions A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--unit-definitions`). The `mantra.unit-definitions/v1alpha1` document the profile names by digest (issue #240): a conversion crossing a molar mass or a potency equivalence is checked against it, and the bound events carry it. Reads `unit-definitions` (`mantra_document_show()`).
+#' @param adppk_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--adppk-request`). The `mantra.adppk-import/v1alpha1` request to bind the source by, in place of a profile. Reads `adppk-import` (`mantra_document_show()`).
+#' @param provenance_output A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--provenance-output`). Where the ADPPK import report is written, for a refused import too
+#' @param resolved_binding_output A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--resolved-binding-output`). Where the ordinary binding profile the ADPPK request resolved to is written
+#' @param normalized_output A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--normalized-output`). Where the normalized CSV that profile binds is written; its row k is the source's row k
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -64,10 +70,14 @@ mantra_solver <- function(
 #' @export
 mantra_bind_data <- function(
     source,
-    binding,
+    binding = NULL,
     output = NULL,
     report_output = NULL,
     unit_definitions = NULL,
+    adppk_request = NULL,
+    provenance_output = NULL,
+    resolved_binding_output = NULL,
+    normalized_output = NULL,
     solver = NULL,
     solver_telemetry = NULL,
     progress = NULL) {
@@ -77,7 +87,11 @@ mantra_bind_data <- function(
     binding = binding,
     output = output,
     report_output = report_output,
-    unit_definitions = unit_definitions
+    unit_definitions = unit_definitions,
+    adppk_request = adppk_request,
+    provenance_output = provenance_output,
+    resolved_binding_output = resolved_binding_output,
+    normalized_output = normalized_output
     ),
     solver = solver,
     solver_telemetry = solver_telemetry,
@@ -2583,7 +2597,7 @@ mantra_sir <- function(
 #' @param saddle_radius A number (`--saddle-radius`). The first escape trial's radius in the metric's units (default 1)
 #' @param saddle_min_radius A number (`--saddle-min-radius`). The radius below which no escape trial is made (default 1e-6)
 #' @param saddle_max_trials A whole number (`--saddle-max-trials`). Trial radii per escape attempt, each refusal quartering the radius (default 8)
-#' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`, `gage`, `cma-es`, `multistart`, `full-fisher-rao-trust-region`, `iterative-two-stage`, `saem`, `importance-sampling`, `importance-em`, `nuts`, `metropolis-gibbs`, `npag`, `group-lasso`, `ess`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (`mantra optimizers`, `latent_structures`; issue #314); any other is refused by name. See `validation/structured_optimizers/README.md`
+#' @param optimizer A string (`--optimizer`). CLI default `rtr`. One of `natural-gradient`, `fisher`, `euclidean`, `bfgs`, `lbfgs`, `rbfgs`, `rtr`, `riemannian-trust-region`, `joint-simultaneous`, `gage`, `cma-es`, `multistart`, `full-fisher-rao-trust-region`, `iterative-two-stage`, `saem`, `importance-sampling`, `importance-em`, `variational`, `nuts`, `metropolis-gibbs`, `npag`, `group-lasso`, `ess`. `joint-simultaneous` (issue #21) is opt-in only — `rtr` remains the default. It has a measured convergence-budget gap on Tier-2-like regimes (correlated multi-eta Omega combined with sparse per-subject sampling, roughly <=3 observations/subject); prefer `rtr` there. See `validation/joint_simultaneous_step/README.md` §§8-12. An occasion- or group-level plan is fitted by its structure's fitter, stepped by an optimizer that structure lists (`mantra optimizers`, `latent_structures`; issue #314); any other is refused by name. See `validation/structured_optimizers/README.md`
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under `--joint-pass factored` for every model those optimizers fit (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
@@ -2611,8 +2625,9 @@ mantra_sir <- function(
 #' @param search_project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-project`). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit
 #' @param trust_region_step A string (`--trust-region-step`). CLI default `riemannian`. One of `riemannian`, `conventional`. Issue #413: the trust-region step `rtr` takes, on a plan of any latent structure but a segmented one. `riemannian` (the default) is rtr's own: the truncated conjugate-gradient solve in the fit's metric, unchanged bit for bit. `conventional` is Coleman and Li's interior trust region over a declared box of chart coordinates (`--trust-region-bounds`), in chart units, with fides's acceptance and radius rules; it stops on the scaled gradient, which vanishes at an optimum on a side. The result's optimizer names it (`[trust_region=conventional]`), a coordinate the box holds at a side is named `estimate_at_declared_bound` and leaves the uncertainty unqualified, and every other optimizer refuses it by name. See `docs/conventional-trust-region.md`
 #' @param trust_region_bounds A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--trust-region-bounds`). Issue #413: the box and units of `--trust-region-step conventional`, a JSON document `{"bounds": [...], "scales": [...]}`: each bound a chart coordinate's label with an `absolute` or `offset` range (a population search's coordinate box), each scale the unit of an unbounded coordinate with none of its own. A coordinate not named is unbounded; absent, every coordinate is. A start not strictly inside is refused, never clipped. Reads `conventional-trust-region` (`mantra_document_show()`).
+#' @param block_schedule A string (`--block-schedule`). Alternating updates of a neural model's weights and its other population parameters (issue #177), as `NETWORK,POPULATION` steps per turn, for example `5,5`: `bfgs` and `lbfgs` only, on the same objective and the same convergence test. Absent, every coordinate moves at once. The result's optimizer names it
 #' @param group_lasso_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--group-lasso-request`). Issue #368: a group-LASSO request, required by `--optimizer group-lasso` and refused for every other optimizer: groups of real-domain fixed effects, the penalty `lambda`, each group's weight (the root of its size unless given) and each parameter's unit. The fit minimizes `LaplaceContinuous` plus `lambda sum_g w_g ||u_g theta_g||` on a single-level plan; its estimate is `lasso(<objective>)`, recorded with the likelihood and the penalty apart, and is refused by every reader of a marginal fit (uncertainty, SIR, the score screen, PostRe's banks, information criteria). See `docs/group-lasso.md`. The bundle carries the request. Reads `group-lasso-request` (`mantra_document_show()`).
-#' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`, `first-order-conditional-gaussian-continuous`, `prior-moment-gaussian-continuous`, `iterative-two-stage-gaussian`, `stochastic-approximation-em`, `importance-sampling-continuous`, `importance-sampling-em`, `bayesian-joint-continuous`, `discrete-mixing-continuous`. The population objective (issues #305, #222): `marginal-integral` (the default; the `LaplaceContinuous`, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by `--optimizer full-fisher-rao-trust-region`: `first-order-gaussian-continuous` (linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode), or `prior-moment-gaussian-continuous` (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; a research pilot, issue #222, `--prior-moment-nodes`). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a `mantra.stage-result` (`docs/lower-laplace.md`); it is never an estimate of a marginal objective. `iterative-two-stage-gaussian` is the iterative two-stage recovery stage, run only by `--optimizer iterative-two-stage` (issue #307, `docs/iterative-two-stage.md`), whose iterates `LaplaceContinuous` evaluates; it too is a recovery stage with no uncertainty
+#' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`, `first-order-conditional-gaussian-continuous`, `prior-moment-gaussian-continuous`, `iterative-two-stage-gaussian`, `stochastic-approximation-em`, `importance-sampling-continuous`, `importance-sampling-em`, `gaussian-variational-bound`, `bayesian-joint-continuous`, `discrete-mixing-continuous`. The population objective (issues #305, #222): `marginal-integral` (the default; the `LaplaceContinuous`, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by `--optimizer full-fisher-rao-trust-region`: `first-order-gaussian-continuous` (linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode), or `prior-moment-gaussian-continuous` (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; a research pilot, issue #222, `--prior-moment-nodes`). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a `mantra.stage-result` (`docs/lower-laplace.md`); it is never an estimate of a marginal objective. `iterative-two-stage-gaussian` is the iterative two-stage recovery stage, run only by `--optimizer iterative-two-stage` (issue #307, `docs/iterative-two-stage.md`), whose iterates `LaplaceContinuous` evaluates; it too is a recovery stage with no uncertainty
 #' @param first_order_information A string (`--first-order-information`). One of `full`, `block-diagonal`. The first-order objective's Fisher information: `full` (the default) or the experimental `block-diagonal` comparator
 #' @param prior_moment_nodes A string (`--prior-moment-nodes`). One of `3`, `5`. The points per dimension of `prior-moment-gaussian-continuous`'s fixed Gauss-Hermite rule (issue #222, research pilot): 3 (the default) or 5
 #' @param fisher_rao_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fisher-rao-request`). The first-order recovery step's declared rules, a JSON `FisherRaoTrustRegionPolicy` (step control, radius rules, ratio thresholds, evaluation budget); omitted, the uncalibrated `provisional_v0` preset
@@ -2620,6 +2635,7 @@ mantra_sir <- function(
 #' @param saem_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--saem-request`). The SAEM reference stage's declared rules, a JSON `SaemPolicy` (seed, chains, kernels, burn-in and averaging schedule, retention, stationarity test); omitted, the defaults (issue #54)
 #' @param importance_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--importance-request`). The importance-sampling evaluation's declared rules, a JSON `ImportanceSamplingPolicy` (seed, draws per subject, proposal family and scale, the effective-sample-size rule); omitted, the defaults (issue #54)
 #' @param importance_em_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--importance-em-request`). The importance-sampling EM stage's declared rules, a JSON `ImportanceEmPolicy` (seed, starting draws, proposal and its policy, iterations, the ascent rule, the final evaluation's rules); omitted, the defaults (issue #304). `docs/requests/importance-em-mode-refreshed-normal.json` is the mode-refreshed preset (IMPMAP-style proposal refresh, a search term only): normal proposals at unit scale, re-centred on every subject's mode and observed conditional Hessian at every iterate (issue #438, `docs/importance-em.md`)
+#' @param variational_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--variational-request`). The variational stage's declared rules, a JSON `VariationalPolicy` (seed, posterior family, draws and whether they are fixed, the schedule and its optimizers, the posteriors' start, iterations, tolerances); omitted, the defaults (issue #55, docs/variational.md)
 #' @param sampling_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--sampling-request`). A posterior sampler's declared rules (`nuts`, `metropolis-gibbs`), a JSON `PosteriorSamplingPolicy` (seed, chains, warm-up and retained draws, starts, latent retention, the output model, the qualification rule, the kernel's settings); omitted, the defaults. Needs `--population-prior` (issue #304)
 #' @param support_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--support-request`). NPAG's declared rules, a JSON `SupportDistributionPolicy`: the box of random-effect coordinates the support lives in (required), the initial grid, the grid and interior-point settings, the shared parameters' rounds, the subject limit, the probes and an optional bootstrap (issue #304, docs/nonparametric.md)
 #' @param segmentation_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--segmentation-request`). The segmentation request of a model with an `inferred_occasion` block (issue #293, `docs/segmented-iov.md`), a `mantra.segmentation-request/v1alpha1`: candidate cuts, admissibility, the configuration cap and the analysis (`mixture`, the `SegmentedIovMixtureLaplace` objective; or `profile_map`, a comparator). Required to fit such a model; refused by name for every other. Reads `segmentation-request` (`mantra_document_show()`).
@@ -2648,9 +2664,10 @@ mantra_sir <- function(
 #' - `expected-curvature`: `bauer2019` (advocacy); `mantra_references("expected-curvature")`.
 #' - `first-order-gaussian-continuous`: `bauer2019` (advocacy); `mantra_references("first-order-gaussian-continuous")`.
 #' - `iterative-two-stage`: `steimer1984` (pharmacometric introduction), `dempster1977` (origin), `bauer2019` (advocacy); `mantra_references("iterative-two-stage")`.
-#' - `saem`: `delyon1999` (origin), `kuhn2004` (variant implemented); `mantra_references("saem")`.
+#' - `saem`: `delyon1999` (origin), `kuhn2004` (variant implemented), `nlmixr2est_saem` (software precedent); `mantra_references("saem")`.
 #' - `importance-sampling`: `bauer2019` (software precedent); `mantra_references("importance-sampling")`.
 #' - `importance-em`: `caffo2005` (variant implemented), `bauer2019` (software precedent); `mantra_references("importance-em")`.
+#' - `variational`: `kucukelbir2016` (variant implemented), `ong2017` (variant implemented), `lin2020` (advocacy), `kingma2014` (variant implemented); `mantra_references("variational")`.
 #' - `npag`: `lindsay1983` (origin), `yamada2021` (variant implemented), `neely2012` (software precedent), `pharmsol2026` (software precedent); `mantra_references("npag")`.
 #' - `natural-gradient`: `amari1998` (origin); `mantra_references("natural-gradient")`.
 #' - `fisher`: `fisher1925` (origin); `mantra_references("fisher")`.
@@ -2692,7 +2709,17 @@ mantra_sir <- function(
 #'
 #' Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
 #'
+#' nlmixr2est (R package) (n.d.). nlmixr2est 7.0.2: src/saem.cpp. GitHub: nlmixr2/nlmixr2est. https://github.com/nlmixr2/nlmixr2est
+#'
 #' Caffo, Brian S.; Jank, Wolfgang; Jones, Galin L. (2005). Ascent-based Monte Carlo expectation-maximization. Journal of the Royal Statistical Society Series B: Statistical Methodology 67(2):235-251. https://doi.org/10.1111/j.1467-9868.2005.00499.x
+#'
+#' Kucukelbir, Alp; Tran, Dustin; Ranganath, Rajesh; Gelman, Andrew; Blei, David M. (2016). Automatic Differentiation Variational Inference. arXiv. https://arxiv.org/abs/1603.00788v1
+#'
+#' Ong, Victor M.-H.; Nott, David J.; Smith, Michael S. (2017). Gaussian variational approximation with a factor covariance structure. arXiv. https://arxiv.org/abs/1701.03208v1
+#'
+#' Lin, Wu; Khan, Mohammad Emtiyaz; Schmidt, Mark (2020). Fast and Simple Natural-Gradient Variational Inference with Mixture of Exponential-family Approximations. arXiv. https://arxiv.org/abs/1906.02914v3
+#'
+#' Kingma, Diederik P.; Ba, Jimmy (2014). Adam: A Method for Stochastic Optimization. arXiv. https://arxiv.org/abs/1412.6980v9
 #'
 #' Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
 #'
@@ -2856,6 +2883,7 @@ mantra_fit <- function(
     search_project = NULL,
     trust_region_step = NULL,
     trust_region_bounds = NULL,
+    block_schedule = NULL,
     group_lasso_request = NULL,
     population_objective = NULL,
     first_order_information = NULL,
@@ -2865,6 +2893,7 @@ mantra_fit <- function(
     saem_request = NULL,
     importance_request = NULL,
     importance_em_request = NULL,
+    variational_request = NULL,
     sampling_request = NULL,
     support_request = NULL,
     segmentation_request = NULL,
@@ -2943,6 +2972,7 @@ mantra_fit <- function(
     search_project = search_project,
     trust_region_step = trust_region_step,
     trust_region_bounds = trust_region_bounds,
+    block_schedule = block_schedule,
     group_lasso_request = group_lasso_request,
     population_objective = population_objective,
     first_order_information = first_order_information,
@@ -2952,6 +2982,7 @@ mantra_fit <- function(
     saem_request = saem_request,
     importance_request = importance_request,
     importance_em_request = importance_em_request,
+    variational_request = variational_request,
     sampling_request = sampling_request,
     support_request = support_request,
     segmentation_request = segmentation_request,
@@ -3023,9 +3054,10 @@ mantra_fit <- function(
 #' - `expected-curvature`: `bauer2019` (advocacy); `mantra_references("expected-curvature")`.
 #' - `first-order-gaussian-continuous`: `bauer2019` (advocacy); `mantra_references("first-order-gaussian-continuous")`.
 #' - `iterative-two-stage`: `steimer1984` (pharmacometric introduction), `dempster1977` (origin), `bauer2019` (advocacy); `mantra_references("iterative-two-stage")`.
-#' - `saem`: `delyon1999` (origin), `kuhn2004` (variant implemented); `mantra_references("saem")`.
+#' - `saem`: `delyon1999` (origin), `kuhn2004` (variant implemented), `nlmixr2est_saem` (software precedent); `mantra_references("saem")`.
 #' - `importance-sampling`: `bauer2019` (software precedent); `mantra_references("importance-sampling")`.
 #' - `importance-em`: `caffo2005` (variant implemented), `bauer2019` (software precedent); `mantra_references("importance-em")`.
+#' - `variational`: `kucukelbir2016` (variant implemented), `ong2017` (variant implemented), `lin2020` (advocacy), `kingma2014` (variant implemented); `mantra_references("variational")`.
 #' - `npag`: `lindsay1983` (origin), `yamada2021` (variant implemented), `neely2012` (software precedent), `pharmsol2026` (software precedent); `mantra_references("npag")`.
 #' - `natural-gradient`: `amari1998` (origin); `mantra_references("natural-gradient")`.
 #' - `fisher`: `fisher1925` (origin); `mantra_references("fisher")`.
@@ -3058,7 +3090,17 @@ mantra_fit <- function(
 #'
 #' Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
 #'
+#' nlmixr2est (R package) (n.d.). nlmixr2est 7.0.2: src/saem.cpp. GitHub: nlmixr2/nlmixr2est. https://github.com/nlmixr2/nlmixr2est
+#'
 #' Caffo, Brian S.; Jank, Wolfgang; Jones, Galin L. (2005). Ascent-based Monte Carlo expectation-maximization. Journal of the Royal Statistical Society Series B: Statistical Methodology 67(2):235-251. https://doi.org/10.1111/j.1467-9868.2005.00499.x
+#'
+#' Kucukelbir, Alp; Tran, Dustin; Ranganath, Rajesh; Gelman, Andrew; Blei, David M. (2016). Automatic Differentiation Variational Inference. arXiv. https://arxiv.org/abs/1603.00788v1
+#'
+#' Ong, Victor M.-H.; Nott, David J.; Smith, Michael S. (2017). Gaussian variational approximation with a factor covariance structure. arXiv. https://arxiv.org/abs/1701.03208v1
+#'
+#' Lin, Wu; Khan, Mohammad Emtiyaz; Schmidt, Mark (2020). Fast and Simple Natural-Gradient Variational Inference with Mixture of Exponential-family Approximations. arXiv. https://arxiv.org/abs/1906.02914v3
+#'
+#' Kingma, Diederik P.; Ba, Jimmy (2014). Adam: A Method for Stochastic Optimization. arXiv. https://arxiv.org/abs/1412.6980v9
 #'
 #' Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
 #'
@@ -3929,9 +3971,13 @@ mantra_commands <- function(
 #'
 #' Keil, Alexander P.; Edwards, Jessie K.; Richardson, David B.; Naimi, Ashley I.; Cole, Stephen R. (2014). The Parametric g-Formula for Time-to-event Data. Epidemiology 25(6):889-897. https://doi.org/10.1097/ede.0000000000000160
 #'
+#' Kingma, Diederik P.; Ba, Jimmy (2014). Adam: A Method for Stochastic Optimization. arXiv. https://arxiv.org/abs/1412.6980v9
+#'
 #' Krzyzanski, Wojciech (2026). Cohort population analysis of sparse data: Dexamethasone pharmacokinetics in mother and fetus based on blood sampling at birth. Journal of Pharmacokinetics and Pharmacodynamics 53(5):36. https://doi.org/10.1007/s10928-026-10048-5
 #'
 #' Kucherenko, Sergey; Iooss, Bertrand (2017). Derivative-Based Global Sensitivity Measures. Handbook of Uncertainty Quantification:1241-1263. Springer International Publishing. ISBN \['9783319123844', '9783319123851'\]. https://doi.org/10.1007/978-3-319-12385-1_36
+#'
+#' Kucukelbir, Alp; Tran, Dustin; Ranganath, Rajesh; Gelman, Andrew; Blei, David M. (2016). Automatic Differentiation Variational Inference. arXiv. https://arxiv.org/abs/1603.00788v1
 #'
 #' Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
 #'
@@ -3944,6 +3990,8 @@ mantra_commands <- function(
 #' Lee, Dongjin; Lin, Chih‐Wei (2026). Application of Population‐Based Meta‐Heuristic Algorithms for Robust Initialization in Mechanistic Pharmacometric Modeling. CPT: Pharmacometrics & Systems Pharmacology 15(8):e70301. https://doi.org/10.1002/psp4.70301
 #'
 #' Leroux, Romain (2022). PFIM: Population Fisher Information Matrix. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.pfim
+#'
+#' Lin, Wu; Khan, Mohammad Emtiyaz; Schmidt, Mark (2020). Fast and Simple Natural-Gradient Variational Inference with Mixture of Exponential-family Approximations. arXiv. https://arxiv.org/abs/1906.02914v3
 #'
 #' Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
 #'
@@ -3959,9 +4007,13 @@ mantra_commands <- function(
 #'
 #' Niebecker, Ronald; Karlsson, Mats O. (2013). Are datasets for NLME models large enough for a bootstrap to provide reliable parameter uncertainty distributions? PAGE 22 (2013) Abstr 2899. https://www.page-meeting.org/?abstract=2899
 #'
+#' nlmixr2est (R package) (n.d.). nlmixr2est 7.0.2: src/saem.cpp. GitHub: nlmixr2/nlmixr2est. https://github.com/nlmixr2/nlmixr2est
+#'
 #' ICON plc (n.d.). NONMEM help: NWPRI. NONMEM online help (third-party mirror). https://nmhelp.tingjieguo.com/nwpri
 #'
 #' Nocedal, Jorge (1980). Updating quasi-Newton matrices with limited storage. Mathematics of Computation 35(151):773-782. https://doi.org/10.1090/S0025-5718-1980-0572855-7
+#'
+#' Ong, Victor M.-H.; Nott, David J.; Smith, Michael S. (2017). Gaussian variational approximation with a factor covariance structure. arXiv. https://arxiv.org/abs/1701.03208v1
 #'
 #' Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
 #'

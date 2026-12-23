@@ -18,7 +18,7 @@ mantra_bind_data(
 \arguments{
 \item{source}{A path, or a data frame (written as CSV) (positional). Required.}
 
-\item{binding}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--binding}). Required. Reads \code{data-binding} (\code{mantra_document_show()}).}
+\item{binding}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--binding}). The data-binding profile; required unless \code{--adppk-request} is given. Reads \code{data-binding} (\code{mantra_document_show()}).}
 
 \item{output}{A path the command writes (\code{--output}).}
 
@@ -31,6 +31,14 @@ mantra_bind_data(
 \item{solver_telemetry}{A path for the CLI's \code{--solver-telemetry} output.}
 
 \item{progress}{Live status settings from \code{\link[=mantra_progress]{mantra_progress()}}; see \code{\link[=mantra_run]{mantra_run()}}.}
+
+\item{adppk_request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--adppk-request}). The \code{mantra.adppk-import/v1alpha1} request to bind the source by, in place of a profile. Reads \code{adppk-import} (\code{mantra_document_show()}).}
+
+\item{provenance_output}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--provenance-output}). Where the ADPPK import report is written, for a refused import too}
+
+\item{resolved_binding_output}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--resolved-binding-output}). Where the ordinary binding profile the ADPPK request resolved to is written}
+
+\item{normalized_output}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--normalized-output}). Where the normalized CSV that profile binds is written; its row k is the source's row k}
 }
 \value{
 A \code{mantra_result} of class \code{mantra_bind_data}; see \code{\link[=mantra_run]{mantra_run()}}.
@@ -41,7 +49,9 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Binds a CSV dataset to a canonical event document by a declared data-binding profile (\code{--binding}, \code{docs/data-binding.md}): each source row resolved to typed dose, observation, covariate and reset records, the events written to \code{--output} (or stdout) and the binding report, every row's disposition and diagnostics, to \code{--report-output}. A binding that fails writes its report and no events
+Binds a CSV dataset to a canonical event document by a declared data-binding profile (\code{--binding}, \code{docs/data-binding.md}): each source row resolved to typed dose, observation, covariate and reset records, the events written to \code{--output} (or stdout) and the binding report, every row's disposition and diagnostics, to \code{--report-output}. A binding that fails writes its report and no events.
+
+\code{--adppk-request} binds a CSV laid out after CDISC ADPPK instead (issue #428, \code{docs/adppk-import.md}): the request declares every reading, expands to an ordinary profile and a normalized table, and every source row's state, rule and records are written to \code{--provenance-output}. ADaM conformance is not evaluated.
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"bind-data"}.

@@ -119,9 +119,10 @@ Published methods this command runs, each claim checked in the work cited
 \item \code{expected-curvature}: \code{bauer2019} (advocacy); \code{mantra_references("expected-curvature")}.
 \item \code{first-order-gaussian-continuous}: \code{bauer2019} (advocacy); \code{mantra_references("first-order-gaussian-continuous")}.
 \item \code{iterative-two-stage}: \code{steimer1984} (pharmacometric introduction), \code{dempster1977} (origin), \code{bauer2019} (advocacy); \code{mantra_references("iterative-two-stage")}.
-\item \code{saem}: \code{delyon1999} (origin), \code{kuhn2004} (variant implemented); \code{mantra_references("saem")}.
+\item \code{saem}: \code{delyon1999} (origin), \code{kuhn2004} (variant implemented), \code{nlmixr2est_saem} (software precedent); \code{mantra_references("saem")}.
 \item \code{importance-sampling}: \code{bauer2019} (software precedent); \code{mantra_references("importance-sampling")}.
 \item \code{importance-em}: \code{caffo2005} (variant implemented), \code{bauer2019} (software precedent); \code{mantra_references("importance-em")}.
+\item \code{variational}: \code{kucukelbir2016} (variant implemented), \code{ong2017} (variant implemented), \code{lin2020} (advocacy), \code{kingma2014} (variant implemented); \code{mantra_references("variational")}.
 \item \code{npag}: \code{lindsay1983} (origin), \code{yamada2021} (variant implemented), \code{neely2012} (software precedent), \code{pharmsol2026} (software precedent); \code{mantra_references("npag")}.
 \item \code{natural-gradient}: \code{amari1998} (origin); \code{mantra_references("natural-gradient")}.
 \item \code{fisher}: \code{fisher1925} (origin); \code{mantra_references("fisher")}.
@@ -157,7 +158,17 @@ Delyon, Bernard; Lavielle, Marc; Moulines, Eric (1999). Convergence of a stochas
 
 Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
 
+nlmixr2est (R package) (n.d.). nlmixr2est 7.0.2: src/saem.cpp. GitHub: nlmixr2/nlmixr2est. https://github.com/nlmixr2/nlmixr2est
+
 Caffo, Brian S.; Jank, Wolfgang; Jones, Galin L. (2005). Ascent-based Monte Carlo expectation-maximization. Journal of the Royal Statistical Society Series B: Statistical Methodology 67(2):235-251. https://doi.org/10.1111/j.1467-9868.2005.00499.x
+
+Kucukelbir, Alp; Tran, Dustin; Ranganath, Rajesh; Gelman, Andrew; Blei, David M. (2016). Automatic Differentiation Variational Inference. arXiv. https://arxiv.org/abs/1603.00788v1
+
+Ong, Victor M.-H.; Nott, David J.; Smith, Michael S. (2017). Gaussian variational approximation with a factor covariance structure. arXiv. https://arxiv.org/abs/1701.03208v1
+
+Lin, Wu; Khan, Mohammad Emtiyaz; Schmidt, Mark (2020). Fast and Simple Natural-Gradient Variational Inference with Mixture of Exponential-family Approximations. arXiv. https://arxiv.org/abs/1906.02914v3
+
+Kingma, Diederik P.; Ba, Jimmy (2014). Adam: A Method for Stochastic Optimization. arXiv. https://arxiv.org/abs/1412.6980v9
 
 Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
 

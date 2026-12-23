@@ -165,9 +165,13 @@ Karlsson, Mats O. (2012). A full model approach based on the covariance matrix o
 
 Keil, Alexander P.; Edwards, Jessie K.; Richardson, David B.; Naimi, Ashley I.; Cole, Stephen R. (2014). The Parametric g-Formula for Time-to-event Data. Epidemiology 25(6):889-897. https://doi.org/10.1097/ede.0000000000000160
 
+Kingma, Diederik P.; Ba, Jimmy (2014). Adam: A Method for Stochastic Optimization. arXiv. https://arxiv.org/abs/1412.6980v9
+
 Krzyzanski, Wojciech (2026). Cohort population analysis of sparse data: Dexamethasone pharmacokinetics in mother and fetus based on blood sampling at birth. Journal of Pharmacokinetics and Pharmacodynamics 53(5):36. https://doi.org/10.1007/s10928-026-10048-5
 
 Kucherenko, Sergey; Iooss, Bertrand (2017). Derivative-Based Global Sensitivity Measures. Handbook of Uncertainty Quantification:1241-1263. Springer International Publishing. ISBN ['9783319123844', '9783319123851']. https://doi.org/10.1007/978-3-319-12385-1_36
+
+Kucukelbir, Alp; Tran, Dustin; Ranganath, Rajesh; Gelman, Andrew; Blei, David M. (2016). Automatic Differentiation Variational Inference. arXiv. https://arxiv.org/abs/1603.00788v1
 
 Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
 
@@ -180,6 +184,8 @@ Lee, Jason D.; Sun, Yuekai; Saunders, Michael A. (2014). Proximal Newton-Type Me
 Lee, Dongjin; Lin, Chih‐Wei (2026). Application of Population‐Based Meta‐Heuristic Algorithms for Robust Initialization in Mechanistic Pharmacometric Modeling. CPT: Pharmacometrics & Systems Pharmacology 15(8):e70301. https://doi.org/10.1002/psp4.70301
 
 Leroux, Romain (2022). PFIM: Population Fisher Information Matrix. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.pfim
+
+Lin, Wu; Khan, Mohammad Emtiyaz; Schmidt, Mark (2020). Fast and Simple Natural-Gradient Variational Inference with Mixture of Exponential-family Approximations. arXiv. https://arxiv.org/abs/1906.02914v3
 
 Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
 
@@ -195,9 +201,13 @@ Neely, Michael N.; van Guilder, Michael G.; Yamada, Walter M.; Schumitzky, Alan;
 
 Niebecker, Ronald; Karlsson, Mats O. (2013). Are datasets for NLME models large enough for a bootstrap to provide reliable parameter uncertainty distributions? PAGE 22 (2013) Abstr 2899. https://www.page-meeting.org/?abstract=2899
 
+nlmixr2est (R package) (n.d.). nlmixr2est 7.0.2: src/saem.cpp. GitHub: nlmixr2/nlmixr2est. https://github.com/nlmixr2/nlmixr2est
+
 ICON plc (n.d.). NONMEM help: NWPRI. NONMEM online help (third-party mirror). https://nmhelp.tingjieguo.com/nwpri
 
 Nocedal, Jorge (1980). Updating quasi-Newton matrices with limited storage. Mathematics of Computation 35(151):773-782. https://doi.org/10.1090/S0025-5718-1980-0572855-7
+
+Ong, Victor M.-H.; Nott, David J.; Smith, Michael S. (2017). Gaussian variational approximation with a factor covariance structure. arXiv. https://arxiv.org/abs/1701.03208v1
 
 Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
 

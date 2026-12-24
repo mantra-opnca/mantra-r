@@ -95,6 +95,44 @@ test_that("a project R built reopens in the CLI and records what the CLI records
   expect_identical(run_cli("project", "show", "--project", r_dir, attempt$attempt_id)$manifest$attempt_id, attempt$attempt_id)
   listing <- run_cli("project", "ls", "--project", r_dir, "--kind", "runs")
   expect_length(listing$runs, 2L)
+
+  # An export writes the figure and returns the command's record of it, for every format
+  # (mantra-r issue #6); the image is never parsed as a report.
+  starter <- mantra_project_starter_plotset(project = r_dir, fit = attempt$attempt_id)
+  mantra_project_add_plotset(starter, r_dir, name = "starter")
+  mantra_project_render_plotset("starter", r_dir)
+  figure <- mantra_project_figures(r_dir)$figures[[1]]$figure_id
+  for (format in c("svg", "png")) {
+    path <- tempfile(fileext = paste0(".", format))
+    record <- mantra_project_export_figure(figure, r_dir, format = format, output = path)
+    expect_identical(record$figure_id, figure)
+    expect_identical(record$output, path)
+    expect_gt(file.size(path), 1000)
+  }
+
+  # A stored artifact that is one JSON document is read as it was.
+  estimates <- mantra_project_artifact(attempt$attempt_id, r_dir, kind = "fit_estimates")
+  expect_s3_class(estimates, "mantra_result")
+})
+
+test_that("a step's own arguments hold only what the caller gave", {
+  # mantra-r issue #7: `ARGS` takes the rest of the line, so a global flag after it was the step's.
+  argv <- function(...) attr(mantra_project_new_step(..., project = dir, revision = "base",
+    view = "trial", command = "fit", solver = mantra_solver(generic_ode_rtol = 1e-7),
+    progress = FALSE), "argv")
+  dir <- tempfile("mantra-project-step-")
+  on.exit(unlink(dir, recursive = TRUE), add = TRUE)
+  mantra_project_init(dir, name = "steps")
+  mantra_project_add_model(model, project = dir, name = "base")
+  mantra_project_add_data(events, project = dir, name = "trial")
+  given <- c("--max-iterations", "40")
+  line <- argv("s1", args = given)
+  expect_identical(utils::tail(line, 2L), given)
+  expect_lt(match("--generic-ode-rtol", line), match("new-step", line))
+  step <- jsonlite::fromJSON(file.path(dir, "steps", "s1", "source", "step.json"), simplifyVector = FALSE)
+  recorded <- unlist(step)
+  expect_true(all(given %in% recorded))
+  expect_false(any(c("--progress", "--generic-ode-rtol") %in% recorded))
 })
 
 test_that("R records transforms, transfers and corrections the CLI reads, and reads the CLI's", {

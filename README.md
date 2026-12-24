@@ -35,6 +35,11 @@ mantra_verify_bundle("runs/fit-1")
 
   A bundle written from R records the argv it ran and a `frontend` entry naming `mantra-r` and
   the R call.
+- **Output files.** A command that writes an image or another file (`mantra_plot_render()`,
+  `mantra_project_export_figure()`) returns its record of it. `mantra_project_artifact()` returns a
+  JSON artifact as a list and any other as its text.
+- **Generated populations.** `mantra_generate_events()` writes the events of a population no dataset
+  drives, from a declared request, and `mantra_population_covariates()` reads its report as a table.
 - **Warnings.** CLI warnings are R warnings, and CLI errors are `mantra_error` conditions.
 
 ## Development

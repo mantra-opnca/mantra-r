@@ -28,7 +28,10 @@ test_that("arguments become the CLI's argv", {
     solver = mantra_solver(generic_ode_rtol = 1e-9, generic_ode_state_atol = c(central = 1e-12))
   )
   argv <- attr(result, "argv")
-  expect_identical(argv[1:3], c("information", model, events))
+  # The global flags come before the subcommand (mantra-r issue #7).
+  at <- match("information", argv)
+  expect_identical(argv[at + 0:2], c("information", model, events))
+  expect_lt(match("--generic-ode-rtol", argv), at)
   expect_true(all(c("--seed", "7", "--generic-ode-rtol", "1.0000000000000001e-09") %in% argv))
   expect_true("central=9.9999999999999998e-13" %in% argv)
 })

@@ -100,7 +100,8 @@ test_that("a project R built reopens in the CLI and records what the CLI records
   # (mantra-r issue #6); the image is never parsed as a report.
   starter <- mantra_project_starter_plotset(project = r_dir, fit = attempt$attempt_id)
   mantra_project_add_plotset(starter, r_dir, name = "starter")
-  mantra_project_render_plotset("starter", r_dir)
+  # The visual check has no simulation to read, and the command says so.
+  expect_warning(mantra_project_render_plotset("starter", r_dir), "`vpc`")
   figure <- mantra_project_figures(r_dir)$figures[[1]]$figure_id
   for (format in c("svg", "png")) {
     path <- tempfile(fileext = paste0(".", format))
@@ -129,10 +130,8 @@ test_that("a step's own arguments hold only what the caller gave", {
   line <- argv("s1", args = given)
   expect_identical(utils::tail(line, 2L), given)
   expect_lt(match("--generic-ode-rtol", line), match("new-step", line))
-  step <- jsonlite::fromJSON(file.path(dir, "steps", "s1", "source", "step.json"), simplifyVector = FALSE)
-  recorded <- unlist(step)
-  expect_true(all(given %in% recorded))
-  expect_false(any(c("--progress", "--generic-ode-rtol") %in% recorded))
+  analysis <- jsonlite::fromJSON(file.path(dir, "steps", "s1", "source", "analysis.json"), simplifyVector = FALSE)
+  expect_identical(unlist(analysis$arguments), given)
 })
 
 test_that("R records transforms, transfers and corrections the CLI reads, and reads the CLI's", {

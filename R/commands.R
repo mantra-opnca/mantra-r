@@ -6,8 +6,8 @@
 #' The `mantra` CLI's global `--generic-ode-*` flags, for the `solver` argument of every
 #' command function. An argument left `NULL` keeps the CLI's default.
 #'
-#' @param device A string (`--device`). CLI default `off`. One of `off`, `cuda`. Where a run's batches of model solves are computed (issues #425, #88): `off` (the default), on this machine's threads, or `cuda`, on its first CUDA device. Runtime policy like `--threads`: no result changes by a bit. Taken by `simulate`, by `fit` with `importance-sampling`, `importance-em` or `npag`, and by `qsp cohort`, `qsp surrogate-cohort` and `qsp simulate --vpop`, for a model whose value-only `generic_ode` solves step by `tsit45_jet` or `vern7_jet`; any other run, and a program built without a device back end (the R package), refuses it by name. What a device does not finish is computed here and counted on stderr
-#' @param generic_ode_solver_value_only A string (`--generic-ode-solver-value-only`). Override the `generic_ode` solver method for value-only solves (issue #137): `bdf` (default), `auto` (`tsit45`, falling back to `bdf` on a stiffness failure; issue #251), `tsit45`, `esdirk34`, `rodas4`, `rodas4_jet` (not at value-only), `tsit45_jet` (issue #434: `tsit45` on the physical-width jets, every step decided by the state's value alone, so every order takes the same steps; not on the matrix-free directional path) or `vern7_jet` (issue #437: Verner's 7(6) pair the same way, a step landing on every output time; refused with model events, windows, outputs and transit dosing). Omitting a `--generic-ode-solver-*` flag keeps that order's default: `bdf`, except `auto` at second order
+#' @param device A string (`--device`). CLI default `off`. One of `off`, `cuda`. Where a run's batches of model solves are computed (issues #425, #88): `off` (the default), on this machine's threads, or `cuda`, on its first CUDA device. Runtime policy like `--threads`: no result changes by a bit. Taken by `simulate`, by `fit` with `importance-sampling`, `importance-em` or `npag`, and by `qsp cohort`, `qsp surrogate-cohort`, `qsp abc`, `qsp simulate --vpop`, `qsp sensitivity` of an output and `qsp fit` with a search under `weighted_residual_cost` (its candidates' scores), by `held-out-density`, and by `postre bank` and the `postre` methods on a draw bank (its draws and redraws), for a model whose value-only `generic_ode` solves step by `tsit45_jet` or `vern7_jet`; any other run, and a program built without a device back end (the R package), refuses it by name. What a device does not finish is computed here and counted on stderr
+#' @param generic_ode_solver_value_only A string (`--generic-ode-solver-value-only`). Override the `generic_ode` solver method for value-only solves (issue #137): `bdf` (default), `auto` (`tsit45`, falling back to `bdf` on a stiffness failure; issue #251), `tsit45`, `esdirk34`, `rodas4`, `rodas4_jet`, `tsit45_jet` (issue #434: `tsit45` on the physical-width jets, every step decided by the state's value alone, so every order takes the same steps; not on the matrix-free directional path) or `vern7_jet` (issue #437: Verner's 7(6) pair the same way, a step landing on every output time; refused with model events, windows, outputs and transit dosing). Omitting a `--generic-ode-solver-*` flag keeps that order's default: `bdf`, except `auto` at second order
 #' @param generic_ode_solver_first_order A string (`--generic-ode-solver-first-order`). Override the `generic_ode` solver method for first-order (native sensitivity) solves. See `--generic-ode-solver-value-only`
 #' @param generic_ode_solver_second_order A string (`--generic-ode-solver-second-order`). Override the `generic_ode` solver method for eta-only/joint second-order augmented solves. See `--generic-ode-solver-value-only`
 #' @param generic_ode_solver_higher_order A string (`--generic-ode-solver-higher-order`). Override the `generic_ode` solver method for joint third-/fourth-order augmented solves. See `--generic-ode-solver-value-only`
@@ -2723,7 +2723,7 @@ mantra_sir <- function(
 #' - `gage`: `pillai2017` (pharmacometric introduction), `lee2026` (advocacy); `mantra_references("gage")`.
 #' - `cma-es`: `hansen2001` (variant implemented), `hansen2016` (variant implemented), `auger2005` (variant implemented), `hansen2011` (variant implemented); `mantra_references("cma-es")`.
 #' - `multistart`: `raue2013` (advocacy), `joe2008` (variant implemented); `mantra_references("multistart")`.
-#' - `ess`: `pyscat` (software precedent); `mantra_references("ess")`.
+#' - `ess`: `pyscat` (software precedent), `penas2017` (variant implemented); `mantra_references("ess")`.
 #' - `full-fisher-rao-trust-region`: `amari1998` (advocacy); `mantra_references("full-fisher-rao-trust-region")`.
 #' - `group-lasso`: `yuan2006` (variant implemented), `lee2014` (variant implemented); `mantra_references("group-lasso")`.
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
@@ -2817,6 +2817,8 @@ mantra_sir <- function(
 #' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
 #'
 #' Weindl, Daniel (n.d.). pyscat 0.1.0: a Python library for scatter-search metaheuristics (pyscat/ess.py, pyscat/refset.py). ICB-DCM (GitHub; BSD-3-Clause). https://github.com/ICB-DCM/pyscat
+#'
+#' Penas, David R.; González, Patricia; Egea, Jose A.; Doallo, Ramón; Banga, Julio R. (2017). Parameter estimation in large-scale systems biology models: a parallel and self-adaptive cooperative strategy. BMC Bioinformatics 18:52. https://doi.org/10.1186/s12859-016-1452-4
 #'
 #' Yuan, Ming; Lin, Yi (2006). Model Selection and Estimation in Regression with Grouped Variables. Journal of the Royal Statistical Society Series B: Statistical Methodology 68(1):49-67. https://doi.org/10.1111/j.1467-9868.2005.00532.x
 #'
@@ -4069,6 +4071,8 @@ mantra_commands <- function(
 #' Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
 #'
 #' Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
+#'
+#' Penas, David R.; González, Patricia; Egea, Jose A.; Doallo, Ramón; Banga, Julio R. (2017). Parameter estimation in large-scale systems biology models: a parallel and self-adaptive cooperative strategy. BMC Bioinformatics 18:52. https://doi.org/10.1186/s12859-016-1452-4
 #'
 #' LAPKB (pharmsol) (2026). pharmsol (Rust library; source file src/data/error_model.rs). GitHub: LAPKB/pharmsol. https://github.com/LAPKB/pharmsol/tree/pharmsol-v0.31.0
 #'

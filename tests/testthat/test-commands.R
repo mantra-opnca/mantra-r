@@ -105,3 +105,13 @@ test_that("an edit of a model package is a model that pipes to the next edit (is
   expect_false(checked$compiles)
   unlink(path)
 })
+
+test_that("the package computes on the host only and refuses a device by name", {
+  root <- Sys.getenv("MANTRA_ROOT", unset = file.path("..", "..", ".."))
+  model <- file.path(root, "fixtures", "one_compartment_oral.model.json")
+  events <- file.path(root, "fixtures", "one_compartment_oral.events.json")
+  skip_if_not(file.exists(model))
+  expect_error(mantra_simulate(model, events, solver = mantra_solver(device = "cuda")), "cuda")
+  host <- mantra_simulate(model, events, solver = mantra_solver(device = "off"))
+  expect_identical(unclass(host)[], unclass(mantra_simulate(model, events))[], ignore_attr = TRUE)
+})

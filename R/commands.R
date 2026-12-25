@@ -2539,6 +2539,7 @@ mantra_uncertainty <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param fit_result A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit-result`). Required.
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Reads `sir-request` (`mantra_document_show()`).
+#' @param mode_search_start A string (`--mode-search-start`). One of `cold`, `fitted-modes`. Where every conditional-mode search starts, in place of the request's `mode_search_start`. `fitted-modes` takes fewer steps near the fit; its values agree with `cold` to the search's tolerance, except where a subject has several modes and the start decides which one is found (validation/sir/README.md)
 #' @param threads A whole number (`--threads`).
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param output A path the command writes (`--output`).
@@ -2574,6 +2575,7 @@ mantra_sir <- function(
     events,
     fit_result,
     request = NULL,
+    mode_search_start = NULL,
     threads = NULL,
     capture_failures = FALSE,
     output = NULL,
@@ -2589,6 +2591,7 @@ mantra_sir <- function(
     events = events,
     fit_result = fit_result,
     request = request,
+    mode_search_start = mode_search_start,
     threads = threads,
     capture_failures = capture_failures,
     output = output,

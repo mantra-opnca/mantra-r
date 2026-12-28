@@ -57,12 +57,17 @@ Experimental design over observation times and subject allocation (issues #45, #
 Published methods this command runs, each claim checked in the work cited
 (\code{docs/references/README.md} in the MANTRA repository):
 \itemize{
+\item \code{agq-nodes}: \code{golub1969} (variant implemented), \code{ferx2026} (software precedent); \code{mantra_references("agq-nodes")}.
 \item \code{first-order-fisher-rao}: \code{stromberg2016} (variant implemented), \code{hooker2014} (software precedent), \code{leroux2022} (software precedent); \code{mantra_references("first-order-fisher-rao")}.
 \item \code{robust-cvar}: \code{rockafellar2000} (origin); \code{mantra_references("robust-cvar")}.
 }
 }
 
 \references{
+Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+
+FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
+
 Strömberg, Eric A.; Nyberg, Joakim; Hooker, Andrew C. (2016). The effect of Fisher information matrix approximation methods in population optimal design calculations. Journal of Pharmacokinetics and Pharmacodynamics 43(6):609-619. https://doi.org/10.1007/s10928-016-9499-4
 
 Hooker, Andrew C.; Foracchia, Marco; Ueckert, Sebastian; Nyberg, Joakim (2014). PopED: Population (and Individual) Optimal Experimental Design. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.poped

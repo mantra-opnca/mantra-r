@@ -1310,6 +1310,7 @@ version = "0.1.0"
 dependencies = [
  "mantra-aggregation",
  "mantra-authoring",
+ "mantra-averaging",
  "mantra-benchmark",
  "mantra-causal-er",
  "mantra-data",
@@ -1329,7 +1330,9 @@ dependencies = [
  "mantra-interop",
  "mantra-jobs",
  "mantra-manifolds",
+ "mantra-mmf",
  "mantra-model",
+ "mantra-pbpk",
  "mantra-plot",
  "mantra-plot-render",
  "mantra-postre",
@@ -1347,6 +1350,25 @@ version = "0.1.0"
 dependencies = [
  "mantra-manifolds",
  "mantra-model",
+ "mantra-types",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "mantra-averaging"
+version = "0.1.0"
+dependencies = [
+ "mantra-data",
+ "mantra-discrimination",
+ "mantra-engine",
+ "mantra-evidence",
+ "mantra-exec",
+ "mantra-fit",
+ "mantra-interop",
+ "mantra-model",
+ "mantra-project",
  "mantra-types",
  "schemars",
  "serde",
@@ -1691,11 +1713,45 @@ dependencies = [
 ]
 
 [[package]]
+name = "mantra-mmf"
+version = "0.1.0"
+dependencies = [
+ "mantra-data",
+ "mantra-fit",
+ "mantra-interop",
+ "mantra-model",
+ "mantra-project",
+ "mantra-types",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mantra-model"
 version = "0.1.0"
 dependencies = [
  "mantra-types",
  "nalgebra 0.33.3",
+ "schemars",
+ "serde",
+ "serde_json",
+ "serde_json_canonicalizer",
+ "sha2",
+]
+
+[[package]]
+name = "mantra-pbpk"
+version = "0.1.0"
+dependencies = [
+ "mantra-data",
+ "mantra-engine",
+ "mantra-exec",
+ "mantra-fit",
+ "mantra-interop",
+ "mantra-model",
+ "mantra-qsp",
+ "mantra-types",
  "schemars",
  "serde",
  "serde_json",

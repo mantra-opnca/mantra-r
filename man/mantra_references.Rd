@@ -41,9 +41,13 @@ Absil, P.-A.; Baker, C.G.; Gallivan, K.A. (2007). Trust-Region Methods on Rieman
 
 Absil, P.-A.; Mahony, R.; Sepulchre, R. (2008). Optimization Algorithms on Matrix Manifolds. Princeton University Press. ISBN 9781400830244. https://doi.org/10.1515/9781400830244
 
+Acharya, Chayan; Hooker, Andrew C.; Türkyılmaz, Gülbeyaz Yıldız; Jönsson, Siv; Karlsson, Mats O. (2016). A diagnostic tool for population models using non-compartmental analysis: The ncappc package for R. Computer Methods and Programs in Biomedicine 127:83-93. https://doi.org/10.1016/j.cmpb.2016.01.013
+
 Allen, RJ; Rieger, TR; Musante, CJ (2016). Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models. CPT: Pharmacometrics & Systems Pharmacology 5(3):140-146. https://doi.org/10.1002/psp4.12063
 
 Amari, Shun-ichi (1998). Natural Gradient Works Efficiently in Learning. Neural Computation 10(2):251-276. https://doi.org/10.1162/089976698300017746
+
+Aoki, Yasunori; Röshammar, Daniel; Hamrén, Bengt; Hooker, Andrew C. (2017). Model selection and averaging of nonlinear mixed-effect models for robust phase III dose selection. Journal of Pharmacokinetics and Pharmacodynamics 44(6):581-597. https://doi.org/10.1007/s10928-017-9550-0
 
 Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 
@@ -208,6 +212,8 @@ nlmixr2est (R package) (n.d.). nlmixr2est 7.0.2: src/saem.cpp. GitHub: nlmixr2/n
 ICON plc (n.d.). NONMEM help: NWPRI. NONMEM online help (third-party mirror). https://nmhelp.tingjieguo.com/nwpri
 
 Nocedal, Jorge (1980). Updating quasi-Newton matrices with limited storage. Mathematics of Computation 35(151):773-782. https://doi.org/10.1090/S0025-5718-1980-0572855-7
+
+Bjugård Nyberg, Henrik; Chen, Xiaomei; Donnelly, Mark; Fang, Lanyan; Zhao, Liang; Karlsson, Mats O.; Hooker, Andrew C. (2024). Evaluation of model‐integrated evidence approaches for pharmacokinetic bioequivalence studies using model averaging methods. CPT: Pharmacometrics & Systems Pharmacology 13(10):1748-1761. https://doi.org/10.1002/psp4.13217
 
 Ong, Victor M.-H.; Nott, David J.; Smith, Michael S. (2017). Gaussian variational approximation with a factor covariance structure. arXiv. https://arxiv.org/abs/1701.03208v1
 

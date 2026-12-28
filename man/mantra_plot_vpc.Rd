@@ -12,6 +12,7 @@ mantra_plot_vpc(
   unit = NULL,
   y_scale = NULL,
   view = NULL,
+  percentiles = FALSE,
   against = NULL,
   labels = NULL,
   color_by = NULL,
@@ -41,6 +42,8 @@ mantra_plot_vpc(
 \item{y_scale}{A string (\code{--y-scale}). CLI default \code{linear}. One of \code{linear}, \code{log10}. The y axis of a continuous check (issue #395): \code{log10} draws a concentration on a log scale; a percentile, interval bound or record at or below zero is then not drawn and is counted in a note, never clipped. Refused with \code{--censored-fraction} and for a categorical, Kaplan-Meier or derived-metric check}
 
 \item{view}{A string (\code{--view}). For a derived-metric check, the view drawn, by name (the first where absent)}
+
+\item{percentiles}{\code{TRUE} or \code{FALSE} (\code{--percentiles}). CLI default \code{false}. For a derived-metric check's \code{comparison} view: each subject's percentile among its own simulations, instead of the statistics across subjects}
 
 \item{against}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--against}). A second summary of the same check under another model (issue #380): the two are drawn side by side, a column per model and a row per stratum. Refused unless request, observed events, endpoint and strata are the same. Reads \code{vpc-summary} (\code{mantra_document_show()}).}
 

@@ -299,6 +299,8 @@ Transtrum, Mark K.; Qiu, Peng (2014). Model Reduction by Manifold Boundaries. Ph
 
 Transtrum, Mark K.; Qiu, Peng (2016). Bridging Mechanistic and Phenomenological Models of Complex Biological Systems. PLOS Computational Biology 12(5):e1004915. https://doi.org/10.1371/journal.pcbi.1004915
 
+Turnbull, Bruce W. (1976). The Empirical Distribution Function with Arbitrarily Grouped, Censored and Truncated Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 38(3):290-295. https://doi.org/10.1111/j.2517-6161.1976.tb01597.x
+
 Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
 
 Ueckert, Sebastian; Karlsson, Mats O.; Hooker, Andrew C. (2016). Accelerating Monte Carlo power studies through parametric power estimation. Journal of Pharmacokinetics and Pharmacodynamics 43(2):223-234. https://doi.org/10.1007/s10928-016-9468-y

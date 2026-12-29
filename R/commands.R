@@ -676,6 +676,8 @@ mantra_model_events <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
+#' @param entry_law A string (`--entry-law`). One of `entrant_population`, `origin_population`. Whose random effects the subjects of a model with a delayed entry have (issue #401): `entrant_population`, the subjects who entered, or `origin_population`, the population they survived from, whose likelihood is divided by each subject's marginal probability of being event-free at entry and whose objective is named `survival_selected(...)`. Required where a `time_to_event` endpoint declares an `entry`, and refused for every other model
+#' @param follow_up_ends_at A string (`--follow-up-ends-at`). The `time_to_event` endpoint whose event ends a subject's follow-up (issue #401), as death does: each record of another endpoint after the drawn event is kept in the report as excluded, with that reason
 #' @param replicates A whole number (`--replicates`). CLI default `1`.
 #' @param seed A whole number (`--seed`).
 #' @param segmentation_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--segmentation-request`). The segmentation request of a model with an `inferred_occasion` block (issue #293): each replicate's subject draws its segmentation from its prior over the segmentations the request admits on its design, recorded in the report's `segmentations`. Required to simulate such a model stochastically; refused for every other. Reads `segmentation-request` (`mantra_document_show()`).
@@ -700,6 +702,7 @@ mantra_model_events <- function(
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Issue #199: see `Command::Fit`'s own doc comment. `simulate`/`evaluate-population`/ `diagnostics` are the entry points a held-*zero* (deterministic) Omega group actually reaches — unlike `fit`, which rejects it — so this is where that boundary case is exercised from the CLI. Reads `held-parameter-request` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -717,6 +720,8 @@ mantra_model_events <- function(
 mantra_simulate <- function(
     model,
     events,
+    entry_law = NULL,
+    follow_up_ends_at = NULL,
     replicates = NULL,
     seed = NULL,
     segmentation_request = NULL,
@@ -741,6 +746,7 @@ mantra_simulate <- function(
     held_request = NULL,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -749,6 +755,8 @@ mantra_simulate <- function(
     list(
     model = model,
     events = events,
+    entry_law = entry_law,
+    follow_up_ends_at = follow_up_ends_at,
     replicates = replicates,
     seed = seed,
     segmentation_request = segmentation_request,
@@ -773,6 +781,7 @@ mantra_simulate <- function(
     held_request = held_request,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -794,6 +803,7 @@ mantra_simulate <- function(
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `derived-metric-request` (`mantra_document_show()`).
 #' @param bundle A path the command writes (`--bundle`). Write a hash-verified run bundle (the request, the report and the EBE artifact read, if any) to this directory
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param parameter_uncertainty_report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--parameter-uncertainty-report`). The outer parameter-draw axis of a `parameter_uncertainty` request: a supported parameter-uncertainty report (`mantra uncertainty`), whose draws become the replicate plans (issue #24). Required by, and only valid with, that population layer
 #' @param allow_unqualified_parameter_uncertainty `TRUE` or `FALSE` (`--allow-unqualified-parameter-uncertainty`). CLI default `false`.
@@ -821,6 +831,7 @@ mantra_metrics <- function(
     events,
     request,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     parameter_uncertainty_report = NULL,
     allow_unqualified_parameter_uncertainty = FALSE,
@@ -837,6 +848,7 @@ mantra_metrics <- function(
     events = events,
     request = request,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite,
     parameter_uncertainty_report = parameter_uncertainty_report,
     allow_unqualified_parameter_uncertainty = allow_unqualified_parameter_uncertainty,
@@ -1008,6 +1020,7 @@ mantra_design <- function(
 #' @param certificates A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--certificate`). A design-comparison certificate (`mantra.design-comparison-certificate/v1alpha1`, for example the PopED or PFIM comparison a reference design came from) to attach to the bundle; repeatable. It is checked against its type, never interpreted. Reads `design-comparison-certificate` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -1042,6 +1055,7 @@ mantra_design_sampling <- function(
     certificates = NULL,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -1055,6 +1069,7 @@ mantra_design_sampling <- function(
     certificates = certificates,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -1190,6 +1205,7 @@ mantra_design_mie_be <- function(
 #' @param resume A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--resume`). A `points.ndjson` from an earlier run of the same request: its header must record this request, objective and anchor, and its points are verified against the design and reused; only the missing ones are evaluated
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -1219,6 +1235,7 @@ mantra_explore <- function(
     resume = NULL,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -1234,6 +1251,7 @@ mantra_explore <- function(
     resume = resume,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -1302,6 +1320,7 @@ mantra_explore_sensitivity <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
+#' @param entry_law A string (`--entry-law`). One of `entrant_population`, `origin_population`. Whose random effects the subjects of a model with a delayed entry have (issue #401): `entrant_population`, the subjects who entered, or `origin_population`, the population they survived from, whose likelihood is divided by each subject's marginal probability of being event-free at entry and whose objective is named `survival_selected(...)`. Required where a `time_to_event` endpoint declares an `entry`, and refused for every other model
 #' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param unidentifiable_eta_policy A string (`--unidentifiable-eta-policy`). CLI default `ignore`. One of `ignore`, `shrink-to-prior-mean`, `strict-error`.
@@ -1317,6 +1336,7 @@ mantra_explore_sensitivity <- function(
 #' @param expected_curvature `TRUE` or `FALSE` (`--expected-curvature`). CLI default `false`. Fit `LaplaceExpectedCurvatureContinuous` (issue #222, `docs/lower-laplace.md`): the one-node Laplace term at each subject's exact conditional mode with the conditional Hessian replaced by the expected information `Omega^-1 + sum_j w_j g_j g_j^T`. A separately named objective, not `LaplaceContinuous` and no claim of compatibility with any other tool's FOCE-I. Plain single-level subject random effects, the built-in normal family and the log-normal residual, observed records only
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Writes a run bundle whose `population_evaluation` artifact is the evaluation (issue #176), so a project step can run the command
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -1341,6 +1361,7 @@ mantra_explore_sensitivity <- function(
 mantra_evaluate_population <- function(
     model,
     events,
+    entry_law = NULL,
     exclude_zero_variance_records = FALSE,
     capture_failures = FALSE,
     unidentifiable_eta_policy = NULL,
@@ -1356,6 +1377,7 @@ mantra_evaluate_population <- function(
     expected_curvature = FALSE,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -1364,6 +1386,7 @@ mantra_evaluate_population <- function(
     list(
     model = model,
     events = events,
+    entry_law = entry_law,
     exclude_zero_variance_records = exclude_zero_variance_records,
     capture_failures = capture_failures,
     unidentifiable_eta_policy = unidentifiable_eta_policy,
@@ -1379,6 +1402,7 @@ mantra_evaluate_population <- function(
     expected_curvature = expected_curvature,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -1448,6 +1472,7 @@ mantra_evaluate_point <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
+#' @param entry_law A string (`--entry-law`). One of `entrant_population`, `origin_population`. Whose random effects the subjects of a model with a delayed entry have (issue #401): `entrant_population`, the subjects who entered, or `origin_population`, the population they survived from, whose likelihood is divided by each subject's marginal probability of being event-free at entry and whose objective is named `survival_selected(...)`. Required where a `time_to_event` endpoint declares an `entry`, and refused for every other model
 #' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param npde_replicates A whole number (`--npde-replicates`). CLI default `0`.
 #' @param seed A whole number (`--seed`).
@@ -1459,6 +1484,7 @@ mantra_evaluate_point <- function(
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Issue #199: see `Command::Simulate`'s own doc comment. Reads `held-parameter-request` (`mantra_document_show()`).
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -1482,6 +1508,7 @@ mantra_evaluate_point <- function(
 mantra_diagnostics <- function(
     model,
     events,
+    entry_law = NULL,
     exclude_zero_variance_records = FALSE,
     npde_replicates = NULL,
     seed = NULL,
@@ -1493,6 +1520,7 @@ mantra_diagnostics <- function(
     held_request = NULL,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     capture_failures = FALSE,
     solver = NULL,
@@ -1502,6 +1530,7 @@ mantra_diagnostics <- function(
     list(
     model = model,
     events = events,
+    entry_law = entry_law,
     exclude_zero_variance_records = exclude_zero_variance_records,
     npde_replicates = npde_replicates,
     seed = seed,
@@ -1513,6 +1542,7 @@ mantra_diagnostics <- function(
     held_request = held_request,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite,
     capture_failures = capture_failures
     ),
@@ -1594,12 +1624,12 @@ mantra_information <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' A visual predictive check (issue #87, `docs/vpc.md`): the observed records against a simulation of the model on the same design, every denominator kept. The request's schema says which check: `mantra.vpc-request/v1alpha1` (percentiles of a continuous endpoint, binned or binless, stratified, prediction- or reference-corrected), `mantra.categorical-vpc-request/v1alpha1` (the proportion in each category of a discrete endpoint), `mantra.survival-vpc-request/v1alpha1` (Kaplan-Meier curves of event times), `mantra.derived-metric-vpc-request/v1alpha1` to `v1alpha3` (metrics derived from each subject's records; `v1alpha2` adds composite item scores, issue #422, and `v1alpha3` a comparison of each subject with its own simulations, issue #486) or `mantra.state-occupancy-vpc-request/v1alpha1` (a hidden-Markov chain's decoded states, against each replicate's decoded or drawn states). Reads artifacts only: make the simulation with `mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S`. Draw it with `mantra plot vpc`
+#' A visual predictive check (issue #87, `docs/vpc.md`): the observed records against a simulation of the model on the same design, every denominator kept. The request's schema says which check: `mantra.vpc-request/v1alpha1` (percentiles of a continuous endpoint, binned or binless, stratified, prediction- or reference-corrected), `mantra.categorical-vpc-request/v1alpha1` (the proportion in each category of a discrete endpoint), `mantra.survival-vpc-request/v1alpha1` (Kaplan-Meier curves of event times), `mantra.event-process-vpc-request/v1alpha1` (a `time_to_event` endpoint's delayed, repeated, assessed or competing events, issue #401), `mantra.derived-metric-vpc-request/v1alpha1` to `v1alpha3` (metrics derived from each subject's records; `v1alpha2` adds composite item scores, issue #422, and `v1alpha3` a comparison of each subject with its own simulations, issue #486) or `mantra.state-occupancy-vpc-request/v1alpha1` (a hidden-Markov chain's decoded states, against each replicate's decoded or drawn states). Reads artifacts only: make the simulation with `mantra simulate MODEL EVENTS --fit FIT --replicates N --seed S`. Draw it with `mantra plot vpc`
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
 #' @param simulation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--simulation`). Required. The simulation of the fitted model on these events: a report or a run bundle, with or without parameter uncertainty
-#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.vpc-request/v1alpha1`. Reads `vpc-request`, `categorical-vpc-request`, `state-occupancy-vpc-request`, `survival-vpc-request`, `derived-metric-vpc-request` (`mantra_document_show()`).
+#' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--request`). Required. The `mantra.vpc-request/v1alpha1`. Reads `vpc-request`, `categorical-vpc-request`, `state-occupancy-vpc-request`, `survival-vpc-request`, `event-process-vpc-request`, `derived-metric-vpc-request` (`mantra_document_show()`).
 #' @param fit A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--fit`). The fit the simulation is of: a fit result (`estimates.json`) or a fit's run bundle. Without it the simulation must be of the package as given
 #' @param reference_events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--reference-events`). A reference-corrected check's reference dataset, record-matched to the events. Reads `events` (`mantra_document_show()`).
 #' @param reference_simulation A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--reference-simulation`). A simulation of the fitted model on the reference dataset (the variability correction)
@@ -1621,6 +1651,7 @@ mantra_information <- function(
 #' - `categorical-vpc`: `tidyvpc` (software precedent); `mantra_references("categorical-vpc")`.
 #' - `kernel-proportion`: `rcoreteam_bandwidth` (software precedent); `mantra_references("kernel-proportion")`.
 #' - `penalized-multinomial-logit`: `eilers1996` (origin), `tidyvpc` (software precedent); `mantra_references("penalized-multinomial-logit")`.
+#' - `event-process-vpc`: `turnbull1976` (origin); `mantra_references("event-process-vpc")`.
 #' - `derived-metric-comparison`: `acharya2016` (software precedent); `mantra_references("derived-metric-comparison")`.
 #' - `sample-quantiles`: `hyndman1996` (origin), `hyndman1996` (variant implemented), `hyndman1996` (advocacy); `mantra_references("sample-quantiles")`.
 #' - `composite-score`: `ueckert2014` (pharmacometric introduction), `ueckert2014` (advocacy), `ueckert2018` (pharmacometric introduction); `mantra_references("composite-score")`.
@@ -1644,6 +1675,8 @@ mantra_information <- function(
 #' Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
 #'
 #' Eilers, Paul H. C.; Marx, Brian D. (1996). Flexible smoothing with B-splines and penalties. Statistical Science 11(2):89-121. https://doi.org/10.1214/ss/1038425655
+#'
+#' Turnbull, Bruce W. (1976). The Empirical Distribution Function with Arbitrarily Grouped, Censored and Truncated Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 38(3):290-295. https://doi.org/10.1111/j.2517-6161.1976.tb01597.x
 #'
 #' Acharya, Chayan; Hooker, Andrew C.; Türkyılmaz, Gülbeyaz Yıldız; Jönsson, Siv; Karlsson, Mats O. (2016). A diagnostic tool for population models using non-compartmental analysis: The ncappc package for R. Computer Methods and Programs in Biomedicine 127:83-93. https://doi.org/10.1016/j.cmpb.2016.01.013
 #'
@@ -1861,6 +1894,7 @@ mantra_score <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -1883,6 +1917,7 @@ mantra_classify <- function(
     capture_failures = FALSE,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -1894,6 +1929,7 @@ mantra_classify <- function(
     capture_failures = capture_failures,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -2590,6 +2626,7 @@ mantra_benchmark_fit <- function(
 #' @param capture_failures `TRUE` or `FALSE` (`--capture-failures`). CLI default `false`.
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -2622,6 +2659,7 @@ mantra_uncertainty <- function(
     capture_failures = FALSE,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -2638,6 +2676,7 @@ mantra_uncertainty <- function(
     capture_failures = capture_failures,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -2665,6 +2704,7 @@ mantra_uncertainty <- function(
 #' @param output A path the command writes (`--output`).
 #' @param uncertainty_output A path the command writes (`--uncertainty-output`).
 #' @param bundle A path the command writes (`--bundle`).
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -2701,6 +2741,7 @@ mantra_sir <- function(
     output = NULL,
     uncertainty_output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -2717,6 +2758,7 @@ mantra_sir <- function(
     output = output,
     uncertainty_output = uncertainty_output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -2736,6 +2778,7 @@ mantra_sir <- function(
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
+#' @param entry_law A string (`--entry-law`). One of `entrant_population`, `origin_population`. Whose random effects the subjects of a model with a delayed entry have (issue #401): `entrant_population`, the subjects who entered, or `origin_population`, the population they survived from, whose likelihood is divided by each subject's marginal probability of being event-free at entry and whose objective is named `survival_selected(...)`. Required where a `time_to_event` endpoint declares an `entry`, and refused for every other model
 #' @param exclude_zero_variance_records `TRUE` or `FALSE` (`--exclude-zero-variance-records`). CLI default `false`. Exclude, as a declared part of the analysis, every observed record whose residual variance is zero at the analysis's starting point (issue #312): a proportional or power error at a zero prediction, such as a sample before the first dose or inside an absorption lag. The set is decided once, from the model package's population parameters with every random effect at zero; each such record becomes `excluded` with the reason `zero_residual_variance`, and the output and any bundle list them under `zero_variance_exclusion`. A record that reaches zero variance later in the analysis is still refused by name. Without this flag such records are refused by name
 #' @param resume A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--resume`). A directory for the checkpoints of a stage that writes them (`importance-em`; issue #304), kept under the hash of the analysis's inputs: the model package, the bound data, the configuration or pipeline request, the held parameters and the runtime policy but its thread count. A rerun of the same analysis with the same directory resumes where the last one stopped, at any thread count, and gives the same result bytes; a pipeline reads a finished stage back whole. Another analysis keeps its own checkpoints there. A fit whose optimizer writes no checkpoints is refused
 #' @param checkpoint_every A whole number (`--checkpoint-every`). CLI default `100`. A posterior sampler's checkpoint interval, in transitions. An EM stage writes one after every iterate
@@ -2818,6 +2861,7 @@ mantra_sir <- function(
 #' @param occasion_logdet A string (`--occasion-logdet`). One of `linearized-finite-difference`, `exact`. Issue #293 (gate G1): how the occasion-level fit takes the Laplace log-determinant's gradient and curvature: `linearized-finite-difference` (the default: a central difference along the mode's linearized path and a secant curvature) or `exact` (the exact gradient and Hessian from a fourth-order pass, for few occasions per subject; refused by name where it does not cover the plan). Refused for a plan without an occasion-level block. See `validation/occasion_exact_closure/README.md`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -2999,6 +3043,7 @@ mantra_sir <- function(
 mantra_fit <- function(
     model,
     events,
+    entry_law = NULL,
     exclude_zero_variance_records = FALSE,
     resume = NULL,
     checkpoint_every = NULL,
@@ -3081,6 +3126,7 @@ mantra_fit <- function(
     occasion_logdet = NULL,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -3089,6 +3135,7 @@ mantra_fit <- function(
     list(
     model = model,
     events = events,
+    entry_law = entry_law,
     exclude_zero_variance_records = exclude_zero_variance_records,
     resume = resume,
     checkpoint_every = checkpoint_every,
@@ -3171,6 +3218,7 @@ mantra_fit <- function(
     occasion_logdet = occasion_logdet,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -3214,6 +3262,7 @@ mantra_fit <- function(
 #' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`. Leave out every parameter uncertainty: the authoritative stage's, which is otherwise computed for that stage alone, and each first-order stage's own, whose result then says why in `uncertainty_not_requested`
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -3362,6 +3411,7 @@ mantra_fit_pipeline <- function(
     no_uncertainty = FALSE,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -3394,6 +3444,7 @@ mantra_fit_pipeline <- function(
     no_uncertainty = no_uncertainty,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -3434,6 +3485,7 @@ mantra_fit_pipeline <- function(
 #' @param stop_after_candidates A whole number (`--stop-after-candidates`). Evaluate this many candidates (canonical order), checkpoint them under `--resume` and stop with an error naming the count; no report is written
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -3485,6 +3537,7 @@ mantra_screen_models <- function(
     stop_after_candidates = NULL,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -3514,6 +3567,7 @@ mantra_screen_models <- function(
     stop_after_candidates = stop_after_candidates,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -3552,6 +3606,7 @@ mantra_screen_models <- function(
 #' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`).
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -3604,6 +3659,7 @@ mantra_screen_covariates <- function(
     sde_information_route = NULL,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -3631,6 +3687,7 @@ mantra_screen_covariates <- function(
     sde_information_route = sde_information_route,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -3669,6 +3726,7 @@ mantra_screen_covariates <- function(
 #' @param sde_information_route A string (`--sde-information-route`). CLI default `sensitivity-filter`. One of `sensitivity-filter`, `joint-covariance`. Issue #22: how the exact expected information of the Kalman innovation law of a plan with process noise is computed, the sensitivity filter or the declared joint covariance of the records. The same matrix either way; read only for such a plan (its fit's confounding report and the fixed block of the fitters' metric)
 #' @param output A path the command writes (`--output`).
 #' @param bundle A path the command writes (`--bundle`). Write a run bundle holding the report, its request and the base fit: what a project plotset reads (issue #380)
+#' @param model_source A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--model-source`). The model source MODEL was expanded from (issue #19, `docs/model-macros.md`): the bundle then carries the source, its base model, its modules and the expansion report. The source is expanded again first and refused unless it gives MODEL's semantic hash. It changes no result, and is refused without `--bundle`. Reads `model-source` (`mantra_document_show()`).
 #' @param overwrite `TRUE` or `FALSE` (`--overwrite`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
@@ -3723,6 +3781,7 @@ mantra_search_covariates <- function(
     sde_information_route = NULL,
     output = NULL,
     bundle = NULL,
+    model_source = NULL,
     overwrite = FALSE,
     solver = NULL,
     solver_telemetry = NULL,
@@ -3750,6 +3809,7 @@ mantra_search_covariates <- function(
     sde_information_route = sde_information_route,
     output = output,
     bundle = bundle,
+    model_source = model_source,
     overwrite = overwrite
     ),
     solver = solver,
@@ -4281,6 +4341,8 @@ mantra_commands <- function(
 #' Transtrum, Mark K.; Qiu, Peng (2014). Model Reduction by Manifold Boundaries. Physical Review Letters 113(9):098701. https://doi.org/10.1103/PhysRevLett.113.098701
 #'
 #' Transtrum, Mark K.; Qiu, Peng (2016). Bridging Mechanistic and Phenomenological Models of Complex Biological Systems. PLOS Computational Biology 12(5):e1004915. https://doi.org/10.1371/journal.pcbi.1004915
+#'
+#' Turnbull, Bruce W. (1976). The Empirical Distribution Function with Arbitrarily Grouped, Censored and Truncated Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 38(3):290-295. https://doi.org/10.1111/j.2517-6161.1976.tb01597.x
 #'
 #' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
 #'
@@ -5768,7 +5830,7 @@ mantra_project_starter_kinds <- function(
 #' @param kind A string (`--kind`). CLI default `fit-diagnostics`. One of `fit-diagnostics`, `covariate-frem`, `covariate-search`.
 #' @param fit A string (`--fit`). The fit: the one diagnosed, the response model whose VPC stands beside a FREM analysis (a FREM model itself is not simulated), or a search's base model
 #' @param simulation A string (`--simulation`). A simulation of the fitted model on the fit's events (`simulate --fit`), recorded in the project
-#' @param vpc_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--vpc-request`). A VPC request, kept in the plotset as a document. Reads `vpc-request`, `categorical-vpc-request`, `state-occupancy-vpc-request`, `survival-vpc-request`, `derived-metric-vpc-request` (`mantra_document_show()`).
+#' @param vpc_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--vpc-request`). A VPC request, kept in the plotset as a document. Reads `vpc-request`, `categorical-vpc-request`, `state-occupancy-vpc-request`, `survival-vpc-request`, `event-process-vpc-request`, `derived-metric-vpc-request` (`mantra_document_show()`).
 #' @param frem_report A string (`--frem-report`). `covariate-frem`: the run `mantra frem report --bundle` wrote
 #' @param search A string (`--search`). `covariate-search`: the run of a search, a stepwise search or a score screen
 #' @param refit A string (`--refit`). `covariate-search`: the fit of the selected model
@@ -6366,6 +6428,43 @@ mantra_model_templates <- function(
     progress = NULL) {
   mantra_run("model templates",
     list(),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
+#' Expand a model source and its Lua modules into an ordinary model package
+#'
+#' Runs `mantra model expand` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Expands a model source (`mantra.model-source/v1alpha1`: a base package and calls of Lua modules, each file named with its SHA-256) into an ordinary model package (issue #19, `docs/model-macros.md`). A module returns the typed operations `apply` takes, so it can write nothing the grammar lacks; the package holds no script, and its semantic hash is that of the same model written by hand. Prints the expansion report: every call's arguments, operations and the declarations it added, changed and removed. Refused, with nothing written: a changed file, a call that touches a declaration it does not list, an id outside its namespace, a script past its limits, and a result that does not compile
+#'
+#' @param source A path, or a data frame (written as CSV) (positional). Required. The model source; the files it names are beside it. Reads `model-source` (`mantra_document_show()`).
+#' @param output A path the command writes (`--output`). Required. Where the expanded package is written
+#' @param report A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--report`). Also write the report (`mantra.model-expansion/v1alpha1`) here
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_expand`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model expand"`.
+#' @export
+mantra_model_expand <- function(
+    source,
+    output,
+    report = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model expand",
+    list(
+    source = source,
+    output = output,
+    report = report
+    ),
     solver = solver,
     solver_telemetry = solver_telemetry,
     progress = progress,
@@ -17829,12 +17928,12 @@ mantra_plot_ridgeline <- function(
 #'
 #' A visual predictive check from its summary (`mantra vpc`): each percentile's simulated interval and median against the observed percentile, strata in panels or overlaid in colours; with `--censored-fraction` the fraction below the limit per bin instead
 #'
-#' @param source A path, or a data frame (written as CSV) (positional). Required. A `mantra.vpc-summary/v1alpha1`, or a categorical, Kaplan-Meier or derived-metric check's summary. Reads `vpc-summary` (`mantra_document_show()`).
+#' @param source A path, or a data frame (written as CSV) (positional). Required. A `mantra.vpc-summary/v1alpha1`, or a categorical, Kaplan-Meier, event-process or derived-metric check's summary. Reads `vpc-summary` (`mantra_document_show()`).
 #' @param points `TRUE` or `FALSE` (`--points`). CLI default `false`. The compared records themselves, beneath the statistics
 #' @param layout A string (`--layout`). CLI default `panels`. One of `panels`, `overlay`. Strata in a panel each, or in one panel told apart by colour (`overlay`)
 #' @param censored_fraction `TRUE` or `FALSE` (`--censored-fraction`). CLI default `false`. The fraction of records below the limit per bin, observed against simulated
 #' @param unit A string (`--unit`). The endpoint's unit (the time unit is the events')
-#' @param y_scale A string (`--y-scale`). CLI default `linear`. One of `linear`, `log10`. The y axis of a continuous check (issue #395): `log10` draws a concentration on a log scale; a percentile, interval bound or record at or below zero is then not drawn and is counted in a note, never clipped. Refused with `--censored-fraction` and for a categorical, Kaplan-Meier or derived-metric check
+#' @param y_scale A string (`--y-scale`). CLI default `linear`. One of `linear`, `log10`. The y axis of a continuous check (issue #395): `log10` draws a concentration on a log scale; a percentile, interval bound or record at or below zero is then not drawn and is counted in a note, never clipped. Refused with `--censored-fraction` and for a categorical, Kaplan-Meier, event-process or derived-metric check
 #' @param view A string (`--view`). For a derived-metric check, the view drawn, by name (the first where absent)
 #' @param percentiles `TRUE` or `FALSE` (`--percentiles`). CLI default `false`. For a derived-metric check's `comparison` view: each subject's percentile among its own simulations, instead of the statistics across subjects
 #' @param against A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--against`). A second summary of the same check under another model (issue #380): the two are drawn side by side, a column per model and a row per stratum. Refused unless request, observed events, endpoint and strata are the same. Reads `vpc-summary` (`mantra_document_show()`).
@@ -17858,12 +17957,15 @@ mantra_plot_ridgeline <- function(
 #'
 #' - `vpc`: `holford2005` (pharmacometric introduction), `karlsson2008` (advocacy), `karlsson2008` (variant implemented); `mantra_references("vpc")`.
 #' - `categorical-vpc`: `tidyvpc` (software precedent); `mantra_references("categorical-vpc")`.
+#' - `event-process-vpc`: `turnbull1976` (origin); `mantra_references("event-process-vpc")`.
 #' @references
 #' Holford, Nick (2005). The Visual Predictive Check – Superiority to Standard Diagnostic (Rorschach) Plots. PAGE 14 (2005) Abstr 738. https://www.page-meeting.org/?abstract=738
 #'
 #' Karlsson, Mats O.; Holford, Nick (2008). A Tutorial on Visual Predictive Checks. PAGE 17 (2008) Abstr 1434. https://www.page-meeting.org/?abstract=1434
 #'
 #' Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
+#'
+#' Turnbull, Bruce W. (1976). The Empirical Distribution Function with Arbitrarily Grouped, Censored and Truncated Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 38(3):290-295. https://doi.org/10.1111/j.2517-6161.1976.tb01597.x
 #' @export
 mantra_plot_vpc <- function(
     source,
@@ -18185,7 +18287,7 @@ mantra_plot_theme <- function(
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Use this project's `jobs/` as the root. The job is a one-off job under that root; a project attempt is `mantra project submit`
 #' @param wait `TRUE` or `FALSE` (`--wait`). CLI default `false`. Wait for the command to end and report its final state; the exit status is then the job's (failure for a failed, cancelled or unknown job)
 #' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the request as it would be submitted (`mantra.request-preview/v1alpha1`) and create nothing: every option with its value and whether it is the default, the inputs by digest, the runtime policy, the destination, and what the command would refuse. A `fit` is resolved as far as it resolves before its first evaluation
-#' @param profile A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--profile`). Run the job at the site this execution profile describes (`mantra.execution-profile/v1alpha1`, `docs/remote-execution.md`): its inputs are staged there and its site's manager runs it under the same supervisor. Returns when the manager has answered; `job sync` brings its records back and `job retrieve` its result. Reads `execution-profile` (`mantra_document_show()`).
+#' @param profile A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--profile`). Run the job at the site this execution profile describes (`mantra.execution-profile/v1alpha1`, or a `.lua` file that gives one and may choose the job's queue and resources; `docs/remote-execution.md`): its inputs are staged there and its site's manager runs it under the same supervisor. Returns when the manager has answered; `job sync` brings its records back and `job retrieve` its result. Reads `execution-profile` (`mantra_document_show()`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -18500,7 +18602,7 @@ mantra_job_retrieve <- function(
 #'
 #' Checks a site: the transport reaches it, the staging root is writable, its `mantra` is this version and runs the supervisor, the manager's commands are there, the hooks load. Prints `mantra.site-check/v1alpha1`; the exit status is a failure unless every check passed
 #'
-#' @param profile A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The execution profile (`mantra.execution-profile/v1alpha1`). Reads `execution-profile` (`mantra_document_show()`).
+#' @param profile A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The execution profile: a `mantra.execution-profile/v1alpha1` document, or a `.lua` file that gives one, whose resolved settings the report then prints. Reads `execution-profile` (`mantra_document_show()`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].

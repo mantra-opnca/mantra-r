@@ -1418,6 +1418,7 @@ dependencies = [
  "libc",
  "mantra-api",
  "mantra-document",
+ "mantra-macros",
  "mantra-sites",
  "mantra-types",
  "schemars",
@@ -1703,6 +1704,28 @@ dependencies = [
 ]
 
 [[package]]
+name = "mantra-lua"
+version = "0.1.0"
+dependencies = [
+ "mlua",
+ "serde_json",
+]
+
+[[package]]
+name = "mantra-macros"
+version = "0.1.0"
+dependencies = [
+ "mantra-authoring",
+ "mantra-interop",
+ "mantra-lua",
+ "mantra-model",
+ "mantra-types",
+ "schemars",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "mantra-manifolds"
 version = "0.1.0"
 dependencies = [
@@ -1932,7 +1955,7 @@ version = "0.1.0"
 dependencies = [
  "mantra-interop",
  "mantra-jobs",
- "mlua",
+ "mantra-lua",
  "regex",
  "schemars",
  "serde",

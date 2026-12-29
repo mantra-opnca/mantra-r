@@ -232,6 +232,7 @@ titles <- c(
   "model check" = "Compile a model package and report the outcome",
   "model kinds" = "List the structural component kinds and their fields",
   "model templates" = "List the templates a new model can start from",
+  "model expand" = "Expand a model source and its Lua modules into an ordinary model package",
   "model apply" = "Apply typed operations to a model package",
   "model apply-network" = "Apply one checked network edit: a network and every expression that calls it",
   "model patch" = "Apply an RFC 6902 patch to a model package",

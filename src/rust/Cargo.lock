@@ -1324,6 +1324,7 @@ dependencies = [
  "mantra-explore",
  "mantra-fit",
  "mantra-frem",
+ "mantra-geometric-residuals",
  "mantra-geometry",
  "mantra-identifiability",
  "mantra-information",
@@ -1628,6 +1629,21 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "mantra-geometric-residuals"
+version = "0.1.0"
+dependencies = [
+ "mantra-data",
+ "mantra-engine",
+ "mantra-exec",
+ "mantra-fit",
+ "mantra-manifolds",
+ "mantra-model",
+ "mantra-types",
+ "schemars",
+ "serde",
 ]
 
 [[package]]

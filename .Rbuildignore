@@ -4,3 +4,10 @@
 ^\.git($|/)
 ^\.github$
 ^src/Makevars$
+^LICENSE$
+^dist($|/)
+^tools/build_release_packages\.sh$
+^tools/stage-manifests\.R$
+^tools/vendor-licenses\.R$
+^tools/MANTRA_PIN$
+^tools/first-party-crates\.R$

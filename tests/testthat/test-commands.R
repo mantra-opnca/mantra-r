@@ -115,3 +115,19 @@ test_that("the package computes on the host only and refuses a device by name", 
   host <- mantra_simulate(model, events, solver = mantra_solver(device = "off"))
   expect_identical(unclass(host)[], unclass(mantra_simulate(model, events))[], ignore_attr = TRUE)
 })
+
+test_that("the update check answers as text or as a result, from the address it is given", {
+  release <- tempfile(fileext = ".json")
+  on.exit(unlink(release), add = TRUE)
+  writeLines("{\"tag_name\":\"v999.0.0\"}", release)
+  # A file address: the test reaches no network.
+  previous <- Sys.getenv("MANTRA_UPDATE_URL", unset = NA)
+  on.exit(if (is.na(previous)) Sys.unsetenv("MANTRA_UPDATE_URL") else
+    Sys.setenv(MANTRA_UPDATE_URL = previous), add = TRUE)
+  path <- normalizePath(release, winslash = "/")
+  Sys.setenv(MANTRA_UPDATE_URL = paste0("file://", if (startsWith(path, "/")) "" else "/", path))
+  expect_match(mantra_update_check(), "mantra 999.0.0 is available", fixed = TRUE)
+  expect_identical(mantra_update_check(format = "json")$status, "newer")
+  Sys.setenv(MANTRA_UPDATE_URL = "file:///no-such-release")
+  expect_identical(mantra_update_check(format = "json")$status, "unavailable")
+})

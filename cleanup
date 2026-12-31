@@ -1,0 +1,4 @@
+#!/bin/sh
+# Remove what configure and the Rust build leave in src/.
+rm -f src/Makevars src/*.o src/*.so src/*.dll
+rm -rf src/.cargo src/rust/target

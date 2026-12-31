@@ -4,13 +4,21 @@ LIBDIR = $(TARGET_DIR)/$(TARGET)/release
 STATLIB = $(LIBDIR)/libmantra_r.a
 PKG_LIBS = -L$(LIBDIR) -lmantra_r -lws2_32 -ladvapi32 -luserenv -lbcrypt -lntdll -lsynchronization
 
+CARGO_BUILD = cargo build --release --lib --target=$(TARGET) --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR)
+
 all: $(SHLIB)
 .PHONY: $(STATLIB)
 $(SHLIB): $(STATLIB)
 # R links with Rtools' GNU toolchain, so the static library is built for the GNU target
 # (`rustup target add x86_64-pc-windows-gnu`); cargo's default MSVC target writes a .lib it cannot read.
 $(STATLIB):
-	cargo build --release --lib --target=$(TARGET) --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR)
+	if [ -f rust/vendor.tar.xz ]; then \
+		(cd rust && tar -xf mantra.tar.xz && tar -xf vendor.tar.xz) && \
+		mkdir -p .cargo && cp rust/vendor-config.toml .cargo/config.toml && \
+		CARGO_HOME="$(CURDIR)/.cargo" $(CARGO_BUILD) --locked --offline; \
+	else \
+		$(CARGO_BUILD); \
+	fi
 
 clean:
 	rm -Rf $(SHLIB) $(STATLIB) $(OBJECTS) $(TARGET_DIR)

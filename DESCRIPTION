@@ -13,6 +13,8 @@ Description: R bindings to MANTRA, a geometry-first population pharmacokinetic a
     composition and run-bundle verification. Live status of a long command is
     drawn with 'cli' in an interactive session.
 License: Apache License (== 2.0)
+URL: https://mantra.tools, https://github.com/mantra-opnca/mantra-r
+BugReports: https://github.com/mantra-opnca/mantra-r/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE, load = "installed")
 Config/rextendr/version: 0.5.0

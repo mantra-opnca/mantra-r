@@ -3,12 +3,22 @@ TARGET_DIR = ./rust/target
 LIBDIR = $(TARGET_DIR)/release
 STATLIB = $(LIBDIR)/libmantra_r.a
 PKG_LIBS = -L$(LIBDIR) -lmantra_r @PLATFORM_LIBS@
+CARGO_BUILD = cargo build --release --lib --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR)
 
 all: $(SHLIB)
 .PHONY: $(STATLIB)
 $(SHLIB): $(STATLIB)
+# A release tarball carries the crates (tools/build_release_packages.sh): they are unpacked and
+# built locked and offline, with a Cargo home of the package's own. A checkout has no archive and
+# builds against the MANTRA crates around it.
 $(STATLIB):
-	cargo build --release --lib --manifest-path=./rust/Cargo.toml --target-dir $(TARGET_DIR)
+	if [ -f rust/vendor.tar.xz ]; then \
+		(cd rust && tar -xf mantra.tar.xz && tar -xf vendor.tar.xz) && \
+		mkdir -p .cargo && cp rust/vendor-config.toml .cargo/config.toml && \
+		CARGO_HOME="$(CURDIR)/.cargo" $(CARGO_BUILD) --locked --offline; \
+	else \
+		$(CARGO_BUILD); \
+	fi
 
 clean:
 	rm -Rf $(SHLIB) $(STATLIB) $(OBJECTS) $(TARGET_DIR)

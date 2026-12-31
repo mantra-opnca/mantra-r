@@ -10,6 +10,10 @@ source(parity, local = TRUE)
 test_that("every subcommand's report, written files and run bundle match the binary's", {
   report <- suppressWarnings(run_parity(root, normalizePath(cli)))
   expect_length(report$uncovered_commands, 0L)
+  # The matrix compares warnings, a failure report and an error, so it must meet each.
+  expect_gt(sum(vapply(report$cases, function(case) sum(case$warnings), 0)), 0)
+  expect_setequal(vapply(report$cases, function(case) case$status, ""),
+    c("success", "failure", "error"))
   for (case in report$cases) {
     expect_true(case$passed, info = paste(case$id, jsonlite::toJSON(case, auto_unbox = TRUE)))
   }

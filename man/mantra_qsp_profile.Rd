@@ -42,7 +42,7 @@ mantra_qsp_profile(
 
 \item{request}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.qsp-calibration-request/v1alpha1}. Reads \code{qsp-calibration-request} (\code{mantra_document_show()}).}
 
-\item{exploration}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.surface-exploration-request/v1alpha1}: axes, nuisance treatment, design and summaries; anchored at \code{model} (the package's values) or \code{fit_report} (\code{--fit}). Reads \code{surface-exploration-request} (\code{mantra_document_show()}).}
+\item{exploration}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.surface-exploration-request/v1alpha2}: axes, nuisance treatment, design and summaries; anchored at \code{model} (the package's values) or \code{fit_report} (\code{--fit}). Reads \code{surface-exploration-request} (\code{mantra_document_show()}).}
 
 \item{eta_optimizer}{A string (\code{--eta-optimizer}). CLI default \code{damped-newton}. One of \code{damped-newton}, \code{fisher-scoring}, \code{trust-region}. How each subject's conditional mode is searched for: \code{damped-newton} (the default; the exact observed Hessian with damping and backtracking), \code{fisher-scoring} (the expected information in its place, same step mechanism) or \code{trust-region} (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's}
 

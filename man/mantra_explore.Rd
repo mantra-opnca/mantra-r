@@ -59,7 +59,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Parameter-space surface exploration (issue #65, stages 1-2): 1D/2D endpoint-inclusive slices, scrambled-Sobol' designs over up to 10 axes, and nuisance profiles of the observed-data \code{LaplaceContinuous} objective, from a versioned \code{mantra.surface-exploration-request/v1alpha1}. A request with \code{anchor.kind = fit_report} needs \code{--fit-report}. With \code{--bundle} the request, report and NDJSON point table are written as a hash-verified run bundle
+Parameter-space surface exploration (issue #65, stages 1-2): 1D/2D endpoint-inclusive slices, scrambled-Sobol' designs over up to 10 axes, and nuisance profiles of the observed-data \code{LaplaceContinuous} objective, from a versioned \code{mantra.surface-exploration-request/v1alpha2}. A request with \code{anchor.kind = fit_report} needs \code{--fit-report}. With \code{--bundle} the request, report and NDJSON point table are written as a hash-verified run bundle
 }
 \section{Credit}{
 

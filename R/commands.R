@@ -1011,7 +1011,7 @@ mantra_design <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Experimental design over observation times and subject allocation (issues #45, #49): a versioned request (`mantra.experimental-design-request/v1alpha2`) declaring the information operator, criterion, worlds, design space and search, against the template EVENTS. It is a design artifact distinct from a `design` decision request. With `--bundle` the request, report, the event document of every exact design the report evaluates (baseline, rounded, selected, references) and any `--certificate` are written as a hash-verified run bundle
+#' Experimental design over observation times and subject allocation (issues #45, #49): a versioned request (`mantra.experimental-design-request/v1alpha3`) declaring the information operator, criterion, worlds, design space and search, against the template EVENTS. It is a design artifact distinct from a `design` decision request. With `--bundle` the request, report, the event document of every exact design the report evaluates (baseline, rounded, selected, references) and any `--certificate` are written as a hash-verified run bundle
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
@@ -1194,7 +1194,7 @@ mantra_design_mie_be <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Parameter-space surface exploration (issue #65, stages 1-2): 1D/2D endpoint-inclusive slices, scrambled-Sobol' designs over up to 10 axes, and nuisance profiles of the observed-data `LaplaceContinuous` objective, from a versioned `mantra.surface-exploration-request/v1alpha1`. A request with `anchor.kind = fit_report` needs `--fit-report`. With `--bundle` the request, report and NDJSON point table are written as a hash-verified run bundle
+#' Parameter-space surface exploration (issue #65, stages 1-2): 1D/2D endpoint-inclusive slices, scrambled-Sobol' designs over up to 10 axes, and nuisance profiles of the observed-data `LaplaceContinuous` objective, from a versioned `mantra.surface-exploration-request/v1alpha2`. A request with `anchor.kind = fit_report` needs `--fit-report`. With `--bundle` the request, report and NDJSON point table are written as a hash-verified run bundle
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
@@ -1496,14 +1496,22 @@ mantra_evaluate_point <- function(
 #' Published methods this command runs, each claim checked in the work cited
 #' (`docs/references/README.md` in the MANTRA repository):
 #'
+#' - `classify`: `krzyzanski2026` (variant implemented), `bauer2019` (software precedent); `mantra_references("classify")`.
 #' - `npde`: `brendel2006` (origin), `comets2008` (variant implemented); `mantra_references("npde")`.
 #' - `shrinkage`: `savic2009` (origin); `mantra_references("shrinkage")`.
+#' - `geometric-distance`: `pihajoki2017` (variant implemented); `mantra_references("geometric-distance")`.
 #' @references
+#' Krzyzanski, Wojciech (2026). Cohort population analysis of sparse data: Dexamethasone pharmacokinetics in mother and fetus based on blood sampling at birth. Journal of Pharmacokinetics and Pharmacodynamics 53(5):36. https://doi.org/10.1007/s10928-026-10048-5
+#'
+#' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+#'
 #' Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
 #'
 #' Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
 #'
 #' Savic, Radojka M.; Karlsson, Mats O. (2009). Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions. The AAPS Journal 11(3):558-569. https://doi.org/10.1208/s12248-009-9133-0
+#'
+#' Pihajoki, Pauli (2017). A geometric approach to non-linear correlations with intrinsic scatter. Monthly Notices of the Royal Astronomical Society 472(3):3407-3424. https://doi.org/10.1093/mnras/stx2179
 #' @export
 mantra_diagnostics <- function(
     model,
@@ -2104,7 +2112,7 @@ mantra_structural_identifiability <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Local identifiability assessment of a model and event design (issue #61): classifies the directions of a *named* information operator as null, weak or informed from a versioned `mantra.identifiability-request/v1alpha1`, and never states an unqualified "identifiable". `mode = post_fit` anchors at the fitted point of `--fit-report`
+#' Local identifiability assessment of a model and event design (issue #61): classifies the directions of a *named* information operator as null, weak or informed from a versioned `mantra.identifiability-request/v1alpha2`, and never states an unqualified "identifiable". `mode = post_fit` anchors at the fitted point of `--fit-report`
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
 #' @param events A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `events` (`mantra_document_show()`).
@@ -2944,10 +2952,10 @@ mantra_sir <- function(
 #' @param no_uncertainty `TRUE` or `FALSE` (`--no-uncertainty`). CLI default `false`. Leave the parameter uncertainty out of the result: `uncertainty` is null, or, for a first-order fit, absent with `uncertainty_not_requested` saying why. A stage that computes no parameter uncertainty (iterative two-stage, SAEM, importance sampling, variational, posterior sampling, NPAG) is the same with and without it
 #' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). Issue #199: holds selected structural/residual parameters or whole/diagonal-sub-block Omega/Pi covariance groups at their model-declared values while the rest of the population fit proceeds — a `mantra.held-parameter-request/v1alpha1` document (see `docs/model-ir.md`). Supported for every `optimizer` above, `joint-simultaneous` included (issue #210). A held-*zero* (exactly deterministic) Omega group is supported for evaluation/diagnostics/simulation but not yet for population-level fitting itself; `mantra fit` rejects it explicitly rather than silently misfitting. Reads `held-parameter-request` (`mantra_document_show()`).
 #' @param output_trace_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (several allowed) (`--output-trace-request`). Issue #100: a `mantra.output-trace-request/v1alpha1` document evaluated at the fitted model (fitted estimates, conditional modes from this fit's own evaluation). The report is written into the run bundle beside the request, which it echoes by hash; it needs `--bundle`, and is computed only when asked for. Repeatable (issue #327): the first request and report are `output-trace-request.json` and `output-traces.json`, the `n`-th `output-trace-request-n.json` and `output-traces-n.json` (an individual and a typical profile from one fit). Reads `output-trace-request` (`mantra_document_show()`).
-#' @param search_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-request`). Issue #306: a `mantra.global-search-request/v1alpha1` document, required by the global searches (`--optimizer gage`, `cma-es` or `multistart`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and `gage` and `cma-es` test no gradient; see `docs/global-start.md`. The bundle carries the request and every candidate (`search-archive.ndjson`). Reads `global-search-request` (`mantra_document_show()`).
+#' @param search_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-request`). Issue #306: a `mantra.global-search-request/v1alpha2` document, required by the global searches (`--optimizer gage`, `cma-es` or `multistart`) and refused for every other optimizer: the searched chart coordinates and their boxes, the algorithm and its operators, the budget, seed and stop tests, and an optional basin inventory and local polish (multistart's local fits). Every candidate is scored by the fit's own objective, and `gage` and `cma-es` test no gradient; see `docs/global-start.md`. The bundle carries the request and every candidate (`search-archive.ndjson`). Reads `global-search-request` (`mantra_document_show()`).
 #' @param search_project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-project`). The project a search request's seeds name attempts of (issue #306): each such seed is read from the attempt's recorded estimates, checked against the SHA-256 the seed declares, and put in the searched chart coordinates before the fit
 #' @param trust_region_step A string (`--trust-region-step`). CLI default `riemannian`. One of `riemannian`, `conventional`. Issue #413: the trust-region step `rtr` takes, on a plan of any latent structure but a segmented one. `riemannian` (the default) is rtr's own: the truncated conjugate-gradient solve in the fit's metric, unchanged bit for bit. `conventional` is Coleman and Li's interior trust region over a declared box of chart coordinates (`--trust-region-bounds`), in chart units, with fides's acceptance and radius rules; it stops on the scaled gradient, which vanishes at an optimum on a side. The result's optimizer names it (`[trust_region=conventional]`), a coordinate the box holds at a side is named `estimate_at_declared_bound` and leaves the uncertainty unqualified, and every other optimizer refuses it by name. See `docs/conventional-trust-region.md`
-#' @param trust_region_bounds A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--trust-region-bounds`). Issue #413: the box and units of `--trust-region-step conventional`, a JSON document `{"bounds": [...], "scales": [...]}`: each bound a chart coordinate's label with an `absolute` or `offset` range (a population search's coordinate box), each scale the unit of an unbounded coordinate with none of its own. A coordinate not named is unbounded; absent, every coordinate is. A start not strictly inside is refused, never clipped. Reads `conventional-trust-region` (`mantra_document_show()`).
+#' @param trust_region_bounds A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--trust-region-bounds`). Issue #413: the box and units of `--trust-region-step conventional`, a JSON document `{"bounds": [...], "scales": [...]}`: each bound a target (`{"kind": "parameter", "id": "CL"}`) with a `natural`, `natural_offset`, `chart` or `chart_offset` range, each scale the unit of an unbounded coordinate with none of its own (`mantra model coordinates` lists the targets and previews the limits). A coordinate not named is unbounded; absent, every coordinate is. A start not strictly inside is refused, never clipped. Reads `conventional-trust-region` (`mantra_document_show()`).
 #' @param block_schedule A string (`--block-schedule`). Alternating updates of a neural model's weights and its other population parameters (issue #177), as `NETWORK,POPULATION` steps per turn, for example `5,5`: `bfgs` and `lbfgs` only, on the same objective and the same convergence test. Absent, every coordinate moves at once. The result's optimizer names it
 #' @param group_lasso_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--group-lasso-request`). Issue #368: a group-LASSO request, required by `--optimizer group-lasso` and refused for every other optimizer: groups of real-domain fixed effects, the penalty `lambda`, each group's weight (the root of its size unless given) and each parameter's unit. The fit minimizes `LaplaceContinuous` plus `lambda sum_g w_g ||u_g theta_g||` on a single-level plan; its estimate is `lasso(<objective>)`, recorded with the likelihood and the penalty apart, and is refused by every reader of a marginal fit (uncertainty, SIR, the score screen, PostRe's banks, information criteria). See `docs/group-lasso.md`. The bundle carries the request. Reads `group-lasso-request` (`mantra_document_show()`).
 #' @param population_objective A string (`--population-objective`). CLI default `marginal-integral`. One of `marginal-integral`, `first-order-gaussian-continuous`, `first-order-conditional-gaussian-continuous`, `prior-moment-gaussian-continuous`, `iterative-two-stage-gaussian`, `stochastic-approximation-em`, `importance-sampling-continuous`, `importance-sampling-em`, `gaussian-variational-bound`, `bayesian-joint-continuous`, `discrete-mixing-continuous`. The population objective (issues #305, #222): `marginal-integral` (the default; the `LaplaceContinuous`, adaptive Gauss-Hermite or expected-curvature Laplace objective), or a first-order Gaussian law, optimized only by `--optimizer full-fisher-rao-trust-region`: `first-order-gaussian-continuous` (linearized at eta = 0) or `first-order-conditional-gaussian-continuous` (linearized at each subject's conditional mode), or `prior-moment-gaussian-continuous` (the Gaussian with the records' prior moments under a fixed Gauss-Hermite rule; a research pilot, issue #222, `--prior-moment-nodes`). A first-order fit is a final estimate of its named law, with a covariance from the law's own Fisher information, written as a `mantra.stage-result` (`docs/lower-laplace.md`); it is never an estimate of a marginal objective. `iterative-two-stage-gaussian` is the iterative two-stage recovery stage, run only by `--optimizer iterative-two-stage` (issue #307, `docs/iterative-two-stage.md`), whose iterates `LaplaceContinuous` evaluates; it too is a recovery stage with no uncertainty
@@ -6504,6 +6512,49 @@ mantra_model_review <- function(
   )
 }
 
+#' List what a fit of a model would step, and a request's limits on it
+#'
+#' Runs `mantra model coordinates` in process: the CLI's own parser and command, so the report
+#' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
+#' An argument left `NULL` keeps the CLI's default.
+#'
+#' Lists what a fit of the model would step: each coordinate by the parameter or random effect it moves, its scale, its start on both scales and its unit, and the parameters it would not estimate with why. With a trust region's box or a search request, also the limits that request resolves to, in the model's units and on the coordinate's scale, and whether the start is inside them. Evaluates nothing; a request a fit would refuse is refused here in the same words
+#'
+#' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. Reads `model-package` (`mantra_document_show()`).
+#' @param held_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--held-request`). The held-parameter request the fit would take. Reads `held-parameter-request` (`mantra_document_show()`).
+#' @param trust_region_bounds A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--trust-region-bounds`). The box `mantra fit --trust-region-bounds` would take. Reads `conventional-trust-region` (`mantra_document_show()`).
+#' @param search_request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--search-request`). The population search `mantra fit --search-request` would run. Reads `global-search-request` (`mantra_document_show()`).
+#' @param format A string (`--format`). CLI default `json`. One of `json`, `text`.
+#' @param solver Generic ODE solver settings from [mantra_solver()].
+#' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
+#' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
+#' @return A `mantra_result` of class `mantra_model_coordinates`; see [mantra_run()].
+#' @seealso [mantra_cli_help()] with `"model coordinates"`.
+#' @export
+mantra_model_coordinates <- function(
+    model,
+    held_request = NULL,
+    trust_region_bounds = NULL,
+    search_request = NULL,
+    format = NULL,
+    solver = NULL,
+    solver_telemetry = NULL,
+    progress = NULL) {
+  mantra_run("model coordinates",
+    list(
+    model = model,
+    held_request = held_request,
+    trust_region_bounds = trust_region_bounds,
+    search_request = search_request,
+    format = format
+    ),
+    solver = solver,
+    solver_telemetry = solver_telemetry,
+    progress = progress,
+    call = sys.call()
+  )
+}
+
 #' List the structural component kinds and their fields
 #'
 #' Runs `mantra model kinds` in process: the CLI's own parser and command, so the report
@@ -6976,7 +7027,7 @@ mantra_model_remove_relation <- function(
 #' @param id A string (positional). Required.
 #' @param classes A string (several allowed) (`--class`). Required.
 #' @param weights A number (several allowed) (`--weights`). Required. One weight per class, comma separated; summing to one
-#' @param split `PARAM=V1,V2,...` strings, or a named vector (several allowed) (`--split`). Required.
+#' @param split `PARAM=[ID:]V1,[ID:]V2,...` strings, or a named vector (several allowed) (`--split`). Required. A parameter and its value in each class, in class order. `CL=CL_SLOW:2,CL_FAST:6` also names the class parameters, which are `<PARAM>_<CLASS>` otherwise
 #' @param output A path the command writes (`--output`). Write the edited package here and leave MODEL as it is
 #' @param dry_run `TRUE` or `FALSE` (`--dry-run`). CLI default `false`. Print the report and write nothing
 #' @param require A string (`--require`). One of `compiles`. Refuse the edit, write nothing and exit 1 unless its result meets this (issue #336): `compiles` requires the result to compile. Without it an edit that applies exits 0 whether or not the result compiles, and the report's `status.ready` says which
@@ -7960,7 +8011,7 @@ mantra_model_remove_individual <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Sets the model's single structural component of KIND (see `kinds`): its fields by `--set KEY=VALUE` (a word, a number, or JSON), a `generic_ode`'s states by `--state` and their derivatives by `--derivative STATE=TEXT`, its dosing by `--dosing`, or the whole component by `--json`. `--scaffold` declares a slot's population parameter and its `ID_i = ID` individual parameter in the same edit
+#' Sets the model's single structural component of KIND (see `kinds`): its fields by `--set KEY=VALUE` (a word, a number, or JSON), a `generic_ode`'s states by `--state` and their derivatives by `--derivative STATE=TEXT`, its dosing by `--dosing`, or the whole component by `--json`. `--scaffold` declares a slot's population parameter and, in the same edit, the individual parameter equal to it: `INDIVIDUAL`, or `ID_i` where none is named
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path. Reads `model-package` (`mantra_document_show()`).
 #' @param kind A string (positional). Required.
@@ -7977,7 +8028,7 @@ mantra_model_remove_individual <- function(
 #' @param derivatives `STATE=TEXT` strings, or a named vector (several allowed) (`--derivative`).
 #' @param dosing A string (`--dosing`). `direct`, `direct:STATE` (a `generic_ode`), `direct:route=iv_bolus` (a mammillary component), or `MODE:KEY=VALUE,...` in general
 #' @param json A string (`--json`). The component as JSON or `@FILE`; `--set` and the others apply on top of it
-#' @param scaffold `ID=VALUE:UNIT[:DOMAIN]` strings, or a named vector (several allowed) (`--scaffold`).
+#' @param scaffold `ID[,INDIVIDUAL]=VALUE:UNIT[:DOMAIN]` strings, or a named vector (several allowed) (`--scaffold`).
 #' @param solver Generic ODE solver settings from [mantra_solver()].
 #' @param solver_telemetry A path for the CLI's `--solver-telemetry` output.
 #' @param progress Live status settings from [mantra_progress()]; see [mantra_run()].
@@ -9240,7 +9291,7 @@ mantra_model_add_occasion_effect <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Adds lumped inter-occasion variability (issue #183) to the individual parameter INDIVIDUAL: one subject-level effect per occasion, `ID_OCC1` to `ID_OCC<N>` for `--max-groups N`, in the subject-level `--block`, all with the one `--variance` and none covarying with any other effect. Each record reads its own occasion's effect alone. Use it where the occasions are few and known; `add-occasion-effect` has no such limit
+#' Adds lumped inter-occasion variability (issue #183) to the individual parameter INDIVIDUAL: one subject-level effect per occasion, named by `--effects`, in the subject-level `--block`, all with the one `--variance` and none covarying with any other effect. Each record reads its own occasion's effect alone. Use it where the occasions are few and known; `add-occasion-effect` has no such limit
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package to edit; rewritten in place unless `--output` names another path. Reads `model-package` (`mantra_document_show()`).
 #' @param id A string (positional). Required.
@@ -9255,6 +9306,7 @@ mantra_model_add_occasion_effect <- function(
 #' @param to_batch A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--to-batch`). Append the edit's operations to this batch file and leave the model as it is (issue #336): the edit is checked against the model with the file's operations applied, so a batch is built one leaf at a time and committed whole with `apply --op @FILE`
 #' @param preview `TRUE` or `FALSE` (`--preview`). CLI default `false`. Write nothing and add to the report what each operation did to the draft's status, the model's listing before and after, and the digest of the bytes a commit would write
 #' @param expect_digest A string (`--expect-digest`). Refuse the edit unless the bytes it would write have this digest (a preview's `result_digest`): what is committed is what was previewed
+#' @param effects A string (several allowed) (`--effects`). The effects' ids, one per occasion in order, comma separated; `ID_OCC1` to `ID_OCC<N>` where left out
 #' @param trigger A string (`--trigger`). What opens an occasion: `dose`, `dose:every_nth=N`, `dose:administration_change`, `dose:tag_change=TAG`, `series_occurrence:SERIES` or `series_change:SERIES`
 #' @param sharing A string (`--sharing`). Whether occasions share a draw: `independent`, `pooled_by_key:series_value=SERIES`, `pooled_by_key:dose_tag=TAG` or `pooled_by_key:administration`
 #' @param before_first_boundary A string (`--before-first-boundary`). Records before a subject's first boundary: `reject`, `own_occasion` or `join_first`
@@ -9279,6 +9331,7 @@ mantra_model_add_iov_lumped <- function(
     to_batch = NULL,
     preview = FALSE,
     expect_digest = NULL,
+    effects = NULL,
     trigger = NULL,
     sharing = NULL,
     before_first_boundary = NULL,
@@ -9301,6 +9354,7 @@ mantra_model_add_iov_lumped <- function(
     to_batch = to_batch,
     preview = preview,
     expect_digest = expect_digest,
+    effects = effects,
     trigger = trigger,
     sharing = sharing,
     before_first_boundary = before_first_boundary,
@@ -9458,6 +9512,7 @@ mantra_model_set_dose_value <- function(
 #' @param domain A string (`--domain`). CLI default `positive`. One of `positive`, `real`.
 #' @param time_origin A string (`--time-origin`). CLI default `0`. An event time every subject's state starts at, or `state_start`
 #' @param associated A string (`--associated`). Response effects associated with the trajectory's effects, `ETA_A,ETA_B`
+#' @param block A string (`--block`). The block the effects start in a model with no subject-level one; `CURVE_IIV` where left out
 #' @param structural A string (`--structural`). The response's coefficients on the curve, `BWCL,BWV`: makes the trajectory structural
 #' @param replace_covariate_reads `TRUE` or `FALSE` (`--replace-covariate-reads`). CLI default `false`.
 #' @param solver Generic ODE solver settings from [mantra_solver()].
@@ -9491,6 +9546,7 @@ mantra_model_add_trajectory <- function(
     domain = NULL,
     time_origin = NULL,
     associated = NULL,
+    block = NULL,
     structural = NULL,
     replace_covariate_reads = FALSE,
     solver = NULL,
@@ -9522,6 +9578,7 @@ mantra_model_add_trajectory <- function(
     domain = domain,
     time_origin = time_origin,
     associated = associated,
+    block = block,
     structural = structural,
     replace_covariate_reads = replace_covariate_reads
     ),
@@ -12983,11 +13040,11 @@ mantra_qsp_pareto <- function(
 #' is the one the CLI writes for `--output`, and a bundle the one it writes for `--bundle`.
 #' An argument left `NULL` keeps the CLI's default.
 #'
-#' Global sensitivity of one protocol output over the model's chart coordinates (`mantra.qsp-sensitivity-result/v1alpha1`): a `mantra.surface-exploration-request/v1alpha1` with a `morris` or `saltelli_sobol` design over a box of chart coordinates and one `supplied_quantity` evaluand named by the target (`protocol_output:EXPERIMENT/ENDPOINT@TIME` or `derived_metric:EXPERIMENT/METRIC`, `@time` for a metric's time). The measure is independent and uniform on the box: a VPop's weights or a correlated measure are never assumed. Each point, failed ones with their reasons, in `--points`
+#' Global sensitivity of one protocol output over the model's chart coordinates (`mantra.qsp-sensitivity-result/v1alpha1`): a `mantra.surface-exploration-request/v1alpha2` with a `morris` or `saltelli_sobol` design over a box of chart coordinates and one `supplied_quantity` evaluand named by the target (`protocol_output:EXPERIMENT/ENDPOINT@TIME` or `derived_metric:EXPERIMENT/METRIC`, `@time` for a metric's time). The measure is independent and uniform on the box: a VPop's weights or a correlated measure are never assumed. Each point, failed ones with their reasons, in `--points`
 #'
 #' @param model A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The model package: `mantra.model-package/v1alpha5` with no random effect. Reads `model-package` (`mantra_document_show()`).
 #' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`. Reads `qsp-protocol` (`mantra_document_show()`).
-#' @param exploration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.surface-exploration-request/v1alpha1`. Reads `surface-exploration-request` (`mantra_document_show()`).
+#' @param exploration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.surface-exploration-request/v1alpha2`. Reads `surface-exploration-request` (`mantra_document_show()`).
 #' @param experiment A string (`--experiment`). Required. The experiment the target is read under
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under the factored joint pass (`--joint-pass`) for every model it covers (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
@@ -13274,7 +13331,7 @@ mantra_qsp_fit <- function(
 #' @param protocol A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-protocol/v1alpha1`. Reads `qsp-protocol` (`mantra_document_show()`).
 #' @param measurements A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-measurements/v1alpha1` taken under the protocol. Reads `qsp-measurements` (`mantra_document_show()`).
 #' @param request A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.qsp-calibration-request/v1alpha1`. Reads `qsp-calibration-request` (`mantra_document_show()`).
-#' @param exploration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.surface-exploration-request/v1alpha1`: axes, nuisance treatment, design and summaries; anchored at `model` (the package's values) or `fit_report` (`--fit`). Reads `surface-exploration-request` (`mantra_document_show()`).
+#' @param exploration A path, or an R object (a MANTRA result, a list, a `mantra_model`) (positional). Required. The `mantra.surface-exploration-request/v1alpha2`: axes, nuisance treatment, design and summaries; anchored at `model` (the package's values) or `fit_report` (`--fit`). Reads `surface-exploration-request` (`mantra_document_show()`).
 #' @param eta_optimizer A string (`--eta-optimizer`). CLI default `damped-newton`. One of `damped-newton`, `fisher-scoring`, `trust-region`. How each subject's conditional mode is searched for: `damped-newton` (the default; the exact observed Hessian with damping and backtracking), `fisher-scoring` (the expected information in its place, same step mechanism) or `trust-region` (the exact Hessian in a Steihaug-Toint truncated-CG trust region). Every mode searches for the same mode of the same objective, and the Laplace log-determinant is always the exact Hessian's
 #' @param laplace_gradient_backend A string (`--laplace-gradient-backend`). CLI default `auto`. One of `auto`, `full-implicit-closure`, `implicit-adjoint`. `auto` (issue #253) picks `implicit-adjoint` for a `generic_ode` model or a model with networks (issue #103) under `bfgs`, `lbfgs` or `rbfgs` (2.5-6x faster there), and under the factored joint pass (`--joint-pass`) for every model it covers (issue #434), and `full-implicit-closure` for every other model and optimizer, `rtr` included; the choice made is written to the fit result's `laplace_gradient_backend`, and for a model with networks how it was computed to `gradient_realization`. An explicit value is never overridden
 #' @param eta_predictor A string (`--eta-predictor`). CLI default `off`. One of `off`, `accepted-step`, `accepted-step-and-line-search`. Issue #138 IFT predictor-corrector eta warm start (research spike, default off). Requires `laplace_gradient_backend = full-implicit-closure`. Wired for every `optimizer` except `joint-simultaneous`, which rejects it outright (not silently ignored): it has no per-subject warm-start for a predictor to accelerate (issue #21)
@@ -16748,8 +16805,9 @@ mantra_plot_trace <- function(
 #' The retained draws of a posterior sample by chain (`fit --optimizer nuts` or `metropolis-gibbs`): one coordinate against the draw's index, a line per chain, with the run's qualification and the coordinate's split R-hat and effective sample sizes. An unqualified run is drawn and says so
 #'
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A posterior stage result (its draws inline, or in the artifact beside it), or a fit's run bundle. Draws that do not match their recorded digest are refused
-#' @param coordinate A string (`--coordinate`). Required. The population coordinate, by the name the sampler reports it under, or a hyperparameter of a hierarchical prior factor. A name the sample lacks lists its names
-#' @param transform A string (`--transform`). CLI default `identity`. One of `identity`, `exp`. Draw each draw as it is, or its exponential (a clearance from its logarithm). The diagnostics stay the coordinate's own
+#' @param coordinate A string (`--coordinate`). What is drawn: a parameter by its declared id (`CL`), or `variance(EFFECT)`, `factor(EFFECT, EFFECT)`, `weight(CLASS)`. One the sample lacks lists what it has
+#' @param hyperparameter A string (`--hyperparameter`). A hyperparameter of a hierarchical prior factor, by the name the result lists, in place of a coordinate
+#' @param transform A string (`--transform`). CLI default `identity`. One of `identity`, `natural`, `exp`. Draw each draw as the sampler stepped in it, on the model's own scale (a clearance from its logarithm), or as its exponential. The diagnostics stay the coordinate's own
 #' @param label A string (`--label`). The value axis's title, unit included; the coordinate's name without it
 #' @param y_min A number (`--y-min`). The value axis's lower limit, with `--y-max`: two samplers' traces on one scale. Draws outside the limits are counted
 #' @param y_max A number (`--y-max`). The value axis's upper limit, with `--y-min`
@@ -16763,7 +16821,8 @@ mantra_plot_trace <- function(
 #' @export
 mantra_plot_posterior_trace <- function(
     source,
-    coordinate,
+    coordinate = NULL,
+    hyperparameter = NULL,
     transform = NULL,
     label = NULL,
     y_min = NULL,
@@ -16777,6 +16836,7 @@ mantra_plot_posterior_trace <- function(
     list(
     source = source,
     coordinate = coordinate,
+    hyperparameter = hyperparameter,
     transform = transform,
     label = label,
     y_min = y_min,
@@ -17324,7 +17384,7 @@ mantra_plot_slice <- function(
 #' @param source A path, or a data frame (written as CSV) (positional). Required. A surface exploration's run bundle or report, or a geometry report (or a run bundle holding one)
 #' @param from A string (`--from`). Required. One of `gradients`, `radial`, `tangents`, `natural-tangents`, `displacements`, `eigenaxes`. Which of the report's vectors to draw
 #' @param points A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--points`). The exploration's point table (`points.ndjson`), where SOURCE is its report and `--from gradients` reads its points
-#' @param axes A string (`--axes`). The two coordinates to plot, `A,B` (default: the source's only two)
+#' @param axes A string (`--axes`). The two coordinates to plot, `A,B` (default: the source's only two): each a parameter by its declared id (`CL`), or `variance(EFFECT)`, `factor(EFFECT, EFFECT)`, `weight(CLASS)`
 #' @param representation A string (`--representation`). One of `identity-chart-euclidean`. Draw a differential's covectors under this declared representation
 #' @param metric A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--metric`). Raise a differential on the plotted slice with this geometry report's declared information, evaluated at that report's point and used unchanged at every row
 #' @param sense A string (`--sense`). One of `ascent`, `descent`. The direction a raised differential is drawn in; required with `--metric`

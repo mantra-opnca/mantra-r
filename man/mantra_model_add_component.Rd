@@ -57,7 +57,7 @@ mantra_model_add_component(
 
 \item{json}{A string (\code{--json}). The component as JSON or \verb{@FILE}; \code{--set} and the others apply on top of it}
 
-\item{scaffold}{\verb{ID=VALUE:UNIT[:DOMAIN]} strings, or a named vector (several allowed) (\code{--scaffold}).}
+\item{scaffold}{\verb{ID[,INDIVIDUAL]=VALUE:UNIT[:DOMAIN]} strings, or a named vector (several allowed) (\code{--scaffold}).}
 
 \item{solver}{Generic ODE solver settings from \code{\link[=mantra_solver]{mantra_solver()}}.}
 
@@ -74,7 +74,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Sets the model's single structural component of KIND (see \code{kinds}): its fields by \verb{--set KEY=VALUE} (a word, a number, or JSON), a \code{generic_ode}'s states by \code{--state} and their derivatives by \verb{--derivative STATE=TEXT}, its dosing by \code{--dosing}, or the whole component by \code{--json}. \code{--scaffold} declares a slot's population parameter and its \code{ID_i = ID} individual parameter in the same edit
+Sets the model's single structural component of KIND (see \code{kinds}): its fields by \verb{--set KEY=VALUE} (a word, a number, or JSON), a \code{generic_ode}'s states by \code{--state} and their derivatives by \verb{--derivative STATE=TEXT}, its dosing by \code{--dosing}, or the whole component by \code{--json}. \code{--scaffold} declares a slot's population parameter and, in the same edit, the individual parameter equal to it: \code{INDIVIDUAL}, or \code{ID_i} where none is named
 }
 \section{Credit}{
 

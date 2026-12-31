@@ -53,7 +53,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Experimental design over observation times and subject allocation (issues #45, #49): a versioned request (\code{mantra.experimental-design-request/v1alpha2}) declaring the information operator, criterion, worlds, design space and search, against the template EVENTS. It is a design artifact distinct from a \code{design} decision request. With \code{--bundle} the request, report, the event document of every exact design the report evaluates (baseline, rounded, selected, references) and any \code{--certificate} are written as a hash-verified run bundle
+Experimental design over observation times and subject allocation (issues #45, #49): a versioned request (\code{mantra.experimental-design-request/v1alpha3}) declaring the information operator, criterion, worlds, design space and search, against the template EVENTS. It is a design artifact distinct from a \code{design} decision request. With \code{--bundle} the request, report, the event document of every exact design the report evaluates (baseline, rounded, selected, references) and any \code{--certificate} are written as a hash-verified run bundle
 }
 \section{Credit}{
 

@@ -6,7 +6,8 @@
 \usage{
 mantra_plot_posterior_trace(
   source,
-  coordinate,
+  coordinate = NULL,
+  hyperparameter = NULL,
   transform = NULL,
   label = NULL,
   y_min = NULL,
@@ -21,9 +22,11 @@ mantra_plot_posterior_trace(
 \arguments{
 \item{source}{A path, or a data frame (written as CSV) (positional). Required. A posterior stage result (its draws inline, or in the artifact beside it), or a fit's run bundle. Draws that do not match their recorded digest are refused}
 
-\item{coordinate}{A string (\code{--coordinate}). Required. The population coordinate, by the name the sampler reports it under, or a hyperparameter of a hierarchical prior factor. A name the sample lacks lists its names}
+\item{coordinate}{A string (\code{--coordinate}). What is drawn: a parameter by its declared id (\code{CL}), or \code{variance(EFFECT)}, \code{factor(EFFECT, EFFECT)}, \code{weight(CLASS)}. One the sample lacks lists what it has}
 
-\item{transform}{A string (\code{--transform}). CLI default \code{identity}. One of \code{identity}, \code{exp}. Draw each draw as it is, or its exponential (a clearance from its logarithm). The diagnostics stay the coordinate's own}
+\item{hyperparameter}{A string (\code{--hyperparameter}). A hyperparameter of a hierarchical prior factor, by the name the result lists, in place of a coordinate}
+
+\item{transform}{A string (\code{--transform}). CLI default \code{identity}. One of \code{identity}, \code{natural}, \code{exp}. Draw each draw as the sampler stepped in it, on the model's own scale (a clearance from its logarithm), or as its exponential. The diagnostics stay the coordinate's own}
 
 \item{label}{A string (\code{--label}). The value axis's title, unit included; the coordinate's name without it}
 

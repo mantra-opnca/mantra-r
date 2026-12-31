@@ -29,6 +29,7 @@ mantra_model_add_trajectory(
   domain = NULL,
   time_origin = NULL,
   associated = NULL,
+  block = NULL,
   structural = NULL,
   replace_covariate_reads = FALSE,
   solver = NULL,
@@ -84,6 +85,8 @@ mantra_model_add_trajectory(
 \item{time_origin}{A string (\code{--time-origin}). CLI default \code{0}. An event time every subject's state starts at, or \code{state_start}}
 
 \item{associated}{A string (\code{--associated}). Response effects associated with the trajectory's effects, \verb{ETA_A,ETA_B}}
+
+\item{block}{A string (\code{--block}). The block the effects start in a model with no subject-level one; \code{CURVE_IIV} where left out}
 
 \item{structural}{A string (\code{--structural}). The response's coefficients on the curve, \verb{BWCL,BWV}: makes the trajectory structural}
 

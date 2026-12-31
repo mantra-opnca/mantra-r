@@ -32,7 +32,7 @@ mantra_model_add_mixture(
 
 \item{weights}{A number (several allowed) (\code{--weights}). Required. One weight per class, comma separated; summing to one}
 
-\item{split}{\verb{PARAM=V1,V2,...} strings, or a named vector (several allowed) (\code{--split}). Required.}
+\item{split}{\verb{PARAM=[ID:]V1,[ID:]V2,...} strings, or a named vector (several allowed) (\code{--split}). Required. A parameter and its value in each class, in class order. \verb{CL=CL_SLOW:2,CL_FAST:6} also names the class parameters, which are \verb{<PARAM>_<CLASS>} otherwise}
 
 \item{output}{A path the command writes (\code{--output}). Write the edited package here and leave MODEL as it is}
 

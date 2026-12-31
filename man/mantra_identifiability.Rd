@@ -50,7 +50,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Local identifiability assessment of a model and event design (issue #61): classifies the directions of a \emph{named} information operator as null, weak or informed from a versioned \code{mantra.identifiability-request/v1alpha1}, and never states an unqualified "identifiable". \code{mode = post_fit} anchors at the fitted point of \code{--fit-report}
+Local identifiability assessment of a model and event design (issue #61): classifies the directions of a \emph{named} information operator as null, weak or informed from a versioned \code{mantra.identifiability-request/v1alpha2}, and never states an unqualified "identifiable". \code{mode = post_fit} anchors at the fitted point of \code{--fit-report}
 }
 \section{Credit}{
 

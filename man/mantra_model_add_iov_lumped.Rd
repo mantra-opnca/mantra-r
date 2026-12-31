@@ -18,6 +18,7 @@ mantra_model_add_iov_lumped(
   to_batch = NULL,
   preview = FALSE,
   expect_digest = NULL,
+  effects = NULL,
   trigger = NULL,
   sharing = NULL,
   before_first_boundary = NULL,
@@ -54,6 +55,8 @@ mantra_model_add_iov_lumped(
 
 \item{expect_digest}{A string (\code{--expect-digest}). Refuse the edit unless the bytes it would write have this digest (a preview's \code{result_digest}): what is committed is what was previewed}
 
+\item{effects}{A string (several allowed) (\code{--effects}). The effects' ids, one per occasion in order, comma separated; \code{ID_OCC1} to \verb{ID_OCC<N>} where left out}
+
 \item{trigger}{A string (\code{--trigger}). What opens an occasion: \code{dose}, \code{dose:every_nth=N}, \code{dose:administration_change}, \code{dose:tag_change=TAG}, \code{series_occurrence:SERIES} or \code{series_change:SERIES}}
 
 \item{sharing}{A string (\code{--sharing}). Whether occasions share a draw: \code{independent}, \code{pooled_by_key:series_value=SERIES}, \code{pooled_by_key:dose_tag=TAG} or \code{pooled_by_key:administration}}
@@ -77,7 +80,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Adds lumped inter-occasion variability (issue #183) to the individual parameter INDIVIDUAL: one subject-level effect per occasion, \code{ID_OCC1} to \verb{ID_OCC<N>} for \verb{--max-groups N}, in the subject-level \code{--block}, all with the one \code{--variance} and none covarying with any other effect. Each record reads its own occasion's effect alone. Use it where the occasions are few and known; \code{add-occasion-effect} has no such limit
+Adds lumped inter-occasion variability (issue #183) to the individual parameter INDIVIDUAL: one subject-level effect per occasion, named by \code{--effects}, in the subject-level \code{--block}, all with the one \code{--variance} and none covarying with any other effect. Each record reads its own occasion's effect alone. Use it where the occasions are few and known; \code{add-occasion-effect} has no such limit
 }
 \seealso{
 \code{\link[=mantra_cli_help]{mantra_cli_help()}} with \code{"model add-iov-lumped"}.

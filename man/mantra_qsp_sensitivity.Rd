@@ -41,7 +41,7 @@ mantra_qsp_sensitivity(
 
 \item{protocol}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.qsp-protocol/v1alpha1}. Reads \code{qsp-protocol} (\code{mantra_document_show()}).}
 
-\item{exploration}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.surface-exploration-request/v1alpha1}. Reads \code{surface-exploration-request} (\code{mantra_document_show()}).}
+\item{exploration}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (positional). Required. The \code{mantra.surface-exploration-request/v1alpha2}. Reads \code{surface-exploration-request} (\code{mantra_document_show()}).}
 
 \item{experiment}{A string (\code{--experiment}). Required. The experiment the target is read under}
 
@@ -104,7 +104,7 @@ is the one the CLI writes for \code{--output}, and a bundle the one it writes fo
 An argument left \code{NULL} keeps the CLI's default.
 }
 \details{
-Global sensitivity of one protocol output over the model's chart coordinates (\code{mantra.qsp-sensitivity-result/v1alpha1}): a \code{mantra.surface-exploration-request/v1alpha1} with a \code{morris} or \code{saltelli_sobol} design over a box of chart coordinates and one \code{supplied_quantity} evaluand named by the target (\code{protocol_output:EXPERIMENT/ENDPOINT@TIME} or \code{derived_metric:EXPERIMENT/METRIC}, \verb{@time} for a metric's time). The measure is independent and uniform on the box: a VPop's weights or a correlated measure are never assumed. Each point, failed ones with their reasons, in \code{--points}
+Global sensitivity of one protocol output over the model's chart coordinates (\code{mantra.qsp-sensitivity-result/v1alpha1}): a \code{mantra.surface-exploration-request/v1alpha2} with a \code{morris} or \code{saltelli_sobol} design over a box of chart coordinates and one \code{supplied_quantity} evaluand named by the target (\code{protocol_output:EXPERIMENT/ENDPOINT@TIME} or \code{derived_metric:EXPERIMENT/METRIC}, \verb{@time} for a metric's time). The measure is independent and uniform on the box: a VPop's weights or a correlated measure are never assumed. Each point, failed ones with their reasons, in \code{--points}
 }
 \section{Credit}{
 

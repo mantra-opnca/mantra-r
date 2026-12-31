@@ -35,7 +35,7 @@ mantra_plot_vectors(
 
 \item{points}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--points}). The exploration's point table (\code{points.ndjson}), where SOURCE is its report and \verb{--from gradients} reads its points}
 
-\item{axes}{A string (\code{--axes}). The two coordinates to plot, \verb{A,B} (default: the source's only two)}
+\item{axes}{A string (\code{--axes}). The two coordinates to plot, \verb{A,B} (default: the source's only two): each a parameter by its declared id (\code{CL}), or \code{variance(EFFECT)}, \code{factor(EFFECT, EFFECT)}, \code{weight(CLASS)}}
 
 \item{representation}{A string (\code{--representation}). One of \code{identity-chart-euclidean}. Draw a differential's covectors under this declared representation}
 

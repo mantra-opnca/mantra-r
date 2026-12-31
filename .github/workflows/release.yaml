@@ -67,7 +67,11 @@ jobs:
           rustup default "$RUST_VERSION"
           Rscript -e 'install.packages(c("cli", "jsonlite"))'
       - name: Assemble the tarball
-        run: MANTRA_ROOT="$PWD/mantra" package/tools/build_release_packages.sh dist
+        run: |
+          rmdir mantra/bindings/r 2>/dev/null || true
+          mkdir -p mantra/bindings
+          cp -R package mantra/bindings/r
+          mantra/bindings/r/tools/build_release_packages.sh "$PWD/dist"
       # No network at all, and the empty Cargo home Makevars gives a tarball.
       - name: Install it offline
         run: |

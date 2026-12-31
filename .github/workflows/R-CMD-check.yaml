@@ -49,8 +49,13 @@ jobs:
           rustup toolchain install "$RUST_VERSION" --profile minimal
           rustup default "$RUST_VERSION"
           Rscript -e 'install.packages("jsonlite")'
+      # The package's Rust paths reach the crates from bindings/r.
       - name: Assemble the tarball
-        run: MANTRA_ROOT="$PWD/mantra" package/tools/build_release_packages.sh dist
+        run: |
+          rmdir mantra/bindings/r 2>/dev/null || true
+          mkdir -p mantra/bindings
+          mv package mantra/bindings/r
+          mantra/bindings/r/tools/build_release_packages.sh "$PWD/dist"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: source-tarball

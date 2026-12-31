@@ -1,5 +1,5 @@
 # R CMD check on Linux, macOS and Windows (issue #4), and the R and command line parity tests
-# (issue #3). The package is built from the MANTRA checkout around it, so every job checks out the
+# (issue #3). Pull requests run the Linux check only. The package is built from the MANTRA checkout around it, so every job checks out the
 # public repository at the commit tools/MANTRA_PIN names and puts this repository at bindings/r.
 # No job reads a secret: a pull request from a fork runs as any other.
 name: R-CMD-check
@@ -9,6 +9,8 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  schedule:
+    - cron: '29 7 * * 1'
 
 permissions:
   contents: read
@@ -68,7 +70,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        # A pull request and a push check Linux; the other platforms run weekly and by hand.
+        os: ${{ fromJSON((github.event_name == 'pull_request' || github.event_name == 'push') && '["ubuntu-24.04"]' || '["ubuntu-24.04","macos-15","windows-2025"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 150
     defaults:
@@ -103,6 +106,8 @@ jobs:
 
   parity:
     name: command line parity (${{ matrix.os }})
+    # The build takes well over an hour: weekly and by hand.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:

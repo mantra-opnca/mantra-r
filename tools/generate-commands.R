@@ -243,6 +243,7 @@ titles <- c(
   "model status" = "Report what a model under construction still lacks",
   "model explain" = "Say what a component, likelihood, expression node or operation takes",
   "model review" = "Review what a model means before it is fit",
+  "model coordinates" = "List what a fit of a model would step, and a request's limits on it",
   "model add-structural" = "Declare a structural parameter with its individual parameter and random effect",
   "model set-residual-error" = "Replace an endpoint's residual error with a built-in normal kind",
   "model add-covariate-effect" = "Add a power, linear or exponential covariate effect",

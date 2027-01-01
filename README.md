@@ -9,8 +9,6 @@ nonlinear mixed-effects analysis from one portable model file.
 [Releases](https://github.com/mantra-opnca/mantra-r/releases) ·
 [mantralite](https://github.com/mantra-opnca/mantralite)
 
-**MANTRA is still under development. Installation is not recommended.**
-
 MANTRA is research software. It has not been validated for clinical, diagnostic, regulatory or
 production decisions. Verify any result you rely on independently. It does not claim NONMEM or
 FOCEI compatibility.

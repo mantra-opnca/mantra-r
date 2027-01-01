@@ -1,8 +1,3 @@
-# mantra (development version)
-
-* `mantra_project_add_build()` records the builds of a `.mantra` document in a project.
-* `mantra_simulate()` takes the covariate experiment of a FREM model (`experiment`).
-
 # mantra 0.1.0
 
 First public version of the R frontend for MANTRA.
@@ -12,3 +7,5 @@ First public version of the R frontend for MANTRA.
 * The release carries a standalone source package with MANTRA's crates and every third-party
   crate. It installs offline and needs Cargo and rustc 1.98.0 or newer.
 * `mantra_update_check()` asks once whether a newer MANTRA release is published.
+* `mantra_project_add_build()` records the builds of a `.mantra` document in a project.
+* `mantra_simulate()` takes the covariate experiment of a FREM model (`experiment`).

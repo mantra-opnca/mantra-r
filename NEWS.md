@@ -1,3 +1,8 @@
+# mantra (development version)
+
+* `mantra_project_add_build()` records the builds of a `.mantra` document in a project.
+* `mantra_simulate()` takes the covariate experiment of a FREM model (`experiment`).
+
 # mantra 0.1.0
 
 First public version of the R frontend for MANTRA.

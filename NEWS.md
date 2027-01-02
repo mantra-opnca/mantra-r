@@ -1,3 +1,8 @@
+# mantra (development version)
+
+* `mantra_project_export_figure()` takes `format = "spec"` and `format = "theme"`: the specification
+  and the theme a recorded figure was drawn from. `mantra_plot_render()` draws them again.
+
 # mantra 0.1.0
 
 First public version of the R frontend for MANTRA.

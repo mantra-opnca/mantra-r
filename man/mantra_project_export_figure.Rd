@@ -19,7 +19,7 @@ mantra_project_export_figure(
 
 \item{project}{A path, or an R object (a MANTRA result, a list, a \code{mantra_model}) (\code{--project}). Required.}
 
-\item{format}{A string (\code{--format}). Required. One of \code{svg}, \code{png}, \code{html}.}
+\item{format}{A string (\code{--format}). Required. One of \code{svg}, \code{png}, \code{html}, \code{spec}, \code{theme}.}
 
 \item{output}{A path the command writes (\code{--output}). Required.}
 
@@ -33,7 +33,7 @@ mantra_project_export_figure(
 The record of the file written, a \code{mantra_result} of class \code{mantra_project_export_figure}.
 }
 \description{
-Writes a figure's export in one format, its bytes verified against the manifest
+Writes a figure's export in one format, its bytes verified against the manifest, or what the figure was drawn from: its plot specification (\code{spec}) or its resolved theme (\code{theme}), which \verb{mantra plot render SPEC --theme THEME} draws again
 }
 \details{
 The command is \verb{mantra project export-figure}. \code{\link[=mantra_run]{mantra_run()}} describes how arguments, defaults,

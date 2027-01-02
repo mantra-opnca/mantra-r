@@ -6847,14 +6847,14 @@ mantra_project_resolve_figure <- function(
 
 #' Write one export of a figure, verified
 #'
-#' Writes a figure's export in one format, its bytes verified against the manifest
+#' Writes a figure's export in one format, its bytes verified against the manifest, or what the figure was drawn from: its plot specification (`spec`) or its resolved theme (`theme`), which `mantra plot render SPEC --theme THEME` draws again
 #'
 #' The command is `mantra project export-figure`. [mantra_run()] describes how arguments, defaults,
 #' input objects and output files work in every command function.
 #'
 #' @param figure A string (positional). Required.
 #' @param project A path, or an R object (a MANTRA result, a list, a `mantra_model`) (`--project`). Required.
-#' @param format A string (`--format`). Required. One of `svg`, `png`, `html`.
+#' @param format A string (`--format`). Required. One of `svg`, `png`, `html`, `spec`, `theme`.
 #' @param output A path the command writes (`--output`). Required.
 #' @param solver Solver and device settings from [mantra_solver()].
 #' @param solver_telemetry A file for solver cost measurements (`--solver-telemetry`).

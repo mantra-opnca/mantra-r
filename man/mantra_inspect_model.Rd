@@ -38,15 +38,29 @@ input objects and output files work in every command function.
 Published methods this command runs. \code{\link[=mantra_references]{mantra_references()}} gives the passage of each work
 that supports the credit.
 \itemize{
-\item \code{matrix-exponential}: \code{higham2005} (variant implemented); \code{mantra_references("matrix-exponential")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{matrix-exponential}: \code{higham2005} (variant implemented), \code{moler2003} (advocacy); \code{mantra_references("matrix-exponential")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{index-one-dae-elimination}: \code{pantelides1988} (variant implemented), \code{kuhn1955} (variant implemented); \code{mantra_references("index-one-dae-elimination")}.
+\item \code{delay-method-of-steps}: \code{shampine2001} (variant implemented); \code{mantra_references("delay-method-of-steps")}.
 }
 }
 
 \references{
 Higham, Nicholas J. (2005). The Scaling and Squaring Method for the Matrix Exponential Revisited. SIAM Journal on Matrix Analysis and Applications 26(4):1179-1193. https://doi.org/10.1137/04061101X
 
+Moler, Cleve; Van Loan, Charles (2003). Nineteen Dubious Ways to Compute the Exponential of a Matrix, Twenty-Five Years Later. SIAM Review 45(1):3-49. https://doi.org/10.1137/S00361445024180
+
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+
+Pantelides, Constantinos C. (1988). The Consistent Initialization of Differential-Algebraic Systems. SIAM Journal on Scientific and Statistical Computing 9(2):213-231. https://doi.org/10.1137/0909014
+
+Kuhn, H. W. (1955). The Hungarian method for the assignment problem. Naval Research Logistics Quarterly 2(1-2):83-97. https://doi.org/10.1002/nav.3800020109
+
+Shampine, L. F.; Thompson, S. (2001). Solving DDEs in Matlab. Applied Numerical Mathematics 37(4):441-458. https://doi.org/10.1016/S0168-9274(00)00055-6
 }
 \seealso{
 \code{mantra_cli_help("inspect-model")} prints the command line help.

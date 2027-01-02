@@ -56,17 +56,23 @@ input objects and output files work in every command function.
 Published methods this command runs. \code{\link[=mantra_references]{mantra_references()}} gives the passage of each work
 that supports the credit.
 \itemize{
-\item \code{scrambled-sobol}: \code{joe2008} (variant implemented), \code{owen2023} (variant implemented); \code{mantra_references("scrambled-sobol")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{scrambled-sobol}: \code{sobol1967} (origin), \code{joe2008} (variant implemented), \code{owen2023} (variant implemented); \code{mantra_references("scrambled-sobol")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
 }
 }
 
 \references{
+Sobol', I.M (1967). On the distribution of points in a cube and the approximate evaluation of integrals. USSR Computational Mathematics and Mathematical Physics 7(4):86-112. https://doi.org/10.1016/0041-5553(67)90144-9
+
 Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
 
 Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
 
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 }
 \seealso{
 \code{mantra_cli_help("identifiability")} prints the command line help.

@@ -65,23 +65,43 @@ input objects and output files work in every command function.
 Published methods this command runs. \code{\link[=mantra_references]{mantra_references()}} gives the passage of each work
 that supports the credit.
 \itemize{
-\item \code{scrambled-sobol}: \code{joe2008} (variant implemented), \code{owen2023} (variant implemented); \code{mantra_references("scrambled-sobol")}.
-\item \code{sobol-indices}: \code{saltelli2010} (variant implemented); \code{mantra_references("sobol-indices")}.
+\item \code{scrambled-sobol}: \code{sobol1967} (origin), \code{joe2008} (variant implemented), \code{owen2023} (variant implemented); \code{mantra_references("scrambled-sobol")}.
+\item \code{sobol-indices}: \code{sobol2001} (advocacy), \code{saltelli2010} (variant implemented), \code{jansen1999} (variant implemented); \code{mantra_references("sobol-indices")}.
+\item \code{morris-elementary-effects}: \code{morris1991} (origin), \code{campolongo2007} (variant implemented), \code{campolongo2011} (variant implemented); \code{mantra_references("morris-elementary-effects")}.
 \item \code{gradient-activity}: \code{kucherenko2017} (variant implemented); \code{mantra_references("gradient-activity")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{profile-confidence-set}: \code{wilks1938} (variant implemented); \code{mantra_references("profile-confidence-set")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
 }
 }
 
 \references{
+Sobol', I.M (1967). On the distribution of points in a cube and the approximate evaluation of integrals. USSR Computational Mathematics and Mathematical Physics 7(4):86-112. https://doi.org/10.1016/0041-5553(67)90144-9
+
 Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
 
 Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
 
+Sobol′, I.M (2001). Global sensitivity indices for nonlinear mathematical models and their Monte Carlo estimates. Mathematics and Computers in Simulation 55(1-3):271-280. https://doi.org/10.1016/s0378-4754(00)00270-6
+
 Saltelli, Andrea; Annoni, Paola; Azzini, Ivano; Campolongo, Francesca; Ratto, Marco; Tarantola, Stefano (2010). Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index. Computer Physics Communications 181(2):259-270. https://doi.org/10.1016/j.cpc.2009.09.018
+
+Jansen, Michiel J.W. (1999). Analysis of variance designs for model output. Computer Physics Communications 117(1-2):35-43. https://doi.org/10.1016/s0010-4655(98)00154-4
+
+Morris, Max D. (1991). Factorial Sampling Plans for Preliminary Computational Experiments. Technometrics 33(2):161-174. https://doi.org/10.1080/00401706.1991.10484804
+
+Campolongo, Francesca; Cariboni, Jessica; Saltelli, Andrea (2007). An effective screening design for sensitivity analysis of large models. Environmental Modelling & Software 22(10):1509-1518. https://doi.org/10.1016/j.envsoft.2006.10.004
+
+Campolongo, Francesca; Saltelli, Andrea; Cariboni, Jessica (2011). From screening to quantitative sensitivity analysis. A unified approach. Computer Physics Communications 182(4):978-988. https://doi.org/10.1016/j.cpc.2010.12.039
 
 Kucherenko, Sergey; Iooss, Bertrand (2017). Derivative-Based Global Sensitivity Measures. Handbook of Uncertainty Quantification:1241-1263. Springer International Publishing. ISBN ['9783319123844', '9783319123851']. https://doi.org/10.1007/978-3-319-12385-1_36
 
+Wilks, S. S. (1938). The Large-Sample Distribution of the Likelihood Ratio for Testing Composite Hypotheses. The Annals of Mathematical Statistics 9(1):60-62. https://doi.org/10.1214/aoms/1177732360
+
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 }
 \seealso{
 \code{mantra_cli_help("explore")} prints the command line help.

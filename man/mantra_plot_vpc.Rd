@@ -88,8 +88,9 @@ that supports the credit.
 \itemize{
 \item \code{vpc}: \code{holford2005} (pharmacometric introduction), \code{karlsson2008} (advocacy), \code{karlsson2008} (variant implemented); \code{mantra_references("vpc")}.
 \item \code{categorical-vpc}: \code{tidyvpc} (software precedent); \code{mantra_references("categorical-vpc")}.
-\item \code{event-process-vpc}: \code{turnbull1976} (origin); \code{mantra_references("event-process-vpc")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{survival-vpc}: \code{kaplan1958} (variant implemented); \code{mantra_references("survival-vpc")}.
+\item \code{event-process-vpc}: \code{turnbull1976} (origin), \code{lawless1995} (variant implemented), \code{aalen1978} (origin), \code{kaplan1958} (variant implemented); \code{mantra_references("event-process-vpc")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
 }
 }
 
@@ -100,9 +101,19 @@ Karlsson, Mats O.; Holford, Nick (2008). A Tutorial on Visual Predictive Checks.
 
 Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
 
+Kaplan, E. L.; Meier, Paul (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481. https://doi.org/10.1080/01621459.1958.10501452
+
 Turnbull, Bruce W. (1976). The Empirical Distribution Function with Arbitrarily Grouped, Censored and Truncated Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 38(3):290-295. https://doi.org/10.1111/j.2517-6161.1976.tb01597.x
 
+Lawless, J. F.; Nadeau, C. (1995). Some Simple Robust Methods for the Analysis of Recurrent Events. Technometrics 37(2):158-168. https://doi.org/10.1080/00401706.1995.10484300
+
+Aalen, Odd O.; Johansen, Søren (1978). An Empirical Transition Matrix for Non-homogeneous Markov Chains Based on Censored Observations. Scandinavian Journal of Statistics 5(3):141-150. https://www.jstor.org/stable/4615704
+
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 }
 \seealso{
 \code{mantra_cli_help("plot vpc")} prints the command line help.

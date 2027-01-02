@@ -117,10 +117,13 @@ that supports the credit.
 \item \code{damped-newton}: \code{armijo1966} (variant implemented); \code{mantra_references("damped-newton")}.
 \item \code{fisher-scoring}: \code{fisher1925} (origin), \code{armijo1966} (variant implemented); \code{mantra_references("fisher-scoring")}.
 \item \code{trust-region}: \code{steihaug1983} (origin); \code{mantra_references("trust-region")}.
-\item \code{sobol-indices}: \code{saltelli2010} (variant implemented); \code{mantra_references("sobol-indices")}.
-\item \code{factored-joint-pass}: \code{hardy2006} (variant implemented); \code{mantra_references("factored-joint-pass")}.
+\item \code{sobol-indices}: \code{sobol2001} (advocacy), \code{saltelli2010} (variant implemented), \code{jansen1999} (variant implemented); \code{mantra_references("sobol-indices")}.
+\item \code{morris-elementary-effects}: \code{morris1991} (origin), \code{campolongo2007} (variant implemented), \code{campolongo2011} (variant implemented); \code{mantra_references("morris-elementary-effects")}.
+\item \code{factored-joint-pass}: \code{hardy2006} (variant implemented), \code{constantine1996} (origin); \code{mantra_references("factored-joint-pass")}.
+\item \code{checkpointed-adjoint}: \code{cao2003} (variant implemented); \code{mantra_references("checkpointed-adjoint")}.
 \item \code{contracted-adjoint}: \code{vandebeek2026} (origin); \code{mantra_references("contracted-adjoint")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{kalman-information}: \code{cavanaugh1996} (variant implemented); \code{mantra_references("kalman-information")}.
 }
 }
 
@@ -131,13 +134,33 @@ Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings
 
 Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
 
+Sobol′, I.M (2001). Global sensitivity indices for nonlinear mathematical models and their Monte Carlo estimates. Mathematics and Computers in Simulation 55(1-3):271-280. https://doi.org/10.1016/s0378-4754(00)00270-6
+
 Saltelli, Andrea; Annoni, Paola; Azzini, Ivano; Campolongo, Francesca; Ratto, Marco; Tarantola, Stefano (2010). Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index. Computer Physics Communications 181(2):259-270. https://doi.org/10.1016/j.cpc.2009.09.018
+
+Jansen, Michiel J.W. (1999). Analysis of variance designs for model output. Computer Physics Communications 117(1-2):35-43. https://doi.org/10.1016/s0010-4655(98)00154-4
+
+Morris, Max D. (1991). Factorial Sampling Plans for Preliminary Computational Experiments. Technometrics 33(2):161-174. https://doi.org/10.1080/00401706.1991.10484804
+
+Campolongo, Francesca; Cariboni, Jessica; Saltelli, Andrea (2007). An effective screening design for sensitivity analysis of large models. Environmental Modelling & Software 22(10):1509-1518. https://doi.org/10.1016/j.envsoft.2006.10.004
+
+Campolongo, Francesca; Saltelli, Andrea; Cariboni, Jessica (2011). From screening to quantitative sensitivity analysis. A unified approach. Computer Physics Communications 182(4):978-988. https://doi.org/10.1016/j.cpc.2010.12.039
 
 Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 
+Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+
+Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+
 van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+
+Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 }
 \seealso{
 \code{mantra_cli_help("qsp sensitivity")} prints the command line help.

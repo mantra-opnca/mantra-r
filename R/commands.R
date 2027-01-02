@@ -81,9 +81,13 @@ mantra_solver <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_bind_data <- function(
     source,
@@ -138,9 +142,13 @@ mantra_bind_data <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_generate_events <- function(
     request,
@@ -184,9 +192,13 @@ mantra_generate_events <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_validate_data <- function(
     events,
@@ -224,12 +236,26 @@ mantra_validate_data <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `matrix-exponential`: `higham2005` (variant implemented); `mantra_references("matrix-exponential")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `matrix-exponential`: `higham2005` (variant implemented), `moler2003` (advocacy); `mantra_references("matrix-exponential")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `index-one-dae-elimination`: `pantelides1988` (variant implemented), `kuhn1955` (variant implemented); `mantra_references("index-one-dae-elimination")`.
+#' - `delay-method-of-steps`: `shampine2001` (variant implemented); `mantra_references("delay-method-of-steps")`.
 #' @references
 #' Higham, Nicholas J. (2005). The Scaling and Squaring Method for the Matrix Exponential Revisited. SIAM Journal on Matrix Analysis and Applications 26(4):1179-1193. https://doi.org/10.1137/04061101X
 #'
+#' Moler, Cleve; Van Loan, Charles (2003). Nineteen Dubious Ways to Compute the Exponential of a Matrix, Twenty-Five Years Later. SIAM Review 45(1):3-49. https://doi.org/10.1137/S00361445024180
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Pantelides, Constantinos C. (1988). The Consistent Initialization of Differential-Algebraic Systems. SIAM Journal on Scientific and Statistical Computing 9(2):213-231. https://doi.org/10.1137/0909014
+#'
+#' Kuhn, H. W. (1955). The Hungarian method for the assignment problem. Naval Research Logistics Quarterly 2(1-2):83-97. https://doi.org/10.1002/nav.3800020109
+#'
+#' Shampine, L. F.; Thompson, S. (2001). Solving DDEs in Matlab. Applied Numerical Mathematics 37(4):441-458. https://doi.org/10.1016/S0168-9274(00)00055-6
 #' @export
 mantra_inspect_model <- function(
     model,
@@ -269,10 +295,14 @@ mantra_inspect_model <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' - `spatial-refinement`: `richardson1911` (origin); `mantra_references("spatial-refinement")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #'
 #' Richardson, Lewis Fry (1911). The approximate arithmetical solution by finite differences of physical problems involving differential equations, with an application to the stresses in a masonry dam. Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character 210(459-470):307-357. https://doi.org/10.1098/rsta.1911.0009
 #' @export
@@ -319,9 +349,13 @@ mantra_spatial_refinement <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_compose <- function(
     composition,
@@ -369,8 +403,8 @@ mantra_compose <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `compose-stage`: `zhang2003a` (pharmacometric introduction), `zhang2003b` (pharmacometric introduction), `lacroix2012` (origin); `mantra_references("compose-stage")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `compose-stage`: `zhang2003a` (pharmacometric introduction), `zhang2003b` (pharmacometric introduction), `zhang2003a` (variant implemented), `lacroix2012` (origin); `mantra_references("compose-stage")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Zhang, Liping; Beal, Stuart L.; Sheiner, Lewis B. (2003). Simultaneous vs. Sequential Analysis for Population PK/PD Data I: Best-Case Performance. Journal of Pharmacokinetics and Pharmacodynamics 30(6):387-404. https://doi.org/10.1023/B:JOPA.0000012998.04442.1f
 #'
@@ -378,7 +412,11 @@ mantra_compose <- function(
 #'
 #' Lacroix, B. D.; Friberg, L. E.; Karlsson, M. O. (2012). Evaluation of IPPSE, an alternative method for sequential population PKPD analysis. Journal of Pharmacokinetics and Pharmacodynamics 39(2):177-193. https://doi.org/10.1007/s10928-012-9240-x
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_compose_stage <- function(
     request,
@@ -425,9 +463,13 @@ mantra_compose_stage <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_compose_rebind_events <- function(
     events,
@@ -468,9 +510,13 @@ mantra_compose_rebind_events <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_lower_model <- function(
     model,
@@ -513,9 +559,13 @@ mantra_lower_model <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_units <- function(
     from,
@@ -556,9 +606,13 @@ mantra_units <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_inspect_occasions <- function(
     model,
@@ -603,14 +657,22 @@ mantra_inspect_occasions <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `agq-nodes`: `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `agq-nodes`: `liu1994` (variant implemented), `pinheiro1995` (variant implemented), `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Liu, Qing; Pierce, Donald A. (1994). A note on Gauss—Hermite quadrature. Biometrika 81(3):624-629. https://doi.org/10.1093/biomet/81.3.624
+#'
+#' Pinheiro, José C.; Bates, Douglas M. (1995). Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model. Journal of Computational and Graphical Statistics 4(1):12-35. https://doi.org/10.1080/10618600.1995.10474663
+#'
 #' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
 #'
 #' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_inspect_segmentation <- function(
     model,
@@ -662,14 +724,20 @@ mantra_inspect_segmentation <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `imm`: `bayard2004` (pharmacometric introduction), `macdonald2008` (advocacy); `mantra_references("imm")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `imm`: `blom1988` (variant implemented), `bayard2004` (pharmacometric introduction), `macdonald2008` (advocacy); `mantra_references("imm")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Blom, H.A.P.; Bar-Shalom, Y. (1988). The interacting multiple model algorithm for systems with Markovian switching coefficients. IEEE Transactions on Automatic Control 33(8):780-783. https://doi.org/10.1109/9.1299
+#'
 #' Bayard, David S.; Jelliffe, Roger W. (2004). A Bayesian approach to tracking patients having changing pharmacokinetic parameters. Journal of Pharmacokinetics and Pharmacodynamics 31(1):75-107. https://doi.org/10.1023/b:jopa.0000029490.76908.0c
 #'
 #' Macdonald, Iona; Staatz, Christine E; Jelliffe, Roger W; Thomson, Alison H (2008). Evaluation and comparison of simple multiple model, richer data multiple model, and sequential interacting multiple model (IMM) Bayesian analyses of gentamicin and vancomycin data collected from patients undergoing cardiothoracic surgery. Therapeutic Drug Monitoring 30(1):67-74. https://doi.org/10.1097/ftd.0b013e318161a38c
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_imm <- function(
     model,
@@ -718,9 +786,13 @@ mantra_imm <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_events <- function(
     model,
@@ -793,12 +865,31 @@ mantra_model_events <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `posterior-predictive`: `gelman1996` (variant implemented); `mantra_references("posterior-predictive")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `posterior-predictive`: `rubin1984` (variant implemented), `gelman1996` (variant implemented); `mantra_references("posterior-predictive")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `index-one-dae-elimination`: `pantelides1988` (variant implemented), `kuhn1955` (variant implemented); `mantra_references("index-one-dae-elimination")`.
+#' - `delay-method-of-steps`: `shampine2001` (variant implemented); `mantra_references("delay-method-of-steps")`.
+#' - `euler-maruyama`: `higham2001` (advocacy), `gaines1997` (variant implemented); `mantra_references("euler-maruyama")`.
 #' @references
+#' Rubin, Donald B. (1984). Bayesianly Justifiable and Relevant Frequency Calculations for the Applied Statistician. The Annals of Statistics 12(4):1151-1172. https://doi.org/10.1214/aos/1176346785
+#'
 #' Gelman, Andrew; Meng, Xiao-Li; Stern, Hal (1996). Posterior predictive assessment of model fitness via realized discrepancies. Statistica Sinica 6(4):733-807. https://www3.stat.sinica.edu.tw/statistica/j6n4/j6n41/j6n41.htm
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Pantelides, Constantinos C. (1988). The Consistent Initialization of Differential-Algebraic Systems. SIAM Journal on Scientific and Statistical Computing 9(2):213-231. https://doi.org/10.1137/0909014
+#'
+#' Kuhn, H. W. (1955). The Hungarian method for the assignment problem. Naval Research Logistics Quarterly 2(1-2):83-97. https://doi.org/10.1002/nav.3800020109
+#'
+#' Shampine, L. F.; Thompson, S. (2001). Solving DDEs in Matlab. Applied Numerical Mathematics 37(4):441-458. https://doi.org/10.1016/S0168-9274(00)00055-6
+#'
+#' Higham, Desmond J. (2001). An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations. SIAM Review 43(3):525-546. https://doi.org/10.1137/S0036144500378302
+#'
+#' Gaines, J. G.; Lyons, T. J. (1997). Variable Step Size Control in the Numerical Solution of Stochastic Differential Equations. SIAM Journal on Applied Mathematics 57(5):1455-1484. https://doi.org/10.1137/S0036139995286515
 #' @export
 mantra_simulate <- function(
     model,
@@ -904,10 +995,20 @@ mantra_simulate <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `clopper-pearson`: `clopper1934` (origin); `mantra_references("clopper-pearson")`.
+#' - `wilson`: `wilson1927` (origin); `mantra_references("wilson")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' - `composite-score`: `ueckert2014` (pharmacometric introduction), `ueckert2014` (advocacy), `ueckert2018` (pharmacometric introduction); `mantra_references("composite-score")`.
 #' @references
+#' Clopper, C. J.; Pearson, E. S. (1934). The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial. Biometrika 26(4):404-413. https://doi.org/10.1093/biomet/26.4.404
+#'
+#' Wilson, Edwin B. (1927). Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association 22(158):209-212. https://doi.org/10.1080/01621459.1927.10502953
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #'
 #' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
 #'
@@ -975,9 +1076,13 @@ mantra_metrics <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_outputs <- function(
     model,
@@ -1039,23 +1144,33 @@ mantra_outputs <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `scrambled-sobol`: `joe2008` (variant implemented), `owen2023` (variant implemented); `mantra_references("scrambled-sobol")`.
-#' - `qsp-virtual-population`: `allen2016` (pharmacometric introduction), `hainmueller2012` (origin); `mantra_references("qsp-virtual-population")`.
-#' - `pareto-epsilon-constraint`: `tandar2026` (pharmacometric introduction); `mantra_references("pareto-epsilon-constraint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `scrambled-sobol`: `sobol1967` (origin), `joe2008` (variant implemented), `owen2023` (variant implemented); `mantra_references("scrambled-sobol")`.
+#' - `qsp-virtual-population`: `klinke2008` (variant implemented), `allen2016` (pharmacometric introduction), `hainmueller2012` (origin); `mantra_references("qsp-virtual-population")`.
+#' - `pareto-epsilon-constraint`: `hestenes1969` (origin), `tandar2026` (pharmacometric introduction); `mantra_references("pareto-epsilon-constraint")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' - `composite-score`: `ueckert2014` (pharmacometric introduction), `ueckert2014` (advocacy), `ueckert2018` (pharmacometric introduction); `mantra_references("composite-score")`.
 #' @references
+#' Sobol', I.M (1967). On the distribution of points in a cube and the approximate evaluation of integrals. USSR Computational Mathematics and Mathematical Physics 7(4):86-112. https://doi.org/10.1016/0041-5553(67)90144-9
+#'
 #' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
 #'
 #' Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
+#'
+#' Klinke, David J., II (2008). Integrating Epidemiological Data into a Mechanistic Model of Type 2 Diabetes: Validating the Prevalence of Virtual Patients. Annals of Biomedical Engineering 36(2):321-334. https://doi.org/10.1007/s10439-007-9410-y
 #'
 #' Allen, RJ; Rieger, TR; Musante, CJ (2016). Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models. CPT: Pharmacometrics & Systems Pharmacology 5(3):140-146. https://doi.org/10.1002/psp4.12063
 #'
 #' Hainmueller, Jens (2012). Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies. Political Analysis 20(1):25-46. https://doi.org/10.1093/pan/mpr025
 #'
+#' Hestenes, Magnus R. (1969). Multiplier and gradient methods. Journal of Optimization Theory and Applications 4(5):303-320. https://doi.org/10.1007/BF00927673
+#'
 #' Tandar, Sebastian T.; Beldjenna, Massinissa; Nicholl-Morris, Kieran; van Wijk, Rob C.; Guo, Tingjie; Aulin, Linda B. S.; van Hasselt, J. G. Coen (2026). Multi-Objective Optimization of Population-Level Dosing Regimens. Clinical Pharmacokinetics. https://doi.org/10.1007/s40262-026-01714-5
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #'
 #' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
 #'
@@ -1128,14 +1243,24 @@ mantra_design <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `agq-nodes`: `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
-#' - `first-order-fisher-rao`: `stromberg2016` (variant implemented), `hooker2014` (software precedent), `leroux2022` (software precedent); `mantra_references("first-order-fisher-rao")`.
+#' - `agq-nodes`: `liu1994` (variant implemented), `pinheiro1995` (variant implemented), `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
+#' - `first-order-fisher-rao`: `mentre1997` (pharmacometric introduction), `retout2001` (variant implemented), `stromberg2016` (variant implemented), `hooker2014` (software precedent), `leroux2022` (software precedent), `foracchia2004` (software precedent), `nyberg2012` (software precedent); `mantra_references("first-order-fisher-rao")`.
+#' - `design-analysis-prior`: `chaloner1995` (advocacy); `mantra_references("design-analysis-prior")`.
+#' - `efficient-rounding`: `pukelsheim1992` (origin); `mantra_references("efficient-rounding")`.
 #' - `robust-cvar`: `rockafellar2000` (origin); `mantra_references("robust-cvar")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Liu, Qing; Pierce, Donald A. (1994). A note on Gauss—Hermite quadrature. Biometrika 81(3):624-629. https://doi.org/10.1093/biomet/81.3.624
+#'
+#' Pinheiro, José C.; Bates, Douglas M. (1995). Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model. Journal of Computational and Graphical Statistics 4(1):12-35. https://doi.org/10.1080/10618600.1995.10474663
+#'
 #' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
 #'
 #' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
+#'
+#' Mentré, France; Mallet, Alain; Baccar, Doha (1997). Optimal design in random-effects regression models. Biometrika 84(2):429-442. https://doi.org/10.1093/biomet/84.2.429
+#'
+#' Retout, Sylvie; Duffull, Stephen; Mentré, France (2001). Development and implementation of the population Fisher information matrix for the evaluation of population pharmacokinetic designs. Computer Methods and Programs in Biomedicine 65(2):141-151. https://doi.org/10.1016/s0169-2607(00)00117-6
 #'
 #' Strömberg, Eric A.; Nyberg, Joakim; Hooker, Andrew C. (2016). The effect of Fisher information matrix approximation methods in population optimal design calculations. Journal of Pharmacokinetics and Pharmacodynamics 43(6):609-619. https://doi.org/10.1007/s10928-016-9499-4
 #'
@@ -1143,9 +1268,21 @@ mantra_design <- function(
 #'
 #' Leroux, Romain (2022). PFIM: Population Fisher Information Matrix. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.pfim
 #'
+#' Foracchia, Marco; Hooker, Andrew; Vicini, Paolo; Ruggeri, Alfredo (2004). poped, a software for optimal experiment design in population kinetics. Computer Methods and Programs in Biomedicine 74(1):29-46. https://doi.org/10.1016/s0169-2607(03)00073-7
+#'
+#' Nyberg, Joakim; Ueckert, Sebastian; Strömberg, Eric A.; Hennig, Stefanie; Karlsson, Mats O.; Hooker, Andrew C. (2012). PopED: An extended, parallelized, nonlinear mixed effects models optimal design tool. Computer Methods and Programs in Biomedicine 108(2):789-805. https://doi.org/10.1016/j.cmpb.2012.05.005
+#'
+#' Chaloner, Kathryn; Verdinelli, Isabella (1995). Bayesian Experimental Design: A Review. Statistical Science 10(3):273-304. https://doi.org/10.1214/ss/1177009939
+#'
+#' Pukelsheim, Friedrich; Rieder, Sabine (1992). Efficient rounding of approximate designs. Biometrika 79(4):763-770. https://doi.org/10.1093/biomet/79.4.763
+#'
 #' Rockafellar, R. Tyrrell; Uryasev, Stanislav (2000). Optimization of conditional value-at-risk. The Journal of Risk 2(3):21-41. https://doi.org/10.21314/jor.2000.038
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_design_sampling <- function(
     model,
@@ -1222,10 +1359,13 @@ mantra_design_sampling <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `clopper-pearson`: `clopper1934` (origin); `mantra_references("clopper-pearson")`.
 #' - `mie-be`: `chen2024` (variant implemented), `schuirmann1987` (origin); `mantra_references("mie-be")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -1233,15 +1373,27 @@ mantra_design_sampling <- function(
 #'
 #' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
 #'
+#' Clopper, C. J.; Pearson, E. S. (1934). The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial. Biometrika 26(4):404-413. https://doi.org/10.1093/biomet/26.4.404
+#'
 #' Chen, Xiaomei; Nyberg, Henrik B.; Donnelly, Mark; Zhao, Liang; Fang, Lanyan; Karlsson, Mats O.; Hooker, Andrew C. (2024). Development and comparison of model‐integrated evidence approaches for bioequivalence studies with pharmacokinetic end points. CPT: Pharmacometrics & Systems Pharmacology 13(10):1734-1747. https://doi.org/10.1002/psp4.13216
 #'
 #' Schuirmann, Donald J. (1987). A comparison of the Two One-Sided Tests Procedure and the Power Approach for assessing the equivalence of average bioavailability. Journal of Pharmacokinetics and Biopharmaceutics 15(6):657-680. https://doi.org/10.1007/bf01068419
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_design_mie_be <- function(
     model,
@@ -1324,20 +1476,40 @@ mantra_design_mie_be <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `scrambled-sobol`: `joe2008` (variant implemented), `owen2023` (variant implemented); `mantra_references("scrambled-sobol")`.
-#' - `sobol-indices`: `saltelli2010` (variant implemented); `mantra_references("sobol-indices")`.
+#' - `scrambled-sobol`: `sobol1967` (origin), `joe2008` (variant implemented), `owen2023` (variant implemented); `mantra_references("scrambled-sobol")`.
+#' - `sobol-indices`: `sobol2001` (advocacy), `saltelli2010` (variant implemented), `jansen1999` (variant implemented); `mantra_references("sobol-indices")`.
+#' - `morris-elementary-effects`: `morris1991` (origin), `campolongo2007` (variant implemented), `campolongo2011` (variant implemented); `mantra_references("morris-elementary-effects")`.
 #' - `gradient-activity`: `kucherenko2017` (variant implemented); `mantra_references("gradient-activity")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `profile-confidence-set`: `wilks1938` (variant implemented); `mantra_references("profile-confidence-set")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Sobol', I.M (1967). On the distribution of points in a cube and the approximate evaluation of integrals. USSR Computational Mathematics and Mathematical Physics 7(4):86-112. https://doi.org/10.1016/0041-5553(67)90144-9
+#'
 #' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
 #'
 #' Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
 #'
+#' Sobol′, I.M (2001). Global sensitivity indices for nonlinear mathematical models and their Monte Carlo estimates. Mathematics and Computers in Simulation 55(1-3):271-280. https://doi.org/10.1016/s0378-4754(00)00270-6
+#'
 #' Saltelli, Andrea; Annoni, Paola; Azzini, Ivano; Campolongo, Francesca; Ratto, Marco; Tarantola, Stefano (2010). Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index. Computer Physics Communications 181(2):259-270. https://doi.org/10.1016/j.cpc.2009.09.018
+#'
+#' Jansen, Michiel J.W. (1999). Analysis of variance designs for model output. Computer Physics Communications 117(1-2):35-43. https://doi.org/10.1016/s0010-4655(98)00154-4
+#'
+#' Morris, Max D. (1991). Factorial Sampling Plans for Preliminary Computational Experiments. Technometrics 33(2):161-174. https://doi.org/10.1080/00401706.1991.10484804
+#'
+#' Campolongo, Francesca; Cariboni, Jessica; Saltelli, Andrea (2007). An effective screening design for sensitivity analysis of large models. Environmental Modelling & Software 22(10):1509-1518. https://doi.org/10.1016/j.envsoft.2006.10.004
+#'
+#' Campolongo, Francesca; Saltelli, Andrea; Cariboni, Jessica (2011). From screening to quantitative sensitivity analysis. A unified approach. Computer Physics Communications 182(4):978-988. https://doi.org/10.1016/j.cpc.2010.12.039
 #'
 #' Kucherenko, Sergey; Iooss, Bertrand (2017). Derivative-Based Global Sensitivity Measures. Handbook of Uncertainty Quantification:1241-1263. Springer International Publishing. ISBN \['9783319123844', '9783319123851'\]. https://doi.org/10.1007/978-3-319-12385-1_36
 #'
+#' Wilks, S. S. (1938). The Large-Sample Distribution of the Likelihood Ratio for Testing Composite Hypotheses. The Annals of Mathematical Statistics 9(1):60-62. https://doi.org/10.1214/aoms/1177732360
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_explore <- function(
     model,
@@ -1398,9 +1570,13 @@ mantra_explore <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_explore_sensitivity <- function(
     model,
@@ -1466,19 +1642,48 @@ mantra_explore_sensitivity <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `marginal-integral`: `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
-#' - `agq-nodes`: `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
-#' - `expected-curvature`: `bauer2019` (advocacy); `mantra_references("expected-curvature")`.
-#' - `first-order-gaussian-continuous`: `bauer2019` (advocacy); `mantra_references("first-order-gaussian-continuous")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `marginal-integral`: `laplace1986` (origin), `tierney1986` (advocacy), `wolfinger1993` (advocacy), `pinheiro1995` (variant implemented), `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
+#' - `agq-nodes`: `liu1994` (variant implemented), `pinheiro1995` (variant implemented), `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
+#' - `expected-curvature`: `pinheiro1995` (variant implemented), `bauer2019` (advocacy); `mantra_references("expected-curvature")`.
+#' - `first-order-gaussian-continuous`: `sheiner1977` (pharmacometric introduction), `bauer2019` (advocacy); `mantra_references("first-order-gaussian-continuous")`.
+#' - `first-order-conditional-gaussian-continuous`: `lindstrom1990` (variant implemented), `wolfinger1997` (variant implemented); `mantra_references("first-order-conditional-gaussian-continuous")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `delay-method-of-steps`: `shampine2001` (variant implemented); `mantra_references("delay-method-of-steps")`.
+#' - `kalman-innovation`: `vanloan1978` (variant implemented), `overgaard2005` (pharmacometric introduction); `mantra_references("kalman-innovation")`.
 #' @references
+#' Laplace, Pierre Simon (1986). Memoir on the Probability of the Causes of Events. Statistical Science 1(3):364-378. https://doi.org/10.1214/ss/1177013621
+#'
+#' Tierney, Luke; Kadane, Joseph B. (1986). Accurate Approximations for Posterior Moments and Marginal Densities. Journal of the American Statistical Association 81(393):82-86. https://doi.org/10.1080/01621459.1986.10478240
+#'
+#' Wolfinger, Russ (1993). Laplace's approximation for nonlinear mixed models. Biometrika 80(4):791-795. https://doi.org/10.1093/biomet/80.4.791
+#'
+#' Pinheiro, José C.; Bates, Douglas M. (1995). Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model. Journal of Computational and Graphical Statistics 4(1):12-35. https://doi.org/10.1080/10618600.1995.10474663
+#'
 #' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+#'
+#' Liu, Qing; Pierce, Donald A. (1994). A note on Gauss—Hermite quadrature. Biometrika 81(3):624-629. https://doi.org/10.1093/biomet/81.3.624
 #'
 #' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
 #'
 #' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
 #'
+#' Sheiner, Lewis B.; Rosenberg, Barr; Marathe, Vinay V. (1977). Estimation of population characteristics of pharmacokinetic parameters from routine clinical data. Journal of Pharmacokinetics and Biopharmaceutics 5(5):445-479. https://doi.org/10.1007/BF01061728
+#'
+#' Lindstrom, Mary J.; Bates, Douglas M. (1990). Nonlinear Mixed Effects Models for Repeated Measures Data. Biometrics 46(3):673-687. https://doi.org/10.2307/2532087
+#'
+#' Wolfinger, Russell D.; Lin, Xihong (1997). Two Taylor-series approximation methods for nonlinear mixed models. Computational Statistics & Data Analysis 25(4):465-490. https://doi.org/10.1016/S0167-9473(97)00012-1
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Shampine, L. F.; Thompson, S. (2001). Solving DDEs in Matlab. Applied Numerical Mathematics 37(4):441-458. https://doi.org/10.1016/S0168-9274(00)00055-6
+#'
+#' Van Loan, C. (1978). Computing integrals involving the matrix exponential. IEEE Transactions on Automatic Control 23(3):395-404. https://doi.org/10.1109/TAC.1978.1101743
+#'
+#' Overgaard, Rune V.; Jonsson, Niclas; Tornøe, Christoffer W.; Madsen, Henrik (2005). Non-Linear Mixed-Effects Models with Stochastic Differential Equations: Implementation of an Estimation Algorithm. Journal of Pharmacokinetics and Pharmacodynamics 32(1):85-107. https://doi.org/10.1007/s10928-005-2104-x
 #' @export
 mantra_evaluate_population <- function(
     model,
@@ -1555,12 +1760,24 @@ mantra_evaluate_population <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `marginal-integral`: `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `marginal-integral`: `laplace1986` (origin), `tierney1986` (advocacy), `wolfinger1993` (advocacy), `pinheiro1995` (variant implemented), `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Laplace, Pierre Simon (1986). Memoir on the Probability of the Causes of Events. Statistical Science 1(3):364-378. https://doi.org/10.1214/ss/1177013621
+#'
+#' Tierney, Luke; Kadane, Joseph B. (1986). Accurate Approximations for Posterior Moments and Marginal Densities. Journal of the American Statistical Association 81(393):82-86. https://doi.org/10.1080/01621459.1986.10478240
+#'
+#' Wolfinger, Russ (1993). Laplace's approximation for nonlinear mixed models. Biometrika 80(4):791-795. https://doi.org/10.1093/biomet/80.4.791
+#'
+#' Pinheiro, José C.; Bates, Douglas M. (1995). Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model. Journal of Computational and Graphical Statistics 4(1):12-35. https://doi.org/10.1080/10618600.1995.10474663
+#'
 #' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_evaluate_point <- function(
     model,
@@ -1621,10 +1838,13 @@ mantra_evaluate_point <- function(
 #'
 #' - `classify`: `krzyzanski2026` (variant implemented), `bauer2019` (software precedent); `mantra_references("classify")`.
 #' - `npde`: `brendel2006` (origin), `comets2008` (variant implemented); `mantra_references("npde")`.
+#' - `cwres`: `hooker2007` (origin), `hooker2007` (variant implemented); `mantra_references("cwres")`.
 #' - `shrinkage`: `savic2009` (origin); `mantra_references("shrinkage")`.
+#' - `shash-check`: `jones2009` (origin); `mantra_references("shash-check")`.
 #' - `randomized-quantile-residuals`: `dunn1996` (origin); `mantra_references("randomized-quantile-residuals")`.
-#' - `decode`: `dunn1996` (variant implemented); `mantra_references("decode")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `decode`: `baum1970` (variant implemented), `viterbi1967` (origin), `rabiner1989` (advocacy), `dunn1996` (variant implemented); `mantra_references("decode")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-innovation`: `vanloan1978` (variant implemented), `overgaard2005` (pharmacometric introduction); `mantra_references("kalman-innovation")`.
 #' - `geometric-distance`: `pihajoki2017` (variant implemented); `mantra_references("geometric-distance")`.
 #' @references
 #' Krzyzanski, Wojciech (2026). Cohort population analysis of sparse data: Dexamethasone pharmacokinetics in mother and fetus based on blood sampling at birth. Journal of Pharmacokinetics and Pharmacodynamics 53(5):36. https://doi.org/10.1007/s10928-026-10048-5
@@ -1635,11 +1855,29 @@ mantra_evaluate_point <- function(
 #'
 #' Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
 #'
+#' Hooker, Andrew C.; Staatz, Christine E.; Karlsson, Mats O. (2007). Conditional Weighted Residuals (CWRES): A Model Diagnostic for the FOCE Method. Pharmaceutical Research 24(12):2187-2197. https://doi.org/10.1007/s11095-007-9361-x
+#'
 #' Savic, Radojka M.; Karlsson, Mats O. (2009). Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions. The AAPS Journal 11(3):558-569. https://doi.org/10.1208/s12248-009-9133-0
+#'
+#' Jones, M. C.; Pewsey, A. (2009). Sinh-arcsinh distributions. Biometrika 96(4):761-780. https://doi.org/10.1093/biomet/asp053
 #'
 #' Dunn, Peter K.; Smyth, Gordon K. (1996). Randomized Quantile Residuals. Journal of Computational and Graphical Statistics 5(3):236-244. https://doi.org/10.1080/10618600.1996.10474708
 #'
+#' Baum, Leonard E.; Petrie, Ted; Soules, George; Weiss, Norman (1970). A Maximization Technique Occurring in the Statistical Analysis of Probabilistic Functions of Markov Chains. The Annals of Mathematical Statistics 41(1):164-171. https://doi.org/10.1214/aoms/1177697196
+#'
+#' Viterbi, A. (1967). Error bounds for convolutional codes and an asymptotically optimum decoding algorithm. IEEE Transactions on Information Theory 13(2):260-269. https://doi.org/10.1109/tit.1967.1054010
+#'
+#' Rabiner, L.R. (1989). A tutorial on hidden Markov models and selected applications in speech recognition. Proceedings of the IEEE 77(2):257-286. https://doi.org/10.1109/5.18626
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Van Loan, C. (1978). Computing integrals involving the matrix exponential. IEEE Transactions on Automatic Control 23(3):395-404. https://doi.org/10.1109/TAC.1978.1101743
+#'
+#' Overgaard, Rune V.; Jonsson, Niclas; Tornøe, Christoffer W.; Madsen, Henrik (2005). Non-Linear Mixed-Effects Models with Stochastic Differential Equations: Implementation of an Estimation Algorithm. Journal of Pharmacokinetics and Pharmacodynamics 32(1):85-107. https://doi.org/10.1007/s10928-005-2104-x
 #'
 #' Pihajoki, Pauli (2017). A geometric approach to non-linear correlations with intrinsic scatter. Monthly Notices of the Royal Astronomical Society 472(3):3407-3424. https://doi.org/10.1093/mnras/stx2179
 #' @export
@@ -1718,11 +1956,15 @@ mantra_diagnostics <- function(
 #' that supports the credit.
 #'
 #' - `complete-data-louis`: `louis1982` (origin); `mantra_references("complete-data-louis")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Louis, Thomas A. (1982). Finding the observed information matrix when using the EM algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 44(2):226-233. https://doi.org/10.1111/j.2517-6161.1982.tb01203.x
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_information <- function(
     model,
@@ -1786,14 +2028,16 @@ mantra_information <- function(
 #' - `pcvpc`: `bergstrand2011` (origin), `bergstrand2011` (variant implemented), `karlsson2008` (advocacy); `mantra_references("pcvpc")`.
 #' - `reference-corrected-vpc`: `ibrahim2024` (origin), `ibrahim2025` (variant implemented); `mantra_references("reference-corrected-vpc")`.
 #' - `kernel-quantile`: `hyndman1996` (variant implemented), `rcoreteam_bandwidth` (software precedent); `mantra_references("kernel-quantile")`.
-#' - `binless-quantile-regression`: `quantreg` (software precedent), `jamsen2018` (pharmacometric introduction), `jamsen2018` (variant implemented), `tidyvpc` (software precedent); `mantra_references("binless-quantile-regression")`.
+#' - `binless-quantile-regression`: `koenker1994` (variant implemented), `quantreg` (software precedent), `jamsen2018` (pharmacometric introduction), `jamsen2018` (variant implemented), `tidyvpc` (software precedent); `mantra_references("binless-quantile-regression")`.
 #' - `categorical-vpc`: `tidyvpc` (software precedent); `mantra_references("categorical-vpc")`.
 #' - `kernel-proportion`: `rcoreteam_bandwidth` (software precedent); `mantra_references("kernel-proportion")`.
 #' - `penalized-multinomial-logit`: `eilers1996` (origin), `tidyvpc` (software precedent); `mantra_references("penalized-multinomial-logit")`.
-#' - `event-process-vpc`: `turnbull1976` (origin); `mantra_references("event-process-vpc")`.
+#' - `survival-vpc`: `kaplan1958` (variant implemented); `mantra_references("survival-vpc")`.
+#' - `event-process-vpc`: `turnbull1976` (origin), `lawless1995` (variant implemented), `aalen1978` (origin), `kaplan1958` (variant implemented); `mantra_references("event-process-vpc")`.
+#' - `cumulative-incidence`: `aalen1978` (variant implemented), `kaplan1958` (variant implemented); `mantra_references("cumulative-incidence")`.
 #' - `derived-metric-comparison`: `acharya2016` (software precedent); `mantra_references("derived-metric-comparison")`.
 #' - `sample-quantiles`: `hyndman1996` (origin), `hyndman1996` (variant implemented), `hyndman1996` (advocacy); `mantra_references("sample-quantiles")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' - `composite-score`: `ueckert2014` (pharmacometric introduction), `ueckert2014` (advocacy), `ueckert2018` (pharmacometric introduction); `mantra_references("composite-score")`.
 #' @references
 #' Holford, Nick (2005). The Visual Predictive Check – Superiority to Standard Diagnostic (Rorschach) Plots. PAGE 14 (2005) Abstr 738. https://www.page-meeting.org/?abstract=738
@@ -1810,6 +2054,8 @@ mantra_information <- function(
 #'
 #' R Core Team (n.d.). Bandwidth Selectors for Kernel Density Estimation (stats::bandwidth help page, R-devel). R: A Language and Environment for Statistical Computing. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bandwidth.html
 #'
+#' Koenker, Roger; Ng, Pin; Portnoy, Stephen (1994). Quantile smoothing splines. Biometrika 81(4):673-680. https://doi.org/10.1093/biomet/81.4.673
+#'
 #' Koenker, Roger (1999). quantreg: Quantile Regression. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.quantreg
 #'
 #' Jamsen, Kris M.; Patel, Kashyap; Nieforth, Keith; Kirkpatrick, Carl M. J. (2018). A Regression Approach to Visual Predictive Checks for Population Pharmacometric Models. CPT: Pharmacometrics & Systems Pharmacology 7(10):678-686. https://doi.org/10.1002/psp4.12319
@@ -1818,11 +2064,21 @@ mantra_information <- function(
 #'
 #' Eilers, Paul H. C.; Marx, Brian D. (1996). Flexible smoothing with B-splines and penalties. Statistical Science 11(2):89-121. https://doi.org/10.1214/ss/1038425655
 #'
+#' Kaplan, E. L.; Meier, Paul (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481. https://doi.org/10.1080/01621459.1958.10501452
+#'
 #' Turnbull, Bruce W. (1976). The Empirical Distribution Function with Arbitrarily Grouped, Censored and Truncated Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 38(3):290-295. https://doi.org/10.1111/j.2517-6161.1976.tb01597.x
+#'
+#' Lawless, J. F.; Nadeau, C. (1995). Some Simple Robust Methods for the Analysis of Recurrent Events. Technometrics 37(2):158-168. https://doi.org/10.1080/00401706.1995.10484300
+#'
+#' Aalen, Odd O.; Johansen, Søren (1978). An Empirical Transition Matrix for Non-homogeneous Markov Chains Based on Censored Observations. Scandinavian Journal of Statistics 5(3):141-150. https://www.jstor.org/stable/4615704
 #'
 #' Acharya, Chayan; Hooker, Andrew C.; Türkyılmaz, Gülbeyaz Yıldız; Jönsson, Siv; Karlsson, Mats O. (2016). A diagnostic tool for population models using non-compartmental analysis: The ncappc package for R. Computer Methods and Programs in Biomedicine 127:83-93. https://doi.org/10.1016/j.cmpb.2016.01.013
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #'
 #' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
 #'
@@ -1882,19 +2138,25 @@ mantra_vpc <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `nca-check`: `acharya2016` (software precedent), `pknca` (software precedent), `opnca` (software precedent); `mantra_references("nca-check")`.
+#' - `nca-check`: `acharya2016` (software precedent), `pknca` (software precedent), `denney2015` (software precedent), `opnca` (software precedent); `mantra_references("nca-check")`.
 #' - `sample-quantiles`: `hyndman1996` (origin), `hyndman1996` (variant implemented), `hyndman1996` (advocacy); `mantra_references("sample-quantiles")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Acharya, Chayan; Hooker, Andrew C.; Türkyılmaz, Gülbeyaz Yıldız; Jönsson, Siv; Karlsson, Mats O. (2016). A diagnostic tool for population models using non-compartmental analysis: The ncappc package for R. Computer Methods and Programs in Biomedicine 127:83-93. https://doi.org/10.1016/j.cmpb.2016.01.013
 #'
 #' Denney, Bill; Buckeridge, Clare; Rodriguez, Gerardo Jose (2015). PKNCA: Perform Pharmacokinetic Non-Compartmental Analysis. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.pknca
 #'
+#' Denney, William S.; Duvvuri, Sridhar; Buckeridge, Clare (2015). Simple, Automatic Noncompartmental Analysis: The PKNCA R Package. Journal of Pharmacokinetics and Pharmacodynamics (ACoP6 abstracts, supplement S1) 42(S1):S11-S107 (abstract T-51, p. S65). https://doi.org/10.1007/s10928-015-9432-2
+#'
 #' Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
 #'
 #' Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. The American Statistician 50(4):361-365. https://doi.org/10.1080/00031305.1996.10473566
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_nca_check <- function(
     model,
@@ -1948,12 +2210,22 @@ mantra_nca_check <- function(
 #' that supports the credit.
 #'
 #' - `randomized-quantile-residuals`: `dunn1996` (origin); `mantra_references("randomized-quantile-residuals")`.
-#' - `decode`: `dunn1996` (variant implemented); `mantra_references("decode")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `decode`: `baum1970` (variant implemented), `viterbi1967` (origin), `rabiner1989` (advocacy), `dunn1996` (variant implemented); `mantra_references("decode")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Dunn, Peter K.; Smyth, Gordon K. (1996). Randomized Quantile Residuals. Journal of Computational and Graphical Statistics 5(3):236-244. https://doi.org/10.1080/10618600.1996.10474708
 #'
+#' Baum, Leonard E.; Petrie, Ted; Soules, George; Weiss, Norman (1970). A Maximization Technique Occurring in the Statistical Analysis of Probabilistic Functions of Markov Chains. The Annals of Mathematical Statistics 41(1):164-171. https://doi.org/10.1214/aoms/1177697196
+#'
+#' Viterbi, A. (1967). Error bounds for convolutional codes and an asymptotically optimum decoding algorithm. IEEE Transactions on Information Theory 13(2):260-269. https://doi.org/10.1109/tit.1967.1054010
+#'
+#' Rabiner, L.R. (1989). A tutorial on hidden Markov models and selected applications in speech recognition. Proceedings of the IEEE 77(2):257-286. https://doi.org/10.1109/5.18626
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_decode <- function(
     model,
@@ -2002,10 +2274,14 @@ mantra_decode <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' - `composite-score`: `ueckert2014` (pharmacometric introduction), `ueckert2014` (advocacy), `ueckert2018` (pharmacometric introduction); `mantra_references("composite-score")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #'
 #' Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
 #'
@@ -2063,13 +2339,17 @@ mantra_score <- function(
 #' that supports the credit.
 #'
 #' - `classify`: `krzyzanski2026` (variant implemented), `bauer2019` (software precedent); `mantra_references("classify")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Krzyzanski, Wojciech (2026). Cohort population analysis of sparse data: Dexamethasone pharmacokinetics in mother and fetus based on blood sampling at birth. Journal of Pharmacokinetics and Pharmacodynamics 53(5):36. https://doi.org/10.1007/s10928-026-10048-5
 #'
 #' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_classify <- function(
     model,
@@ -2120,9 +2400,13 @@ mantra_classify <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_geometry <- function(
     model,
@@ -2175,12 +2459,22 @@ mantra_geometry <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `marginal-integral`: `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
-#' - `agq-nodes`: `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
-#' - `laplace-adequacy`: `shun1995` (origin); `mantra_references("laplace-adequacy")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `marginal-integral`: `laplace1986` (origin), `tierney1986` (advocacy), `wolfinger1993` (advocacy), `pinheiro1995` (variant implemented), `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
+#' - `agq-nodes`: `liu1994` (variant implemented), `pinheiro1995` (variant implemented), `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
+#' - `laplace-adequacy`: `shun1995` (origin), `tierney1989` (advocacy); `mantra_references("laplace-adequacy")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Laplace, Pierre Simon (1986). Memoir on the Probability of the Causes of Events. Statistical Science 1(3):364-378. https://doi.org/10.1214/ss/1177013621
+#'
+#' Tierney, Luke; Kadane, Joseph B. (1986). Accurate Approximations for Posterior Moments and Marginal Densities. Journal of the American Statistical Association 81(393):82-86. https://doi.org/10.1080/01621459.1986.10478240
+#'
+#' Wolfinger, Russ (1993). Laplace's approximation for nonlinear mixed models. Biometrika 80(4):791-795. https://doi.org/10.1093/biomet/80.4.791
+#'
+#' Pinheiro, José C.; Bates, Douglas M. (1995). Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model. Journal of Computational and Graphical Statistics 4(1):12-35. https://doi.org/10.1080/10618600.1995.10474663
+#'
 #' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+#'
+#' Liu, Qing; Pierce, Donald A. (1994). A note on Gauss—Hermite quadrature. Biometrika 81(3):624-629. https://doi.org/10.1093/biomet/81.3.624
 #'
 #' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
 #'
@@ -2188,7 +2482,13 @@ mantra_geometry <- function(
 #'
 #' Shun, Zhenming; McCullagh, Peter (1995). Laplace Approximation of High Dimensional Integrals. Journal of the Royal Statistical Society Series B: Statistical Methodology 57(4):749-760. https://doi.org/10.1111/j.2517-6161.1995.tb02060.x
 #'
+#' Tierney, Luke; Kass, Robert E.; Kadane, Joseph B. (1989). Fully Exponential Laplace Approximations to Expectations and Variances of Nonpositive Functions. Journal of the American Statistical Association 84(407):710-716. https://doi.org/10.1080/01621459.1989.10478824
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_laplace_adequacy <- function(
     model,
@@ -2246,12 +2546,18 @@ mantra_laplace_adequacy <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
-#' - `structural-identifiability`: `sedoglavic2002` (variant implemented); `mantra_references("structural-identifiability")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `structural-identifiability`: `sedoglavic2002` (variant implemented), `bellman1970` (origin); `mantra_references("structural-identifiability")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
 #'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
 #' Sedoglavic, Alexandre (2002). A Probabilistic Algorithm to Test Local Algebraic Observability in Polynomial Time. Journal of Symbolic Computation 33(5):735-755. https://doi.org/10.1006/jsco.2002.0532
+#'
+#' Bellman, R.; Åström, K.J. (1970). On structural identifiability. Mathematical Biosciences 7(3-4):329-339. https://doi.org/10.1016/0025-5564(70)90132-X
 #' @export
 mantra_structural_identifiability <- function(
     model,
@@ -2299,14 +2605,20 @@ mantra_structural_identifiability <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `scrambled-sobol`: `joe2008` (variant implemented), `owen2023` (variant implemented); `mantra_references("scrambled-sobol")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `scrambled-sobol`: `sobol1967` (origin), `joe2008` (variant implemented), `owen2023` (variant implemented); `mantra_references("scrambled-sobol")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Sobol', I.M (1967). On the distribution of points in a cube and the approximate evaluation of integrals. USSR Computational Mathematics and Mathematical Physics 7(4):86-112. https://doi.org/10.1016/0041-5553(67)90144-9
+#'
 #' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
 #'
 #' Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_identifiability <- function(
     model,
@@ -2381,12 +2693,14 @@ mantra_identifiability <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `causal-er`: `taubman2009` (variant implemented), `keil2014` (advocacy), `braniff2026` (variant implemented); `mantra_references("causal-er")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `causal-er`: `robins1986` (origin), `taubman2009` (variant implemented), `keil2014` (advocacy), `braniff2026` (variant implemented); `mantra_references("causal-er")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
-#' - `longitudinal-tmle`: `diaz2023` (variant implemented); `mantra_references("longitudinal-tmle")`.
-#' - `longitudinal-aipw`: `diaz2023` (variant implemented); `mantra_references("longitudinal-aipw")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
+#' - `longitudinal-tmle`: `vanderlaan2006` (origin), `vanderlaan2012` (variant implemented), `diaz2023` (variant implemented); `mantra_references("longitudinal-tmle")`.
+#' - `longitudinal-aipw`: `bang2005` (variant implemented), `diaz2023` (variant implemented); `mantra_references("longitudinal-aipw")`.
 #' - `competing-cause-specific`: `young2020` (origin); `mantra_references("competing-cause-specific")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
@@ -2394,6 +2708,8 @@ mantra_identifiability <- function(
 #' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
 #'
 #' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
+#'
+#' Robins, James (1986). A new approach to causal inference in mortality studies with a sustained exposure period—application to control of the healthy worker survivor effect. Mathematical Modelling 7(9-12):1393-1512. https://doi.org/10.1016/0270-0255(86)90088-6
 #'
 #' Taubman, Sarah L; Robins, James M; Mittleman, Murray A; Hernán, Miguel A (2009). Intervening on risk factors for coronary heart disease: an application of the parametric g-formula. International Journal of Epidemiology 38(6):1599-1611. https://doi.org/10.1093/ije/dyp192
 #'
@@ -2403,11 +2719,27 @@ mantra_identifiability <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
 #'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
 #'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
+#'
+#' van der Laan, Mark J.; Rubin, Daniel (2006). Targeted Maximum Likelihood Learning. The International Journal of Biostatistics 2(1):Article 11. https://doi.org/10.2202/1557-4679.1043
+#'
+#' van der Laan, Mark J.; Gruber, Susan (2012). Targeted Minimum Loss Based Estimation of Causal Effects of Multiple Time Point Interventions. The International Journal of Biostatistics 8(1):Article 9. https://doi.org/10.1515/1557-4679.1370
+#'
 #' Díaz, Iván; Williams, Nicholas; Hoffman, Katherine L.; Schenck, Edward J. (2023). Nonparametric Causal Effects Based on Longitudinal Modified Treatment Policies. Journal of the American Statistical Association 118(542):846-857. https://doi.org/10.1080/01621459.2021.1955691
+#'
+#' Bang, Heejung; Robins, James M. (2005). Doubly Robust Estimation in Missing Data and Causal Inference Models. Biometrics 61(4):962-972. https://doi.org/10.1111/j.1541-0420.2005.00377.x
 #'
 #' Young, Jessica G.; Stensrud, Mats J.; Tchetgen Tchetgen, Eric J.; Hernán, Miguel A. (2020). A causal framework for classical statistical estimands in failure-time settings with competing events. Statistics in Medicine 39(8):1199-1236. https://doi.org/10.1002/sim.8471
 #' @export
@@ -2512,9 +2844,11 @@ mantra_causal_er <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `mie-be`: `chen2024` (variant implemented), `schuirmann1987` (origin); `mantra_references("mie-be")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -2528,9 +2862,19 @@ mantra_causal_er <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_mie_be <- function(
     model,
@@ -2637,9 +2981,11 @@ mantra_mie_be <- function(
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `aic-model-averaging`: `nyberg2024` (variant implemented); `mantra_references("aic-model-averaging")`.
 #' - `bootstrap-model-selection`: `aoki2017` (variant implemented), `nyberg2024` (variant implemented); `mantra_references("bootstrap-model-selection")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -2653,9 +2999,19 @@ mantra_mie_be <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_average_models <- function(
     events,
@@ -2754,10 +3110,12 @@ mantra_average_models <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
-#' - `minimum-distance-curve`: `boggs1992` (variant implemented); `mantra_references("minimum-distance-curve")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
+#' - `minimum-distance-curve`: `boggs1992` (variant implemented), `tod2002` (pharmacometric introduction); `mantra_references("minimum-distance-curve")`.
 #' - `geometric-distance`: `pihajoki2017` (variant implemented); `mantra_references("geometric-distance")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
@@ -2768,11 +3126,23 @@ mantra_average_models <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
 #'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
 #'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
+#'
 #' Boggs, Paul T.; Byrd, Richard H.; Rogers, Janet E.; Schnabel, Robert B. (1992). User's Reference Guide for ODRPACK Version 2.01: Software for Weighted Orthogonal Distance Regression. National Institute of Standards and Technology report NISTIR 4834. https://docs.scipy.org/doc/external/odrpack_guide.pdf
+#'
+#' Tod, Michel; Aouimer, Azzedine; Petitjean, Olivier (2002). Estimation of pharmacokinetic parameters by orthogonal regression: comparison of four algorithms. Computer Methods and Programs in Biomedicine 67(1):13-26. https://doi.org/10.1016/S0169-2607(00)00148-6
 #'
 #' Pihajoki, Pauli (2017). A geometric approach to non-linear correlations with intrinsic scatter. Monthly Notices of the Royal Astronomical Society 472(3):3407-3424. https://doi.org/10.1093/mnras/stx2179
 #' @export
@@ -2875,9 +3245,11 @@ mantra_geometric_residuals <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -2887,9 +3259,19 @@ mantra_geometric_residuals <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_benchmark_fit <- function(
     model,
@@ -2978,10 +3360,13 @@ mantra_benchmark_fit <- function(
 #' that supports the credit.
 #'
 #' - `complete-data-louis`: `louis1982` (origin); `mantra_references("complete-data-louis")`.
-#' - `d-ofv`: `niebecker2013` (origin), `dosne2016b` (variant implemented), `dosne2016a` (variant implemented); `mantra_references("d-ofv")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `uncertainty`: `efron1978` (variant implemented); `mantra_references("uncertainty")`.
+#' - `d-ofv`: `niebecker2013` (origin), `dosne2016b` (variant implemented), `dosne2016a` (variant implemented), `dvoretzky1956` (origin), `massart1990` (variant implemented); `mantra_references("d-ofv")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Louis, Thomas A. (1982). Finding the observed information matrix when using the EM algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 44(2):226-233. https://doi.org/10.1111/j.2517-6161.1982.tb01203.x
+#'
+#' Efron, Bradley; Hinkley, David V. (1978). Assessing the accuracy of the maximum likelihood estimator: Observed versus expected Fisher information. Biometrika 65(3):457-483. https://doi.org/10.1093/biomet/65.3.457
 #'
 #' Niebecker, Ronald; Karlsson, Mats O. (2013). Are datasets for NLME models large enough for a bootstrap to provide reliable parameter uncertainty distributions? PAGE 22 (2013) Abstr 2899. https://www.page-meeting.org/?abstract=2899
 #'
@@ -2989,7 +3374,15 @@ mantra_benchmark_fit <- function(
 #'
 #' Dosne, Anne-Gaëlle; Bergstrand, Martin; Harling, Kajsa; Karlsson, Mats O. (2016). Improving the estimation of parameter uncertainty distributions in nonlinear mixed effects models using sampling importance resampling. Journal of Pharmacokinetics and Pharmacodynamics 43(6):583-596. https://doi.org/10.1007/s10928-016-9487-8
 #'
+#' Dvoretzky, A.; Kiefer, J.; Wolfowitz, J. (1956). Asymptotic Minimax Character of the Sample Distribution Function and of the Classical Multinomial Estimator. The Annals of Mathematical Statistics 27(3):642-669. https://doi.org/10.1214/aoms/1177728174
+#'
+#' Massart, P. (1990). The Tight Constant in the Dvoretzky-Kiefer-Wolfowitz Inequality. The Annals of Probability 18(3):1269-1283. https://doi.org/10.1214/aop/1176990746
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_uncertainty <- function(
     model,
@@ -3057,9 +3450,9 @@ mantra_uncertainty <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `d-ofv`: `niebecker2013` (origin), `dosne2016b` (variant implemented), `dosne2016a` (variant implemented); `mantra_references("d-ofv")`.
-#' - `sir`: `dosne2013` (pharmacometric introduction), `dosne2016a` (pharmacometric introduction), `dosne2017` (variant implemented), `psn2024` (software precedent); `mantra_references("sir")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `d-ofv`: `niebecker2013` (origin), `dosne2016b` (variant implemented), `dosne2016a` (variant implemented), `dvoretzky1956` (origin), `massart1990` (variant implemented); `mantra_references("d-ofv")`.
+#' - `sir`: `rubin1987` (variant implemented), `dosne2013` (pharmacometric introduction), `dosne2016a` (pharmacometric introduction), `dosne2017` (variant implemented), `psn2024` (software precedent); `mantra_references("sir")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Niebecker, Ronald; Karlsson, Mats O. (2013). Are datasets for NLME models large enough for a bootstrap to provide reliable parameter uncertainty distributions? PAGE 22 (2013) Abstr 2899. https://www.page-meeting.org/?abstract=2899
 #'
@@ -3067,13 +3460,23 @@ mantra_uncertainty <- function(
 #'
 #' Dosne, Anne-Gaëlle; Bergstrand, Martin; Harling, Kajsa; Karlsson, Mats O. (2016). Improving the estimation of parameter uncertainty distributions in nonlinear mixed effects models using sampling importance resampling. Journal of Pharmacokinetics and Pharmacodynamics 43(6):583-596. https://doi.org/10.1007/s10928-016-9487-8
 #'
+#' Dvoretzky, A.; Kiefer, J.; Wolfowitz, J. (1956). Asymptotic Minimax Character of the Sample Distribution Function and of the Classical Multinomial Estimator. The Annals of Mathematical Statistics 27(3):642-669. https://doi.org/10.1214/aoms/1177728174
+#'
+#' Massart, P. (1990). The Tight Constant in the Dvoretzky-Kiefer-Wolfowitz Inequality. The Annals of Probability 18(3):1269-1283. https://doi.org/10.1214/aop/1176990746
+#'
+#' Rubin, Donald B. (1987). The Calculation of Posterior Distributions by Data Augmentation: Comment: A Noniterative Sampling/Importance Resampling Alternative to the Data Augmentation Algorithm for Creating a Few Imputations When Fractions of Missing Information Are Modest: The SIR Algorithm. Journal of the American Statistical Association 82(398):543-546. https://doi.org/10.2307/2289460
+#'
 #' Dosne, Anne-Gaëlle; Bergstrand, Martin; Karlsson, Mats O. (2013). Application of Sampling Importance Resampling to estimate parameter uncertainty distributions. PAGE 22 (2013) Abstr 2907. https://www.page-meeting.org/?abstract=2907
 #'
 #' Dosne, Anne-Gaëlle; Bergstrand, Martin; Karlsson, Mats O. (2017). An automated sampling importance resampling procedure for estimating parameter uncertainty. Journal of Pharmacokinetics and Pharmacodynamics 44(6):509-520. https://doi.org/10.1007/s10928-017-9542-0
 #'
 #' PsN (Perl-speaks-NONMEM) (2024). SIR user guide, PsN 5.7.2 (revised 2024-06-19). PsN (Perl-speaks-NONMEM) documentation, Uppsala University Pharmacometrics. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/sir_userguide.pdf
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_sir <- function(
     model,
@@ -3222,19 +3625,20 @@ mantra_sir <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `marginal-integral`: `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
-#' - `agq-nodes`: `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
-#' - `expected-curvature`: `bauer2019` (advocacy); `mantra_references("expected-curvature")`.
-#' - `first-order-gaussian-continuous`: `bauer2019` (advocacy); `mantra_references("first-order-gaussian-continuous")`.
-#' - `iterative-two-stage`: `steimer1984` (pharmacometric introduction), `dempster1977` (origin), `bauer2019` (advocacy); `mantra_references("iterative-two-stage")`.
-#' - `saem`: `delyon1999` (origin), `kuhn2004` (variant implemented), `nlmixr2est_saem` (software precedent); `mantra_references("saem")`.
+#' - `marginal-integral`: `laplace1986` (origin), `tierney1986` (advocacy), `wolfinger1993` (advocacy), `pinheiro1995` (variant implemented), `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
+#' - `agq-nodes`: `liu1994` (variant implemented), `pinheiro1995` (variant implemented), `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
+#' - `expected-curvature`: `pinheiro1995` (variant implemented), `bauer2019` (advocacy); `mantra_references("expected-curvature")`.
+#' - `first-order-gaussian-continuous`: `sheiner1977` (pharmacometric introduction), `bauer2019` (advocacy); `mantra_references("first-order-gaussian-continuous")`.
+#' - `first-order-conditional-gaussian-continuous`: `lindstrom1990` (variant implemented), `wolfinger1997` (variant implemented); `mantra_references("first-order-conditional-gaussian-continuous")`.
+#' - `iterative-two-stage`: `steimer1984` (pharmacometric introduction), `dempster1977` (origin), `meng1993` (variant implemented), `liu1998` (variant implemented), `bauer2019` (advocacy); `mantra_references("iterative-two-stage")`.
+#' - `saem`: `delyon1999` (origin), `kuhn2004` (variant implemented), `kuhn2005` (pharmacometric introduction), `nlmixr2est_saem` (software precedent); `mantra_references("saem")`.
 #' - `importance-sampling`: `bauer2019` (software precedent); `mantra_references("importance-sampling")`.
-#' - `importance-em`: `caffo2005` (variant implemented), `bauer2019` (software precedent); `mantra_references("importance-em")`.
+#' - `importance-em`: `wei1990` (origin), `caffo2005` (variant implemented), `bauer2019` (software precedent); `mantra_references("importance-em")`.
 #' - `variational`: `kucukelbir2016` (variant implemented), `ong2017` (variant implemented), `lin2020` (advocacy), `kingma2014` (variant implemented), `baaz2026` (variant implemented), `goyal2026` (pharmacometric introduction); `mantra_references("variational")`.
-#' - `npag`: `lindsay1983` (origin), `yamada2021` (variant implemented), `neely2012` (software precedent), `pharmsol2026` (software precedent); `mantra_references("npag")`.
+#' - `npag`: `lindsay1983` (origin), `mallet1986` (variant implemented), `yamada2021` (variant implemented), `neely2012` (software precedent), `pharmsol2026` (software precedent); `mantra_references("npag")`.
 #' - `natural-gradient`: `amari1998` (origin); `mantra_references("natural-gradient")`.
 #' - `fisher`: `fisher1925` (origin); `mantra_references("fisher")`.
-#' - `bfgs`: `goldfarb1970` (origin), `shanno1970` (origin), `liu1989` (variant implemented); `mantra_references("bfgs")`.
+#' - `bfgs`: `broyden1970` (origin), `goldfarb1970` (origin), `shanno1970` (origin), `liu1989` (variant implemented); `mantra_references("bfgs")`.
 #' - `lbfgs`: `nocedal1980` (origin), `liu1989` (variant implemented); `mantra_references("lbfgs")`.
 #' - `rbfgs`: `gabay1982` (origin), `ringwirth2012` (variant implemented), `huang2015` (variant implemented); `mantra_references("rbfgs")`.
 #' - `rtr`: `absil2004` (origin), `absil2007` (variant implemented), `absil2008` (variant implemented), `steihaug1983` (origin); `mantra_references("rtr")`.
@@ -3247,34 +3651,62 @@ mantra_sir <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `coleman-li-trust-region`: `coleman1996` (origin), `frohlich2022` (software precedent), `fides2026` (software precedent); `mantra_references("coleman-li-trust-region")`.
+#' - `coleman-li-trust-region`: `coleman1996` (origin), `coleman1994` (variant implemented), `byrd1988` (variant implemented), `frohlich2022` (software precedent), `fides2026` (software precedent); `mantra_references("coleman-li-trust-region")`.
 #' - `armijo-line-search`: `armijo1966` (origin); `mantra_references("armijo-line-search")`.
 #' - `saddle-audit`: `bjugardnyberg2020` (pharmacometric introduction); `mantra_references("saddle-audit")`.
 #' - `nuts`: `hoffman2014` (origin), `hoffman2014` (variant implemented), `betancourt2017` (variant implemented), `betancourt2016` (variant implemented), `stan2026` (software precedent); `mantra_references("nuts")`.
 #' - `metropolis-gibbs`: `tierney1994` (advocacy), `roberts2009` (variant implemented), `bauer2019` (software precedent); `mantra_references("metropolis-gibbs")`.
 #' - `chain-diagnostics`: `vehtari2021` (variant implemented), `gelman1992` (origin), `geyer1992` (origin), `stanposterior2026` (software precedent); `mantra_references("chain-diagnostics")`.
 #' - `population-prior`: `gisleskog2002` (pharmacometric introduction), `nmhelpnwpri` (software precedent), `bauer2022` (software precedent), `johnston2024` (advocacy), `gelman2006` (advocacy); `mantra_references("population-prior")`.
-#' - `regularized-horseshoe`: `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
-#' - `bayesian-group-lasso`: `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `regularized-horseshoe`: `carvalho2010` (origin), `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
+#' - `bayesian-group-lasso`: `park2008` (variant implemented), `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `delay-method-of-steps`: `shampine2001` (variant implemented); `mantra_references("delay-method-of-steps")`.
+#' - `kalman-innovation`: `vanloan1978` (variant implemented), `overgaard2005` (pharmacometric introduction); `mantra_references("kalman-innovation")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
+#' Laplace, Pierre Simon (1986). Memoir on the Probability of the Causes of Events. Statistical Science 1(3):364-378. https://doi.org/10.1214/ss/1177013621
+#'
+#' Tierney, Luke; Kadane, Joseph B. (1986). Accurate Approximations for Posterior Moments and Marginal Densities. Journal of the American Statistical Association 81(393):82-86. https://doi.org/10.1080/01621459.1986.10478240
+#'
+#' Wolfinger, Russ (1993). Laplace's approximation for nonlinear mixed models. Biometrika 80(4):791-795. https://doi.org/10.1093/biomet/80.4.791
+#'
+#' Pinheiro, José C.; Bates, Douglas M. (1995). Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model. Journal of Computational and Graphical Statistics 4(1):12-35. https://doi.org/10.1080/10618600.1995.10474663
+#'
 #' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+#'
+#' Liu, Qing; Pierce, Donald A. (1994). A note on Gauss—Hermite quadrature. Biometrika 81(3):624-629. https://doi.org/10.1093/biomet/81.3.624
 #'
 #' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
 #'
 #' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
 #'
+#' Sheiner, Lewis B.; Rosenberg, Barr; Marathe, Vinay V. (1977). Estimation of population characteristics of pharmacokinetic parameters from routine clinical data. Journal of Pharmacokinetics and Biopharmaceutics 5(5):445-479. https://doi.org/10.1007/BF01061728
+#'
+#' Lindstrom, Mary J.; Bates, Douglas M. (1990). Nonlinear Mixed Effects Models for Repeated Measures Data. Biometrics 46(3):673-687. https://doi.org/10.2307/2532087
+#'
+#' Wolfinger, Russell D.; Lin, Xihong (1997). Two Taylor-series approximation methods for nonlinear mixed models. Computational Statistics & Data Analysis 25(4):465-490. https://doi.org/10.1016/S0167-9473(97)00012-1
+#'
 #' Steimer, Jean-Louis; Mallet, Alain; Golmard, Jean-Louis; Boisvieux, Jean-François (1984). Alternative Approaches to Estimation of Population Pharmacokinetic Parameters: Comparison with the Nonlinear Mixed-Effect Model. Drug Metabolism Reviews 15(1-2):265-292. https://doi.org/10.3109/03602538409015066
 #'
 #' Dempster, A. P.; Laird, N. M.; Rubin, D. B. (1977). Maximum Likelihood from Incomplete Data Via the EM Algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 39(1):1-22. https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+#'
+#' Meng, Xiao-Li; Rubin, Donald B. (1993). Maximum likelihood estimation via the ECM algorithm: A general framework. Biometrika 80(2):267-278. https://doi.org/10.1093/biomet/80.2.267
+#'
+#' Liu, C.; Rubin, D. B.; Wu, Y. N. (1998). Parameter expansion to accelerate EM: the PX-EM algorithm. Biometrika 85(4):755-770. https://doi.org/10.1093/biomet/85.4.755
 #'
 #' Delyon, Bernard; Lavielle, Marc; Moulines, Eric (1999). Convergence of a stochastic approximation version of the EM algorithm. The Annals of Statistics 27(1):94-128. https://doi.org/10.1214/aos/1018031103
 #'
 #' Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
 #'
+#' Kuhn, E.; Lavielle, M. (2005). Maximum likelihood estimation in nonlinear mixed effects models. Computational Statistics & Data Analysis 49(4):1020-1038. https://doi.org/10.1016/j.csda.2004.07.002
+#'
 #' nlmixr2est (R package) (n.d.). nlmixr2est 7.0.2: src/saem.cpp. GitHub: nlmixr2/nlmixr2est. https://github.com/nlmixr2/nlmixr2est
+#'
+#' Wei, Greg C. G.; Tanner, Martin A. (1990). A Monte Carlo implementation of the EM algorithm and the poor man's data augmentation algorithms. Journal of the American Statistical Association 85(411):699-704. https://doi.org/10.1080/01621459.1990.10474930
 #'
 #' Caffo, Brian S.; Jank, Wolfgang; Jones, Galin L. (2005). Ascent-based Monte Carlo expectation-maximization. Journal of the Royal Statistical Society Series B: Statistical Methodology 67(2):235-251. https://doi.org/10.1111/j.1467-9868.2005.00499.x
 #'
@@ -3292,6 +3724,8 @@ mantra_sir <- function(
 #'
 #' Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
 #'
+#' Mallet, A. (1986). A maximum likelihood estimation method for random coefficient regression models. Biometrika 73(3):645-656. https://doi.org/10.1093/biomet/73.3.645
+#'
 #' Yamada, Walter M.; Neely, Michael N.; Bartroff, Jay; Bayard, David S.; Burke, James V.; van Guilder, Mike; Jelliffe, Roger W.; Kryshchenko, Alona; Leary, Robert; Tatarinova, Tatiana; Schumitzky, Alan (2021). An algorithm for nonparametric estimation of a multivariate mixing distribution with applications to population pharmacokinetics. Pharmaceutics 13(1):42. https://doi.org/10.3390/pharmaceutics13010042
 #'
 #' Neely, Michael N.; van Guilder, Michael G.; Yamada, Walter M.; Schumitzky, Alan; Jelliffe, Roger W. (2012). Accurate detection of outliers and subpopulations with Pmetrics, a nonparametric and parametric pharmacometric modeling and simulation package for R. Therapeutic Drug Monitoring 34(4):467-476. https://doi.org/10.1097/ftd.0b013e31825c4ba6
@@ -3301,6 +3735,8 @@ mantra_sir <- function(
 #' Amari, Shun-ichi (1998). Natural Gradient Works Efficiently in Learning. Neural Computation 10(2):251-276. https://doi.org/10.1162/089976698300017746
 #'
 #' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Broyden, C. G. (1970). The Convergence of a Class of Double-rank Minimization Algorithms 1. General Considerations. Journal of the Institute of Mathematics and its Applications 6(1):76-90. https://doi.org/10.1093/imamat/6.1.76
 #'
 #' Goldfarb, Donald (1970). A family of variable-metric methods derived by variational means. Mathematics of Computation 24(109):23-26. https://doi.org/10.1090/S0025-5718-1970-0258249-6
 #'
@@ -3356,6 +3792,10 @@ mantra_sir <- function(
 #'
 #' Coleman, Thomas F.; Li, Yuying (1996). An Interior Trust Region Approach for Nonlinear Minimization Subject to Bounds. SIAM Journal on Optimization 6(2):418-445. https://doi.org/10.1137/0806023
 #'
+#' Coleman, Thomas F.; Li, Yuying (1994). On the convergence of interior-reflective Newton methods for nonlinear minimization subject to bounds. Mathematical Programming 67(1-3):189-224. https://doi.org/10.1007/BF01582221
+#'
+#' Byrd, Richard H.; Schnabel, Robert B.; Shultz, Gerald A. (1988). Approximate solution of the trust region problem by minimization over two-dimensional subspaces. Mathematical Programming 40(1-3):247-263. https://doi.org/10.1007/BF01580735
+#'
 #' Fröhlich, Fabian; Sorger, Peter K. (2022). Fides: Reliable trust-region optimization for parameter estimation of ordinary differential equation models. PLOS Computational Biology 18(7):e1010322. https://doi.org/10.1371/journal.pcbi.1010322
 #'
 #' The fides developers (2026). fides: python-based Trust Region Optimization toolbox, version 0.8.2. https://github.com/fides-dev/fides/tree/0.8.2
@@ -3392,17 +3832,37 @@ mantra_sir <- function(
 #'
 #' Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
 #'
+#' Carvalho, C. M.; Polson, N. G.; Scott, J. G. (2010). The horseshoe estimator for sparse signals. Biometrika 97(2):465-480. https://doi.org/10.1093/biomet/asq017
+#'
 #' Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
 #'
 #' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+#'
+#' Park, Trevor; Casella, George (2008). The Bayesian Lasso. Journal of the American Statistical Association 103(482):681-686. https://doi.org/10.1198/016214508000000337
 #'
 #' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Shampine, L. F.; Thompson, S. (2001). Solving DDEs in Matlab. Applied Numerical Mathematics 37(4):441-458. https://doi.org/10.1016/S0168-9274(00)00055-6
+#'
+#' Van Loan, C. (1978). Computing integrals involving the matrix exponential. IEEE Transactions on Automatic Control 23(3):395-404. https://doi.org/10.1109/TAC.1978.1101743
+#'
+#' Overgaard, Rune V.; Jonsson, Niclas; Tornøe, Christoffer W.; Madsen, Henrik (2005). Non-Linear Mixed-Effects Models with Stochastic Differential Equations: Implementation of an Estimation Algorithm. Journal of Pharmacokinetics and Pharmacodynamics 32(1):85-107. https://doi.org/10.1007/s10928-005-2104-x
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_fit <- function(
     model,
@@ -3645,19 +4105,20 @@ mantra_fit <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `marginal-integral`: `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
-#' - `agq-nodes`: `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
-#' - `expected-curvature`: `bauer2019` (advocacy); `mantra_references("expected-curvature")`.
-#' - `first-order-gaussian-continuous`: `bauer2019` (advocacy); `mantra_references("first-order-gaussian-continuous")`.
-#' - `iterative-two-stage`: `steimer1984` (pharmacometric introduction), `dempster1977` (origin), `bauer2019` (advocacy); `mantra_references("iterative-two-stage")`.
-#' - `saem`: `delyon1999` (origin), `kuhn2004` (variant implemented), `nlmixr2est_saem` (software precedent); `mantra_references("saem")`.
+#' - `marginal-integral`: `laplace1986` (origin), `tierney1986` (advocacy), `wolfinger1993` (advocacy), `pinheiro1995` (variant implemented), `bauer2019` (advocacy); `mantra_references("marginal-integral")`.
+#' - `agq-nodes`: `liu1994` (variant implemented), `pinheiro1995` (variant implemented), `golub1969` (variant implemented), `ferx2026` (software precedent); `mantra_references("agq-nodes")`.
+#' - `expected-curvature`: `pinheiro1995` (variant implemented), `bauer2019` (advocacy); `mantra_references("expected-curvature")`.
+#' - `first-order-gaussian-continuous`: `sheiner1977` (pharmacometric introduction), `bauer2019` (advocacy); `mantra_references("first-order-gaussian-continuous")`.
+#' - `first-order-conditional-gaussian-continuous`: `lindstrom1990` (variant implemented), `wolfinger1997` (variant implemented); `mantra_references("first-order-conditional-gaussian-continuous")`.
+#' - `iterative-two-stage`: `steimer1984` (pharmacometric introduction), `dempster1977` (origin), `meng1993` (variant implemented), `liu1998` (variant implemented), `bauer2019` (advocacy); `mantra_references("iterative-two-stage")`.
+#' - `saem`: `delyon1999` (origin), `kuhn2004` (variant implemented), `kuhn2005` (pharmacometric introduction), `nlmixr2est_saem` (software precedent); `mantra_references("saem")`.
 #' - `importance-sampling`: `bauer2019` (software precedent); `mantra_references("importance-sampling")`.
-#' - `importance-em`: `caffo2005` (variant implemented), `bauer2019` (software precedent); `mantra_references("importance-em")`.
+#' - `importance-em`: `wei1990` (origin), `caffo2005` (variant implemented), `bauer2019` (software precedent); `mantra_references("importance-em")`.
 #' - `variational`: `kucukelbir2016` (variant implemented), `ong2017` (variant implemented), `lin2020` (advocacy), `kingma2014` (variant implemented), `baaz2026` (variant implemented), `goyal2026` (pharmacometric introduction); `mantra_references("variational")`.
-#' - `npag`: `lindsay1983` (origin), `yamada2021` (variant implemented), `neely2012` (software precedent), `pharmsol2026` (software precedent); `mantra_references("npag")`.
+#' - `npag`: `lindsay1983` (origin), `mallet1986` (variant implemented), `yamada2021` (variant implemented), `neely2012` (software precedent), `pharmsol2026` (software precedent); `mantra_references("npag")`.
 #' - `natural-gradient`: `amari1998` (origin); `mantra_references("natural-gradient")`.
 #' - `fisher`: `fisher1925` (origin); `mantra_references("fisher")`.
-#' - `bfgs`: `goldfarb1970` (origin), `shanno1970` (origin), `liu1989` (variant implemented); `mantra_references("bfgs")`.
+#' - `bfgs`: `broyden1970` (origin), `goldfarb1970` (origin), `shanno1970` (origin), `liu1989` (variant implemented); `mantra_references("bfgs")`.
 #' - `lbfgs`: `nocedal1980` (origin), `liu1989` (variant implemented); `mantra_references("lbfgs")`.
 #' - `rbfgs`: `gabay1982` (origin), `ringwirth2012` (variant implemented), `huang2015` (variant implemented); `mantra_references("rbfgs")`.
 #' - `rtr`: `absil2004` (origin), `absil2007` (variant implemented), `absil2008` (variant implemented), `steihaug1983` (origin); `mantra_references("rtr")`.
@@ -3665,30 +4126,56 @@ mantra_fit <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `coleman-li-trust-region`: `coleman1996` (origin), `frohlich2022` (software precedent), `fides2026` (software precedent); `mantra_references("coleman-li-trust-region")`.
+#' - `coleman-li-trust-region`: `coleman1996` (origin), `coleman1994` (variant implemented), `byrd1988` (variant implemented), `frohlich2022` (software precedent), `fides2026` (software precedent); `mantra_references("coleman-li-trust-region")`.
 #' - `armijo-line-search`: `armijo1966` (origin); `mantra_references("armijo-line-search")`.
 #' - `saddle-audit`: `bjugardnyberg2020` (pharmacometric introduction); `mantra_references("saddle-audit")`.
 #' - `nuts`: `hoffman2014` (origin), `hoffman2014` (variant implemented), `betancourt2017` (variant implemented), `betancourt2016` (variant implemented), `stan2026` (software precedent); `mantra_references("nuts")`.
 #' - `metropolis-gibbs`: `tierney1994` (advocacy), `roberts2009` (variant implemented), `bauer2019` (software precedent); `mantra_references("metropolis-gibbs")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
+#' Laplace, Pierre Simon (1986). Memoir on the Probability of the Causes of Events. Statistical Science 1(3):364-378. https://doi.org/10.1214/ss/1177013621
+#'
+#' Tierney, Luke; Kadane, Joseph B. (1986). Accurate Approximations for Posterior Moments and Marginal Densities. Journal of the American Statistical Association 81(393):82-86. https://doi.org/10.1080/01621459.1986.10478240
+#'
+#' Wolfinger, Russ (1993). Laplace's approximation for nonlinear mixed models. Biometrika 80(4):791-795. https://doi.org/10.1093/biomet/80.4.791
+#'
+#' Pinheiro, José C.; Bates, Douglas M. (1995). Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model. Journal of Computational and Graphical Statistics 4(1):12-35. https://doi.org/10.1080/10618600.1995.10474663
+#'
 #' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+#'
+#' Liu, Qing; Pierce, Donald A. (1994). A note on Gauss—Hermite quadrature. Biometrika 81(3):624-629. https://doi.org/10.1093/biomet/81.3.624
 #'
 #' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
 #'
 #' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
 #'
+#' Sheiner, Lewis B.; Rosenberg, Barr; Marathe, Vinay V. (1977). Estimation of population characteristics of pharmacokinetic parameters from routine clinical data. Journal of Pharmacokinetics and Biopharmaceutics 5(5):445-479. https://doi.org/10.1007/BF01061728
+#'
+#' Lindstrom, Mary J.; Bates, Douglas M. (1990). Nonlinear Mixed Effects Models for Repeated Measures Data. Biometrics 46(3):673-687. https://doi.org/10.2307/2532087
+#'
+#' Wolfinger, Russell D.; Lin, Xihong (1997). Two Taylor-series approximation methods for nonlinear mixed models. Computational Statistics & Data Analysis 25(4):465-490. https://doi.org/10.1016/S0167-9473(97)00012-1
+#'
 #' Steimer, Jean-Louis; Mallet, Alain; Golmard, Jean-Louis; Boisvieux, Jean-François (1984). Alternative Approaches to Estimation of Population Pharmacokinetic Parameters: Comparison with the Nonlinear Mixed-Effect Model. Drug Metabolism Reviews 15(1-2):265-292. https://doi.org/10.3109/03602538409015066
 #'
 #' Dempster, A. P.; Laird, N. M.; Rubin, D. B. (1977). Maximum Likelihood from Incomplete Data Via the EM Algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 39(1):1-22. https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+#'
+#' Meng, Xiao-Li; Rubin, Donald B. (1993). Maximum likelihood estimation via the ECM algorithm: A general framework. Biometrika 80(2):267-278. https://doi.org/10.1093/biomet/80.2.267
+#'
+#' Liu, C.; Rubin, D. B.; Wu, Y. N. (1998). Parameter expansion to accelerate EM: the PX-EM algorithm. Biometrika 85(4):755-770. https://doi.org/10.1093/biomet/85.4.755
 #'
 #' Delyon, Bernard; Lavielle, Marc; Moulines, Eric (1999). Convergence of a stochastic approximation version of the EM algorithm. The Annals of Statistics 27(1):94-128. https://doi.org/10.1214/aos/1018031103
 #'
 #' Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
 #'
+#' Kuhn, E.; Lavielle, M. (2005). Maximum likelihood estimation in nonlinear mixed effects models. Computational Statistics & Data Analysis 49(4):1020-1038. https://doi.org/10.1016/j.csda.2004.07.002
+#'
 #' nlmixr2est (R package) (n.d.). nlmixr2est 7.0.2: src/saem.cpp. GitHub: nlmixr2/nlmixr2est. https://github.com/nlmixr2/nlmixr2est
+#'
+#' Wei, Greg C. G.; Tanner, Martin A. (1990). A Monte Carlo implementation of the EM algorithm and the poor man's data augmentation algorithms. Journal of the American Statistical Association 85(411):699-704. https://doi.org/10.1080/01621459.1990.10474930
 #'
 #' Caffo, Brian S.; Jank, Wolfgang; Jones, Galin L. (2005). Ascent-based Monte Carlo expectation-maximization. Journal of the Royal Statistical Society Series B: Statistical Methodology 67(2):235-251. https://doi.org/10.1111/j.1467-9868.2005.00499.x
 #'
@@ -3706,6 +4193,8 @@ mantra_fit <- function(
 #'
 #' Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
 #'
+#' Mallet, A. (1986). A maximum likelihood estimation method for random coefficient regression models. Biometrika 73(3):645-656. https://doi.org/10.1093/biomet/73.3.645
+#'
 #' Yamada, Walter M.; Neely, Michael N.; Bartroff, Jay; Bayard, David S.; Burke, James V.; van Guilder, Mike; Jelliffe, Roger W.; Kryshchenko, Alona; Leary, Robert; Tatarinova, Tatiana; Schumitzky, Alan (2021). An algorithm for nonparametric estimation of a multivariate mixing distribution with applications to population pharmacokinetics. Pharmaceutics 13(1):42. https://doi.org/10.3390/pharmaceutics13010042
 #'
 #' Neely, Michael N.; van Guilder, Michael G.; Yamada, Walter M.; Schumitzky, Alan; Jelliffe, Roger W. (2012). Accurate detection of outliers and subpopulations with Pmetrics, a nonparametric and parametric pharmacometric modeling and simulation package for R. Therapeutic Drug Monitoring 34(4):467-476. https://doi.org/10.1097/ftd.0b013e31825c4ba6
@@ -3715,6 +4204,8 @@ mantra_fit <- function(
 #' Amari, Shun-ichi (1998). Natural Gradient Works Efficiently in Learning. Neural Computation 10(2):251-276. https://doi.org/10.1162/089976698300017746
 #'
 #' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+#'
+#' Broyden, C. G. (1970). The Convergence of a Class of Double-rank Minimization Algorithms 1. General Considerations. Journal of the Institute of Mathematics and its Applications 6(1):76-90. https://doi.org/10.1093/imamat/6.1.76
 #'
 #' Goldfarb, Donald (1970). A family of variable-metric methods derived by variational means. Mathematics of Computation 24(109):23-26. https://doi.org/10.1090/S0025-5718-1970-0258249-6
 #'
@@ -3742,6 +4233,10 @@ mantra_fit <- function(
 #'
 #' Coleman, Thomas F.; Li, Yuying (1996). An Interior Trust Region Approach for Nonlinear Minimization Subject to Bounds. SIAM Journal on Optimization 6(2):418-445. https://doi.org/10.1137/0806023
 #'
+#' Coleman, Thomas F.; Li, Yuying (1994). On the convergence of interior-reflective Newton methods for nonlinear minimization subject to bounds. Mathematical Programming 67(1-3):189-224. https://doi.org/10.1007/BF01582221
+#'
+#' Byrd, Richard H.; Schnabel, Robert B.; Shultz, Gerald A. (1988). Approximate solution of the trust region problem by minimization over two-dimensional subspaces. Mathematical Programming 40(1-3):247-263. https://doi.org/10.1007/BF01580735
+#'
 #' Fröhlich, Fabian; Sorger, Peter K. (2022). Fides: Reliable trust-region optimization for parameter estimation of ordinary differential equation models. PLOS Computational Biology 18(7):e1010322. https://doi.org/10.1371/journal.pcbi.1010322
 #'
 #' The fides developers (2026). fides: python-based Trust Region Optimization toolbox, version 0.8.2. https://github.com/fides-dev/fides/tree/0.8.2
@@ -3762,9 +4257,19 @@ mantra_fit <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_fit_pipeline <- function(
     model,
@@ -3888,9 +4393,11 @@ mantra_fit_pipeline <- function(
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `armijo-line-search`: `armijo1966` (origin); `mantra_references("armijo-line-search")`.
 #' - `saddle-audit`: `bjugardnyberg2020` (pharmacometric introduction); `mantra_references("saddle-audit")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -3902,9 +4409,19 @@ mantra_fit_pipeline <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_screen_models <- function(
     model,
@@ -4016,10 +4533,13 @@ mantra_screen_models <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `first-order-fisher-rao`: `stromberg2016` (variant implemented), `hooker2014` (software precedent), `leroux2022` (software precedent); `mantra_references("first-order-fisher-rao")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `first-order-fisher-rao`: `mentre1997` (pharmacometric introduction), `retout2001` (variant implemented), `stromberg2016` (variant implemented), `hooker2014` (software precedent), `leroux2022` (software precedent), `foracchia2004` (software precedent), `nyberg2012` (software precedent); `mantra_references("first-order-fisher-rao")`.
+#' - `weighted-chi-square`: `kent1982` (origin), `ruben1962` (variant implemented), `farebrother1984` (variant implemented); `mantra_references("weighted-chi-square")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -4027,17 +4547,41 @@ mantra_screen_models <- function(
 #'
 #' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
 #'
+#' Mentré, France; Mallet, Alain; Baccar, Doha (1997). Optimal design in random-effects regression models. Biometrika 84(2):429-442. https://doi.org/10.1093/biomet/84.2.429
+#'
+#' Retout, Sylvie; Duffull, Stephen; Mentré, France (2001). Development and implementation of the population Fisher information matrix for the evaluation of population pharmacokinetic designs. Computer Methods and Programs in Biomedicine 65(2):141-151. https://doi.org/10.1016/s0169-2607(00)00117-6
+#'
 #' Strömberg, Eric A.; Nyberg, Joakim; Hooker, Andrew C. (2016). The effect of Fisher information matrix approximation methods in population optimal design calculations. Journal of Pharmacokinetics and Pharmacodynamics 43(6):609-619. https://doi.org/10.1007/s10928-016-9499-4
 #'
 #' Hooker, Andrew C.; Foracchia, Marco; Ueckert, Sebastian; Nyberg, Joakim (2014). PopED: Population (and Individual) Optimal Experimental Design. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.poped
 #'
 #' Leroux, Romain (2022). PFIM: Population Fisher Information Matrix. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.pfim
 #'
+#' Foracchia, Marco; Hooker, Andrew; Vicini, Paolo; Ruggeri, Alfredo (2004). poped, a software for optimal experiment design in population kinetics. Computer Methods and Programs in Biomedicine 74(1):29-46. https://doi.org/10.1016/s0169-2607(03)00073-7
+#'
+#' Nyberg, Joakim; Ueckert, Sebastian; Strömberg, Eric A.; Hennig, Stefanie; Karlsson, Mats O.; Hooker, Andrew C. (2012). PopED: An extended, parallelized, nonlinear mixed effects models optimal design tool. Computer Methods and Programs in Biomedicine 108(2):789-805. https://doi.org/10.1016/j.cmpb.2012.05.005
+#'
+#' Kent, John T. (1982). Robust properties of likelihood ratio tests. Biometrika 69(1):19-27. https://doi.org/10.1093/biomet/69.1.19
+#'
+#' Ruben, Harold (1962). Probability Content of Regions Under Spherical Normal Distributions, IV: The Distribution of Homogeneous and Non-Homogeneous Quadratic Functions of Normal Variables. The Annals of Mathematical Statistics 33(2):542-570. https://doi.org/10.1214/aoms/1177704580
+#'
+#' Farebrother, R. W. (1984). Algorithm AS 204: The Distribution of a Positive Linear Combination of χ 2 Random Variables. Applied Statistics 33(3):332-339. https://doi.org/10.2307/2347721
+#'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
+#'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
 #'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_screen_covariates <- function(
     model,
@@ -4148,9 +4692,11 @@ mantra_screen_covariates <- function(
 #' - `cossac`: `ayral2021` (origin), `monolix2024` (software precedent); `mantra_references("cossac")`.
 #' - `samba`: `prague2022` (origin); `mantra_references("samba")`.
 #' - `covsamba`: `monolix2024` (software precedent), `prague2022` (origin); `mantra_references("covsamba")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -4166,9 +4712,19 @@ mantra_screen_covariates <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_search_covariates <- function(
     model,
@@ -4248,9 +4804,13 @@ mantra_search_covariates <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_verify_bundle <- function(
     bundle_dir,
@@ -4291,9 +4851,13 @@ mantra_verify_bundle <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_objective_decomposition <- function(
     input,
@@ -4364,9 +4928,11 @@ mantra_objective_decomposition <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `held-out-density`: `pourzanjani2026` (variant implemented), `vehtari2024` (variant implemented); `mantra_references("held-out-density")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -4380,9 +4946,19 @@ mantra_objective_decomposition <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_held_out_density <- function(
     model,
@@ -4456,9 +5032,13 @@ mantra_held_out_density <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_optimizers <- function(
     solver = NULL,
@@ -4489,9 +5069,13 @@ mantra_optimizers <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_commands <- function(
     solver = NULL,
@@ -4521,8 +5105,10 @@ mantra_commands <- function(
 #' @return The printed text, of class `mantra_references` and `mantra_text`. With `format = "json"`, where the command has it, a `mantra_result` of class `mantra_references`.
 #' @seealso `mantra_cli_help("references")` prints the command line help.
 #' @section Keys:
-#' The keys of the works under References: `absil2004`, `absil2007`, `absil2008`, `acharya2016`, `allen2016`, `amari1998`, `aoki2017`, `armijo1966`, `auger2005`, `ayral2021`, `baaz2026`, `bauer2019`, `bauer2022`, `bayard2004`, `beal2001`, `beaumont2009`, `bergstrand2011`, `betancourt2016`, `betancourt2017`, `bjugardnyberg2020`, `boggs1992`, `braniff2026`, `brendel2006`, `brunton2016`, `caffo2005`, `chen2024`, `coleman1996`, `comets2008`, `delyon1999`, `demmel1999`, `dempster1977`, `diaz2023`, `dosne2013`, `dosne2016a`, `dosne2016b`, `dosne2017`, `dunn1996`, `durrleman1989`, `egea2010`, `eilers1996`, `ferx2026`, `fides2026`, `fisher1925`, `frohlich2022`, `gabay1982`, `gastonguay2011`, `gelman1992`, `gelman1996`, `gelman2006`, `geyer1992`, `gisleskog2002`, `glorot2010`, `goldfarb1970`, `golub1969`, `goyal2026`, `haem2017`, `hainmueller2012`, `hansen2001`, `hansen2011`, `hansen2016`, `hardy2006`, `higham2005`, `hmiscrcs`, `hoffman2014`, `holford2005`, `hooker2014`, `huang2015`, `hyndman1996`, `ibrahim2024`, `ibrahim2025`, `jamsen2018`, `joe2008`, `johnston2024`, `jonsson1998`, `karlsson2008`, `karlsson2012`, `keil2014`, `kingma2014`, `krzyzanski2026`, `kucherenko2017`, `kucukelbir2016`, `kuhn2004`, `kyung2010`, `lacroix2012`, `lee2014`, `lee2026`, `leroux2022`, `lin2020`, `lindsay1983`, `liu1989`, `louis1982`, `macdonald2008`, `mehta2026`, `monolix2024`, `neely2012`, `niebecker2013`, `nlmixr2est_saem`, `nmhelpnwpri`, `nocedal1980`, `nyberg2024`, `ong2017`, `opnca`, `owen2023`, `penas2017`, `pharmsol2026`, `pihajoki2017`, `piironen2017`, `piironen2020`, `pillai2017`, `pknca`, `pourzanjani2026`, `prague2022`, `psn2024`, `psnlasso`, `psnscm2020`, `psnscmplus2020`, `pyscat`, `quantreg`, `rasmussen2005`, `raue2013`, `ravva2014`, `rcoreteam_bandwidth`, `ribbing2007`, `richardson1911`, `ringwirth2012`, `roberts2009`, `rockafellar2000`, `saltelli2010`, `savic2007`, `savic2009`, `schuirmann1987`, `schwarz1978`, `sedoglavic2002`, `shanno1970`, `shun1995`, `stan2026`, `stanposterior2026`, `steihaug1983`, `steimer1984`, `stromberg2016`, `svensson2022`, `tandar2026`, `taubman2009`, `tibshirani1996`, `tidyvpc`, `tierney1994`, `transtrum2014`, `transtrum2016`, `turnbull1976`, `ueckert2014`, `ueckert2016`, `ueckert2018`, `vandebeek2026`, `vehtari2021`, `vehtari2024`, `vong2012`, `vuong1989`, `yamada2021`, `yang2008`, `yngman2022`, `young2020`, `yuan2006`, `zhang2003a`, `zhang2003b`.
+#' The keys of the works under References: `aalen1978`, `absil2004`, `absil2007`, `absil2008`, `acharya2016`, `akaike1974`, `allen2016`, `amari1998`, `aoki2017`, `armijo1966`, `auger2005`, `ayral2021`, `baaz2026`, `bang2005`, `bauer2019`, `bauer2022`, `baum1970`, `bayard2004`, `beal2001`, `beaumont2009`, `bellman1970`, `bergstrand2011`, `betancourt2016`, `betancourt2017`, `bjugardnyberg2020`, `blom1988`, `boggs1992`, `box1964`, `braniff2026`, `brendel2006`, `broyden1970`, `brunton2016`, `byrd1988`, `caffo2005`, `campolongo2007`, `campolongo2011`, `cao2003`, `carvalho2010`, `cavanaugh1996`, `chaloner1995`, `chen2024`, `clopper1934`, `coleman1994`, `coleman1996`, `comets2008`, `constantine1996`, `davis2004colamd`, `delyon1999`, `demmel1999`, `dempster1977`, `denney2015`, `diaz2023`, `dosne2013`, `dosne2016a`, `dosne2016b`, `dosne2017`, `dunn1996`, `durrleman1989`, `dvoretzky1956`, `efron1978`, `egea2010`, `eilers1996`, `farebrother1984`, `ferx2026`, `fides2026`, `fisher1925`, `foracchia2004`, `frohlich2022`, `gabay1982`, `gaines1997`, `gastonguay2011`, `gelman1992`, `gelman1996`, `gelman2006`, `geyer1992`, `gilbert1988`, `gisleskog2002`, `glorot2010`, `goldfarb1970`, `golub1969`, `goutis1998`, `goyal2026`, `haem2017`, `hainmueller2012`, `hansen2001`, `hansen2011`, `hansen2016`, `hardy2006`, `hestenes1969`, `higham2001`, `higham2005`, `hmiscrcs`, `hoffman2014`, `holford2005`, `hooker2007`, `hooker2014`, `huang2015`, `hyndman1996`, `ibrahim2024`, `ibrahim2025`, `jamsen2018`, `jansen1999`, `joe2008`, `johnston2024`, `jones2009`, `jonsson1998`, `kaplan1958`, `karlsson2008`, `karlsson2012`, `keil2014`, `kent1982`, `kingma2014`, `klinke2008`, `koenker1994`, `krzyzanski2026`, `kucherenko2017`, `kucukelbir2016`, `kuhn1955`, `kuhn2004`, `kuhn2005`, `kyung2010`, `lacroix2012`, `laplace1986`, `lawless1995`, `lee2014`, `lee2026`, `leroux2022`, `lin2020`, `lindsay1983`, `lindstrom1990`, `liu1989`, `liu1994`, `liu1998`, `louis1982`, `macdonald2008`, `mallet1986`, `massart1990`, `mehta2026`, `meng1993`, `mentre1997`, `moler2003`, `monolix2024`, `morris1991`, `neely2012`, `niebecker2013`, `nlmixr2est_saem`, `nmhelpnwpri`, `nocedal1980`, `nyberg2012`, `nyberg2024`, `ong2017`, `opnca`, `overgaard2005`, `owen2023`, `pang1977`, `pantelides1988`, `park2008`, `penas2017`, `pharmsol2026`, `pihajoki2017`, `piironen2017`, `piironen2020`, `pillai2017`, `pinheiro1995`, `pknca`, `poulin2002`, `pourzanjani2026`, `prague2022`, `psn2024`, `psnlasso`, `psnscm2020`, `psnscmplus2020`, `pukelsheim1992`, `pyscat`, `quantreg`, `rabiner1989`, `rasmussen2005`, `raue2013`, `ravva2014`, `rcoreteam_bandwidth`, `retout2001`, `ribbing2007`, `richardson1911`, `ringwirth2012`, `roberts2009`, `robins1986`, `rockafellar2000`, `rodgers2005`, `rodgers2006`, `royston1994`, `ruben1962`, `rubin1984`, `rubin1987`, `saltelli2010`, `savic2007`, `savic2009`, `schuirmann1987`, `schwarz1978`, `sedoglavic2002`, `shampine2001`, `shanno1970`, `sheiner1977`, `shun1995`, `sobol1967`, `sobol2001`, `stan2026`, `stanposterior2026`, `steihaug1983`, `steimer1984`, `stromberg2016`, `svensson2022`, `tandar2026`, `taubman2009`, `tibshirani1996`, `tidyvpc`, `tierney1986`, `tierney1989`, `tierney1994`, `tod2002`, `transtrum2014`, `transtrum2016`, `turnbull1976`, `ueckert2014`, `ueckert2016`, `ueckert2018`, `vandebeek2026`, `vanderlaan2006`, `vanderlaan2012`, `vanloan1978`, `vehtari2021`, `vehtari2024`, `viterbi1967`, `vong2012`, `vuong1989`, `wei1990`, `wilks1938`, `wilson1927`, `wolfinger1993`, `wolfinger1997`, `yamada2021`, `yang2008`, `yngman2022`, `young2020`, `yu1999`, `yuan2006`, `zhang2003a`, `zhang2003b`, `zou2006`.
 #' @references
+#' Aalen, Odd O.; Johansen, Søren (1978). An Empirical Transition Matrix for Non-homogeneous Markov Chains Based on Censored Observations. Scandinavian Journal of Statistics 5(3):141-150. https://www.jstor.org/stable/4615704
+#'
 #' Absil, P.-A.; Baker, C. G.; Gallivan, K. A. (2004). Trust-region methods on Riemannian manifolds with applications in numerical linear algebra. Proceedings of the 16th International Symposium on Mathematical Theory of Networks and Systems (MTNS2004), Leuven, Belgium, 5-9 July 2004. https://sites.uclouvain.be/absil/Publi/RTR_MTNS04.htm
 #'
 #' Absil, P.-A.; Baker, C.G.; Gallivan, K.A. (2007). Trust-Region Methods on Riemannian Manifolds. Foundations of Computational Mathematics 7(3):303-330. https://doi.org/10.1007/s10208-005-0179-9
@@ -4530,6 +5116,8 @@ mantra_commands <- function(
 #' Absil, P.-A.; Mahony, R.; Sepulchre, R. (2008). Optimization Algorithms on Matrix Manifolds. Princeton University Press. ISBN 9781400830244. https://doi.org/10.1515/9781400830244
 #'
 #' Acharya, Chayan; Hooker, Andrew C.; Türkyılmaz, Gülbeyaz Yıldız; Jönsson, Siv; Karlsson, Mats O. (2016). A diagnostic tool for population models using non-compartmental analysis: The ncappc package for R. Computer Methods and Programs in Biomedicine 127:83-93. https://doi.org/10.1016/j.cmpb.2016.01.013
+#'
+#' Akaike, H. (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19(6):716-723. https://doi.org/10.1109/tac.1974.1100705
 #'
 #' Allen, RJ; Rieger, TR; Musante, CJ (2016). Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models. CPT: Pharmacometrics & Systems Pharmacology 5(3):140-146. https://doi.org/10.1002/psp4.12063
 #'
@@ -4545,15 +5133,21 @@ mantra_commands <- function(
 #'
 #' Baaz, Marcus; Sjöberg, Anders; Jirstrand, Mats (2026). The Empirical Bayes Variational Autoencoder—A Neural ODE Approach for Population Modeling in Pharmacology. CPT: Pharmacometrics & Systems Pharmacology 15(7):e70280. https://doi.org/10.1002/psp4.70280
 #'
+#' Bang, Heejung; Robins, James M. (2005). Doubly Robust Estimation in Missing Data and Causal Inference Models. Biometrics 61(4):962-972. https://doi.org/10.1111/j.1541-0420.2005.00377.x
+#'
 #' Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
 #'
 #' Bauer, Robert J. (2022). NONMEM Users Guide: Introduction to NONMEM 7.5.1. ICON plc. https://nmhelp.tingjieguo.com/guides/intro7.pdf
+#'
+#' Baum, Leonard E.; Petrie, Ted; Soules, George; Weiss, Norman (1970). A Maximization Technique Occurring in the Statistical Analysis of Probabilistic Functions of Markov Chains. The Annals of Mathematical Statistics 41(1):164-171. https://doi.org/10.1214/aoms/1177697196
 #'
 #' Bayard, David S.; Jelliffe, Roger W. (2004). A Bayesian approach to tracking patients having changing pharmacokinetic parameters. Journal of Pharmacokinetics and Pharmacodynamics 31(1):75-107. https://doi.org/10.1023/b:jopa.0000029490.76908.0c
 #'
 #' Beal, Stuart L. (2001). Ways to Fit a PK Model with Some Data Below the Quantification Limit. Journal of Pharmacokinetics and Pharmacodynamics 28(5):481-504. https://doi.org/10.1023/A:1012299115260
 #'
 #' Beaumont, M. A.; Cornuet, J.-M.; Marin, J.-M.; Robert, C. P. (2009). Adaptive approximate Bayesian computation. Biometrika 96(4):983-990. https://doi.org/10.1093/biomet/asp052
+#'
+#' Bellman, R.; Åström, K.J. (1970). On structural identifiability. Mathematical Biosciences 7(3-4):329-339. https://doi.org/10.1016/0025-5564(70)90132-X
 #'
 #' Bergstrand, Martin; Hooker, Andrew C.; Wallin, Johan E.; Karlsson, Mats O. (2011). Prediction-Corrected Visual Predictive Checks for Diagnosing Nonlinear Mixed-Effects Models. The AAPS Journal 13(2):143-151. https://doi.org/10.1208/s12248-011-9255-z
 #'
@@ -4563,27 +5157,57 @@ mantra_commands <- function(
 #'
 #' Bjugård Nyberg, Henrik; Hooker, Andrew C.; Bauer, Robert J.; Aoki, Yasunori (2020). Saddle-Reset for Robust Parameter Estimation and Identifiability Analysis of Nonlinear Mixed Effects Models. The AAPS Journal 22(4):90. https://doi.org/10.1208/s12248-020-00471-y
 #'
+#' Blom, H.A.P.; Bar-Shalom, Y. (1988). The interacting multiple model algorithm for systems with Markovian switching coefficients. IEEE Transactions on Automatic Control 33(8):780-783. https://doi.org/10.1109/9.1299
+#'
 #' Boggs, Paul T.; Byrd, Richard H.; Rogers, Janet E.; Schnabel, Robert B. (1992). User's Reference Guide for ODRPACK Version 2.01: Software for Weighted Orthogonal Distance Regression. National Institute of Standards and Technology report NISTIR 4834. https://docs.scipy.org/doc/external/odrpack_guide.pdf
+#'
+#' Box, G. E. P.; Cox, D. R. (1964). An Analysis of Transformations. Journal of the Royal Statistical Society Series B: Statistical Methodology 26(2):211-243. https://doi.org/10.1111/j.2517-6161.1964.tb00553.x
 #'
 #' Braniff, Nathan (2026). Causal Exposure‐Response Analysis: Estimands, Time‐Varying Confounding, and the Parametric g‐Formula. CPT: Pharmacometrics & Systems Pharmacology 15(10):e70346. https://doi.org/10.1002/psp4.70346
 #'
 #' Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
 #'
+#' Broyden, C. G. (1970). The Convergence of a Class of Double-rank Minimization Algorithms 1. General Considerations. Journal of the Institute of Mathematics and its Applications 6(1):76-90. https://doi.org/10.1093/imamat/6.1.76
+#'
 #' Brunton, Steven L.; Proctor, Joshua L.; Kutz, J. Nathan (2016). Discovering governing equations from data by sparse identification of nonlinear dynamical systems. Proceedings of the National Academy of Sciences 113(15):3932-3937. https://doi.org/10.1073/pnas.1517384113
+#'
+#' Byrd, Richard H.; Schnabel, Robert B.; Shultz, Gerald A. (1988). Approximate solution of the trust region problem by minimization over two-dimensional subspaces. Mathematical Programming 40(1-3):247-263. https://doi.org/10.1007/BF01580735
 #'
 #' Caffo, Brian S.; Jank, Wolfgang; Jones, Galin L. (2005). Ascent-based Monte Carlo expectation-maximization. Journal of the Royal Statistical Society Series B: Statistical Methodology 67(2):235-251. https://doi.org/10.1111/j.1467-9868.2005.00499.x
 #'
+#' Campolongo, Francesca; Cariboni, Jessica; Saltelli, Andrea (2007). An effective screening design for sensitivity analysis of large models. Environmental Modelling & Software 22(10):1509-1518. https://doi.org/10.1016/j.envsoft.2006.10.004
+#'
+#' Campolongo, Francesca; Saltelli, Andrea; Cariboni, Jessica (2011). From screening to quantitative sensitivity analysis. A unified approach. Computer Physics Communications 182(4):978-988. https://doi.org/10.1016/j.cpc.2010.12.039
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
+#' Carvalho, C. M.; Polson, N. G.; Scott, J. G. (2010). The horseshoe estimator for sparse signals. Biometrika 97(2):465-480. https://doi.org/10.1093/biomet/asq017
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
+#'
+#' Chaloner, Kathryn; Verdinelli, Isabella (1995). Bayesian Experimental Design: A Review. Statistical Science 10(3):273-304. https://doi.org/10.1214/ss/1177009939
+#'
 #' Chen, Xiaomei; Nyberg, Henrik B.; Donnelly, Mark; Zhao, Liang; Fang, Lanyan; Karlsson, Mats O.; Hooker, Andrew C. (2024). Development and comparison of model‐integrated evidence approaches for bioequivalence studies with pharmacokinetic end points. CPT: Pharmacometrics & Systems Pharmacology 13(10):1734-1747. https://doi.org/10.1002/psp4.13216
+#'
+#' Clopper, C. J.; Pearson, E. S. (1934). The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial. Biometrika 26(4):404-413. https://doi.org/10.1093/biomet/26.4.404
+#'
+#' Coleman, Thomas F.; Li, Yuying (1994). On the convergence of interior-reflective Newton methods for nonlinear minimization subject to bounds. Mathematical Programming 67(1-3):189-224. https://doi.org/10.1007/BF01582221
 #'
 #' Coleman, Thomas F.; Li, Yuying (1996). An Interior Trust Region Approach for Nonlinear Minimization Subject to Bounds. SIAM Journal on Optimization 6(2):418-445. https://doi.org/10.1137/0806023
 #'
 #' Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
+#'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #'
 #' Delyon, Bernard; Lavielle, Marc; Moulines, Eric (1999). Convergence of a stochastic approximation version of the EM algorithm. The Annals of Statistics 27(1):94-128. https://doi.org/10.1214/aos/1018031103
 #'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
 #'
 #' Dempster, A. P.; Laird, N. M.; Rubin, D. B. (1977). Maximum Likelihood from Incomplete Data Via the EM Algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 39(1):1-22. https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+#'
+#' Denney, William S.; Duvvuri, Sridhar; Buckeridge, Clare (2015). Simple, Automatic Noncompartmental Analysis: The PKNCA R Package. Journal of Pharmacokinetics and Pharmacodynamics (ACoP6 abstracts, supplement S1) 42(S1):S11-S107 (abstract T-51, p. S65). https://doi.org/10.1007/s10928-015-9432-2
 #'
 #' Díaz, Iván; Williams, Nicholas; Hoffman, Katherine L.; Schenck, Edward J. (2023). Nonparametric Causal Effects Based on Longitudinal Modified Treatment Policies. Journal of the American Statistical Association 118(542):846-857. https://doi.org/10.1080/01621459.2021.1955691
 #'
@@ -4599,9 +5223,15 @@ mantra_commands <- function(
 #'
 #' Durrleman, Sylvain; Simon, Richard (1989). Flexible regression models with cubic splines. Statistics in Medicine 8(5):551-561. https://doi.org/10.1002/sim.4780080504
 #'
+#' Dvoretzky, A.; Kiefer, J.; Wolfowitz, J. (1956). Asymptotic Minimax Character of the Sample Distribution Function and of the Classical Multinomial Estimator. The Annals of Mathematical Statistics 27(3):642-669. https://doi.org/10.1214/aoms/1177728174
+#'
+#' Efron, Bradley; Hinkley, David V. (1978). Assessing the accuracy of the maximum likelihood estimator: Observed versus expected Fisher information. Biometrika 65(3):457-483. https://doi.org/10.1093/biomet/65.3.457
+#'
 #' Egea, Jose A.; Martí, Rafael; Banga, Julio R. (2010). An evolutionary method for complex-process optimization. Computers & Operations Research 37(2):315-324. https://doi.org/10.1016/j.cor.2009.05.003
 #'
 #' Eilers, Paul H. C.; Marx, Brian D. (1996). Flexible smoothing with B-splines and penalties. Statistical Science 11(2):89-121. https://doi.org/10.1214/ss/1038425655
+#'
+#' Farebrother, R. W. (1984). Algorithm AS 204: The Distribution of a Positive Linear Combination of χ 2 Random Variables. Applied Statistics 33(3):332-339. https://doi.org/10.2307/2347721
 #'
 #' FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
 #'
@@ -4609,9 +5239,13 @@ mantra_commands <- function(
 #'
 #' Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
 #'
+#' Foracchia, Marco; Hooker, Andrew; Vicini, Paolo; Ruggeri, Alfredo (2004). poped, a software for optimal experiment design in population kinetics. Computer Methods and Programs in Biomedicine 74(1):29-46. https://doi.org/10.1016/s0169-2607(03)00073-7
+#'
 #' Fröhlich, Fabian; Sorger, Peter K. (2022). Fides: Reliable trust-region optimization for parameter estimation of ordinary differential equation models. PLOS Computational Biology 18(7):e1010322. https://doi.org/10.1371/journal.pcbi.1010322
 #'
 #' Gabay, D. (1982). Minimizing a differentiable function over a differential manifold. Journal of Optimization Theory and Applications 37(2):177-219. https://doi.org/10.1007/BF00934767
+#'
+#' Gaines, J. G.; Lyons, T. J. (1997). Variable Step Size Control in the Numerical Solution of Stochastic Differential Equations. SIAM Journal on Applied Mathematics 57(5):1455-1484. https://doi.org/10.1137/S0036139995286515
 #'
 #' Gastonguay, Marc R. (2011). Full Covariate Models as an Alternative to Methods Relying on Statistical Significance for Inferences about Covariate Effects: A Review of Methodology and 42 Case Studies. PAGE 20 (2011) Abstr 2229. https://www.page-meeting.org/?abstract=2229
 #'
@@ -4623,6 +5257,8 @@ mantra_commands <- function(
 #'
 #' Geyer, Charles J. (1992). Practical Markov Chain Monte Carlo. Statistical Science 7(4):473-483. https://doi.org/10.1214/ss/1177011137
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Gisleskog, Per O.; Karlsson, Mats O.; Beal, Stuart L. (2002). Use of Prior Information to Stabilize a Population Data Analysis. Journal of Pharmacokinetics and Pharmacodynamics 29(5-6):473-505. https://doi.org/10.1023/a:1022972420004
 #'
 #' Glorot, Xavier; Bengio, Yoshua (2010). Understanding the difficulty of training deep feedforward neural networks. Proceedings of the Thirteenth International Conference on Artificial Intelligence and Statistics (PMLR 9) 9:249-256. https://proceedings.mlr.press/v9/glorot10a.html
@@ -4630,6 +5266,8 @@ mantra_commands <- function(
 #' Goldfarb, Donald (1970). A family of variable-metric methods derived by variational means. Mathematics of Computation 24(109):23-26. https://doi.org/10.1090/S0025-5718-1970-0258249-6
 #'
 #' Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
+#'
+#' Goutis, Constantinos; Robert, Christian P. (1998). Model choice in generalised linear models: a Bayesian approach via Kullback-Leibler projections. Biometrika 85(1):29-37. https://doi.org/10.1093/biomet/85.1.29
 #'
 #' Goyal, Rahul K.; Mensing, Sven; Fröhlich, Holger; Stodtmann, Sven (2026). Parallax: Population-Boosted Neural Amortized Inference for NLME Models. CPT: Pharmacometrics & Systems Pharmacology 16(1). https://doi.org/10.1002/psp4.70382
 #'
@@ -4645,6 +5283,10 @@ mantra_commands <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Hestenes, Magnus R. (1969). Multiplier and gradient methods. Journal of Optimization Theory and Applications 4(5):303-320. https://doi.org/10.1007/BF00927673
+#'
+#' Higham, Desmond J. (2001). An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations. SIAM Review 43(3):525-546. https://doi.org/10.1137/S0036144500378302
+#'
 #' Higham, Nicholas J. (2005). The Scaling and Squaring Method for the Matrix Exponential Revisited. SIAM Journal on Matrix Analysis and Applications 26(4):1179-1193. https://doi.org/10.1137/04061101X
 #'
 #' Hmisc (R package) (n.d.). rcspline.eval: Restricted Cubic Spline Design Matrix (R package Hmisc 5.1-3). CRAN reference manual. https://search.r-project.org/CRAN/refmans/Hmisc/html/rcspline.eval.html
@@ -4652,6 +5294,8 @@ mantra_commands <- function(
 #' Hoffman, Matthew D.; Gelman, Andrew (2014). The No-U-Turn Sampler: Adaptively Setting Path Lengths in Hamiltonian Monte Carlo. Journal of Machine Learning Research 15:1593-1623. https://www.jmlr.org/papers/v15/hoffman14a.html
 #'
 #' Holford, Nick (2005). The Visual Predictive Check – Superiority to Standard Diagnostic (Rorschach) Plots. PAGE 14 (2005) Abstr 738. https://www.page-meeting.org/?abstract=738
+#'
+#' Hooker, Andrew C.; Staatz, Christine E.; Karlsson, Mats O. (2007). Conditional Weighted Residuals (CWRES): A Model Diagnostic for the FOCE Method. Pharmaceutical Research 24(12):2187-2197. https://doi.org/10.1007/s11095-007-9361-x
 #'
 #' Hooker, Andrew C.; Foracchia, Marco; Ueckert, Sebastian; Nyberg, Joakim (2014). PopED: Population (and Individual) Optimal Experimental Design. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.poped
 #'
@@ -4665,11 +5309,17 @@ mantra_commands <- function(
 #'
 #' Jamsen, Kris M.; Patel, Kashyap; Nieforth, Keith; Kirkpatrick, Carl M. J. (2018). A Regression Approach to Visual Predictive Checks for Population Pharmacometric Models. CPT: Pharmacometrics & Systems Pharmacology 7(10):678-686. https://doi.org/10.1002/psp4.12319
 #'
+#' Jansen, Michiel J.W. (1999). Analysis of variance designs for model output. Computer Physics Communications 117(1-2):35-43. https://doi.org/10.1016/s0010-4655(98)00154-4
+#'
 #' Joe, Stephen; Kuo, Frances Y. (2008). Constructing Sobol Sequences with Better Two-Dimensional Projections. SIAM Journal on Scientific Computing 30(5):2635-2654. https://doi.org/10.1137/070709359
 #'
 #' Johnston, Curtis K.; Waterhouse, Timothy; Wiens, Matthew; Mondick, John; French, Jonathan; Gillespie, William R. (2024). Bayesian estimation in NONMEM. CPT: Pharmacometrics & Systems Pharmacology 13(2):192-207. https://doi.org/10.1002/psp4.13088
 #'
+#' Jones, M. C.; Pewsey, A. (2009). Sinh-arcsinh distributions. Biometrika 96(4):761-780. https://doi.org/10.1093/biomet/asp053
+#'
 #' Jonsson, E. Niclas; Karlsson, Mats O. (1998). Automated Covariate Model Building Within NONMEM. Pharmaceutical Research 15(9):1463-1468. https://doi.org/10.1023/a:1011970125687
+#'
+#' Kaplan, E. L.; Meier, Paul (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481. https://doi.org/10.1080/01621459.1958.10501452
 #'
 #' Karlsson, Mats O.; Holford, Nick (2008). A Tutorial on Visual Predictive Checks. PAGE 17 (2008) Abstr 1434. https://www.page-meeting.org/?abstract=1434
 #'
@@ -4677,7 +5327,13 @@ mantra_commands <- function(
 #'
 #' Keil, Alexander P.; Edwards, Jessie K.; Richardson, David B.; Naimi, Ashley I.; Cole, Stephen R. (2014). The Parametric g-Formula for Time-to-event Data. Epidemiology 25(6):889-897. https://doi.org/10.1097/ede.0000000000000160
 #'
+#' Kent, John T. (1982). Robust properties of likelihood ratio tests. Biometrika 69(1):19-27. https://doi.org/10.1093/biomet/69.1.19
+#'
 #' Kingma, Diederik P.; Ba, Jimmy (2014). Adam: A Method for Stochastic Optimization. arXiv. https://arxiv.org/abs/1412.6980v9
+#'
+#' Klinke, David J., II (2008). Integrating Epidemiological Data into a Mechanistic Model of Type 2 Diabetes: Validating the Prevalence of Virtual Patients. Annals of Biomedical Engineering 36(2):321-334. https://doi.org/10.1007/s10439-007-9410-y
+#'
+#' Koenker, Roger; Ng, Pin; Portnoy, Stephen (1994). Quantile smoothing splines. Biometrika 81(4):673-680. https://doi.org/10.1093/biomet/81.4.673
 #'
 #' Krzyzanski, Wojciech (2026). Cohort population analysis of sparse data: Dexamethasone pharmacokinetics in mother and fetus based on blood sampling at birth. Journal of Pharmacokinetics and Pharmacodynamics 53(5):36. https://doi.org/10.1007/s10928-026-10048-5
 #'
@@ -4685,11 +5341,19 @@ mantra_commands <- function(
 #'
 #' Kucukelbir, Alp; Tran, Dustin; Ranganath, Rajesh; Gelman, Andrew; Blei, David M. (2016). Automatic Differentiation Variational Inference. arXiv. https://arxiv.org/abs/1603.00788v1
 #'
+#' Kuhn, H. W. (1955). The Hungarian method for the assignment problem. Naval Research Logistics Quarterly 2(1-2):83-97. https://doi.org/10.1002/nav.3800020109
+#'
 #' Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
+#'
+#' Kuhn, E.; Lavielle, M. (2005). Maximum likelihood estimation in nonlinear mixed effects models. Computational Statistics & Data Analysis 49(4):1020-1038. https://doi.org/10.1016/j.csda.2004.07.002
 #'
 #' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
 #'
 #' Lacroix, B. D.; Friberg, L. E.; Karlsson, M. O. (2012). Evaluation of IPPSE, an alternative method for sequential population PKPD analysis. Journal of Pharmacokinetics and Pharmacodynamics 39(2):177-193. https://doi.org/10.1007/s10928-012-9240-x
+#'
+#' Laplace, Pierre Simon (1986). Memoir on the Probability of the Causes of Events. Statistical Science 1(3):364-378. https://doi.org/10.1214/ss/1177013621
+#'
+#' Lawless, J. F.; Nadeau, C. (1995). Some Simple Robust Methods for the Analysis of Recurrent Events. Technometrics 37(2):158-168. https://doi.org/10.1080/00401706.1995.10484300
 #'
 #' Lee, Jason D.; Sun, Yuekai; Saunders, Michael A. (2014). Proximal Newton-Type Methods for Minimizing Composite Functions. SIAM Journal on Optimization 24(3):1420-1443. https://doi.org/10.1137/130921428
 #'
@@ -4701,15 +5365,33 @@ mantra_commands <- function(
 #'
 #' Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
 #'
+#' Lindstrom, Mary J.; Bates, Douglas M. (1990). Nonlinear Mixed Effects Models for Repeated Measures Data. Biometrics 46(3):673-687. https://doi.org/10.2307/2532087
+#'
 #' Liu, Dong C.; Nocedal, Jorge (1989). On the limited memory BFGS method for large scale optimization. Mathematical Programming 45(1-3):503-528. https://doi.org/10.1007/BF01589116
+#'
+#' Liu, Qing; Pierce, Donald A. (1994). A note on Gauss—Hermite quadrature. Biometrika 81(3):624-629. https://doi.org/10.1093/biomet/81.3.624
+#'
+#' Liu, C.; Rubin, D. B.; Wu, Y. N. (1998). Parameter expansion to accelerate EM: the PX-EM algorithm. Biometrika 85(4):755-770. https://doi.org/10.1093/biomet/85.4.755
 #'
 #' Louis, Thomas A. (1982). Finding the observed information matrix when using the EM algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 44(2):226-233. https://doi.org/10.1111/j.2517-6161.1982.tb01203.x
 #'
 #' Macdonald, Iona; Staatz, Christine E; Jelliffe, Roger W; Thomson, Alison H (2008). Evaluation and comparison of simple multiple model, richer data multiple model, and sequential interacting multiple model (IMM) Bayesian analyses of gentamicin and vancomycin data collected from patients undergoing cardiothoracic surgery. Therapeutic Drug Monitoring 30(1):67-74. https://doi.org/10.1097/ftd.0b013e318161a38c
 #'
+#' Mallet, A. (1986). A maximum likelihood estimation method for random coefficient regression models. Biometrika 73(3):645-656. https://doi.org/10.1093/biomet/73.3.645
+#'
+#' Massart, P. (1990). The Tight Constant in the Dvoretzky-Kiefer-Wolfowitz Inequality. The Annals of Probability 18(3):1269-1283. https://doi.org/10.1214/aop/1176990746
+#'
 #' Mehta, Yash; Singh, Chandan; Xu, Weijia; Antonello, Richard J.; Flinker, Adeen; Mesgarani, Nima; Bonner, Michael F.; Jojic, Nebojsa; Gao, Jianfeng (2026). Interpretable weight-space programming builds transparent transformers and brain encoding models. arXiv. https://arxiv.org/abs/2611.18114v1
 #'
+#' Meng, Xiao-Li; Rubin, Donald B. (1993). Maximum likelihood estimation via the ECM algorithm: A general framework. Biometrika 80(2):267-278. https://doi.org/10.1093/biomet/80.2.267
+#'
+#' Mentré, France; Mallet, Alain; Baccar, Doha (1997). Optimal design in random-effects regression models. Biometrika 84(2):429-442. https://doi.org/10.1093/biomet/84.2.429
+#'
+#' Moler, Cleve; Van Loan, Charles (2003). Nineteen Dubious Ways to Compute the Exponential of a Matrix, Twenty-Five Years Later. SIAM Review 45(1):3-49. https://doi.org/10.1137/S00361445024180
+#'
 #' MonolixSuite (2024). Automatic covariate model building (Monolix 2024R1 documentation). MonolixSuite Documentation. https://monolixsuite.slp-software.com/monolix/2024R1/automatic-covariate-model-building
+#'
+#' Morris, Max D. (1991). Factorial Sampling Plans for Preliminary Computational Experiments. Technometrics 33(2):161-174. https://doi.org/10.1080/00401706.1991.10484804
 #'
 #' Neely, Michael N.; van Guilder, Michael G.; Yamada, Walter M.; Schumitzky, Alan; Jelliffe, Roger W. (2012). Accurate detection of outliers and subpopulations with Pmetrics, a nonparametric and parametric pharmacometric modeling and simulation package for R. Therapeutic Drug Monitoring 34(4):467-476. https://doi.org/10.1097/ftd.0b013e31825c4ba6
 #'
@@ -4721,13 +5403,23 @@ mantra_commands <- function(
 #'
 #' Nocedal, Jorge (1980). Updating quasi-Newton matrices with limited storage. Mathematics of Computation 35(151):773-782. https://doi.org/10.1090/S0025-5718-1980-0572855-7
 #'
+#' Nyberg, Joakim; Ueckert, Sebastian; Strömberg, Eric A.; Hennig, Stefanie; Karlsson, Mats O.; Hooker, Andrew C. (2012). PopED: An extended, parallelized, nonlinear mixed effects models optimal design tool. Computer Methods and Programs in Biomedicine 108(2):789-805. https://doi.org/10.1016/j.cmpb.2012.05.005
+#'
 #' Bjugård Nyberg, Henrik; Chen, Xiaomei; Donnelly, Mark; Fang, Lanyan; Zhao, Liang; Karlsson, Mats O.; Hooker, Andrew C. (2024). Evaluation of model‐integrated evidence approaches for pharmacokinetic bioequivalence studies using model averaging methods. CPT: Pharmacometrics & Systems Pharmacology 13(10):1748-1761. https://doi.org/10.1002/psp4.13217
 #'
 #' Ong, Victor M.-H.; Nott, David J.; Smith, Michael S. (2017). Gaussian variational approximation with a factor covariance structure. arXiv. https://arxiv.org/abs/1701.03208v1
 #'
 #' Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
 #'
+#' Overgaard, Rune V.; Jonsson, Niclas; Tornøe, Christoffer W.; Madsen, Henrik (2005). Non-Linear Mixed-Effects Models with Stochastic Differential Equations: Implementation of an Estimation Algorithm. Journal of Pharmacokinetics and Pharmacodynamics 32(1):85-107. https://doi.org/10.1007/s10928-005-2104-x
+#'
 #' Owen, Art B. (2023). Practical quasi-Monte Carlo integration. https://artowen.su.domains/mc/practicalqmc.pdf
+#'
+#' Pang, K. Sandy; Rowland, Malcolm (1977). Hepatic clearance of drugs. I. Theoretical considerations of a "well-stirred" model and a "parallel tube" model. Influence of hepatic blood flow, plasma and blood cell binding, and the hepatocellular enzymatic activity on hepatic drug clearance. Journal of Pharmacokinetics and Biopharmaceutics 5(6):625-653. https://doi.org/10.1007/BF01059688
+#'
+#' Pantelides, Constantinos C. (1988). The Consistent Initialization of Differential-Algebraic Systems. SIAM Journal on Scientific and Statistical Computing 9(2):213-231. https://doi.org/10.1137/0909014
+#'
+#' Park, Trevor; Casella, George (2008). The Bayesian Lasso. Journal of the American Statistical Association 103(482):681-686. https://doi.org/10.1198/016214508000000337
 #'
 #' Penas, David R.; González, Patricia; Egea, Jose A.; Doallo, Ramón; Banga, Julio R. (2017). Parameter estimation in large-scale systems biology models: a parallel and self-adaptive cooperative strategy. BMC Bioinformatics 18:52. https://doi.org/10.1186/s12859-016-1452-4
 #'
@@ -4741,7 +5433,11 @@ mantra_commands <- function(
 #'
 #' Pillai, Nikhil S; Sherer, Eric A.; Sale, Mark; Bies, Rob (2017). Application of global search methods for parameter estimation in models with poorly defined objective function surfaces. PAGE 26 (2017) Abstr 7356. https://www.page-meeting.org/?abstract=7356
 #'
+#' Pinheiro, José C.; Bates, Douglas M. (1995). Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model. Journal of Computational and Graphical Statistics 4(1):12-35. https://doi.org/10.1080/10618600.1995.10474663
+#'
 #' Denney, Bill; Buckeridge, Clare; Rodriguez, Gerardo Jose (2015). PKNCA: Perform Pharmacokinetic Non-Compartmental Analysis. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.pknca
+#'
+#' Poulin, Patrick; Theil, Frank-Peter (2002). Prediction of pharmacokinetics prior to in vivo studies. 1. Mechanism-based prediction of volume of distribution. Journal of Pharmaceutical Sciences 91(1):129-156. https://doi.org/10.1002/jps.10005
 #'
 #' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
 #'
@@ -4755,9 +5451,13 @@ mantra_commands <- function(
 #'
 #' PsN (Perl-speaks-NONMEM) (2020). scmplus user guide, PsN 5.7.2 (revised 2020-09-15). Perl-speaks-NONMEM (PsN) documentation. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/scmplus_userguide.pdf
 #'
+#' Pukelsheim, Friedrich; Rieder, Sabine (1992). Efficient rounding of approximate designs. Biometrika 79(4):763-770. https://doi.org/10.1093/biomet/79.4.763
+#'
 #' Weindl, Daniel (n.d.). pyscat 0.1.0: a Python library for scatter-search metaheuristics (pyscat/ess.py, pyscat/refset.py). ICB-DCM (GitHub; BSD-3-Clause). https://github.com/ICB-DCM/pyscat
 #'
 #' Koenker, Roger (1999). quantreg: Quantile Regression. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.quantreg
+#'
+#' Rabiner, L.R. (1989). A tutorial on hidden Markov models and selected applications in speech recognition. Proceedings of the IEEE 77(2):257-286. https://doi.org/10.1109/5.18626
 #'
 #' Rasmussen, Carl Edward; Williams, Christopher K. I. (2005). Gaussian Processes for Machine Learning. The MIT Press. https://doi.org/10.7551/mitpress/3206.001.0001
 #'
@@ -4767,6 +5467,8 @@ mantra_commands <- function(
 #'
 #' R Core Team (n.d.). Bandwidth Selectors for Kernel Density Estimation (stats::bandwidth help page, R-devel). R: A Language and Environment for Statistical Computing. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bandwidth.html
 #'
+#' Retout, Sylvie; Duffull, Stephen; Mentré, France (2001). Development and implementation of the population Fisher information matrix for the evaluation of population pharmacokinetic designs. Computer Methods and Programs in Biomedicine 65(2):141-151. https://doi.org/10.1016/s0169-2607(00)00117-6
+#'
 #' Ribbing, Jakob; Nyberg, Joakim; Caster, Ola; Jonsson, E. Niclas (2007). The lasso—a novel method for predictive covariate model building in nonlinear mixed effects models. Journal of Pharmacokinetics and Pharmacodynamics 34(4):485-517. https://doi.org/10.1007/s10928-007-9057-1
 #'
 #' Richardson, Lewis Fry (1911). The approximate arithmetical solution by finite differences of physical problems involving differential equations, with an application to the stresses in a masonry dam. Philosophical Transactions of the Royal Society of London. Series A, Containing Papers of a Mathematical or Physical Character 210(459-470):307-357. https://doi.org/10.1098/rsta.1911.0009
@@ -4775,7 +5477,21 @@ mantra_commands <- function(
 #'
 #' Roberts, Gareth O.; Rosenthal, Jeffrey S. (2009). Examples of Adaptive MCMC. Journal of Computational and Graphical Statistics 18(2):349-367. https://doi.org/10.1198/jcgs.2009.06134
 #'
+#' Robins, James (1986). A new approach to causal inference in mortality studies with a sustained exposure period—application to control of the healthy worker survivor effect. Mathematical Modelling 7(9-12):1393-1512. https://doi.org/10.1016/0270-0255(86)90088-6
+#'
 #' Rockafellar, R. Tyrrell; Uryasev, Stanislav (2000). Optimization of conditional value-at-risk. The Journal of Risk 2(3):21-41. https://doi.org/10.21314/jor.2000.038
+#'
+#' Rodgers, Trudy; Leahy, David; Rowland, Malcolm (2005). Physiologically based pharmacokinetic modeling 1: predicting the tissue distribution of moderate-to-strong bases. Journal of Pharmaceutical Sciences 94(6):1259-1276. https://doi.org/10.1002/jps.20322
+#'
+#' Rodgers, Trudy; Rowland, Malcolm (2006). Physiologically based pharmacokinetic modelling 2: predicting the tissue distribution of acids, very weak bases, neutrals and zwitterions. Journal of Pharmaceutical Sciences 95(6):1238-1257. https://doi.org/10.1002/jps.20502
+#'
+#' Royston, Patrick; Altman, Douglas G. (1994). Regression Using Fractional Polynomials of Continuous Covariates: Parsimonious Parametric Modelling. Applied Statistics 43(3):429-467. https://doi.org/10.2307/2986270
+#'
+#' Ruben, Harold (1962). Probability Content of Regions Under Spherical Normal Distributions, IV: The Distribution of Homogeneous and Non-Homogeneous Quadratic Functions of Normal Variables. The Annals of Mathematical Statistics 33(2):542-570. https://doi.org/10.1214/aoms/1177704580
+#'
+#' Rubin, Donald B. (1984). Bayesianly Justifiable and Relevant Frequency Calculations for the Applied Statistician. The Annals of Statistics 12(4):1151-1172. https://doi.org/10.1214/aos/1176346785
+#'
+#' Rubin, Donald B. (1987). The Calculation of Posterior Distributions by Data Augmentation: Comment: A Noniterative Sampling/Importance Resampling Alternative to the Data Augmentation Algorithm for Creating a Few Imputations When Fractions of Missing Information Are Modest: The SIR Algorithm. Journal of the American Statistical Association 82(398):543-546. https://doi.org/10.2307/2289460
 #'
 #' Saltelli, Andrea; Annoni, Paola; Azzini, Ivano; Campolongo, Francesca; Ratto, Marco; Tarantola, Stefano (2010). Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index. Computer Physics Communications 181(2):259-270. https://doi.org/10.1016/j.cpc.2009.09.018
 #'
@@ -4789,9 +5505,17 @@ mantra_commands <- function(
 #'
 #' Sedoglavic, Alexandre (2002). A Probabilistic Algorithm to Test Local Algebraic Observability in Polynomial Time. Journal of Symbolic Computation 33(5):735-755. https://doi.org/10.1006/jsco.2002.0532
 #'
+#' Shampine, L. F.; Thompson, S. (2001). Solving DDEs in Matlab. Applied Numerical Mathematics 37(4):441-458. https://doi.org/10.1016/S0168-9274(00)00055-6
+#'
 #' Shanno, D. F. (1970). Conditioning of quasi-Newton methods for function minimization. Mathematics of Computation 24(111):647-656. https://doi.org/10.1090/S0025-5718-1970-0274029-X
 #'
+#' Sheiner, Lewis B.; Rosenberg, Barr; Marathe, Vinay V. (1977). Estimation of population characteristics of pharmacokinetic parameters from routine clinical data. Journal of Pharmacokinetics and Biopharmaceutics 5(5):445-479. https://doi.org/10.1007/BF01061728
+#'
 #' Shun, Zhenming; McCullagh, Peter (1995). Laplace Approximation of High Dimensional Integrals. Journal of the Royal Statistical Society Series B: Statistical Methodology 57(4):749-760. https://doi.org/10.1111/j.2517-6161.1995.tb02060.x
+#'
+#' Sobol', I.M (1967). On the distribution of points in a cube and the approximate evaluation of integrals. USSR Computational Mathematics and Mathematical Physics 7(4):86-112. https://doi.org/10.1016/0041-5553(67)90144-9
+#'
+#' Sobol′, I.M (2001). Global sensitivity indices for nonlinear mathematical models and their Monte Carlo estimates. Mathematics and Computers in Simulation 55(1-3):271-280. https://doi.org/10.1016/s0378-4754(00)00270-6
 #'
 #' Stan Development Team (2026). Stan Reference Manual, version 2.40: MCMC Sampling. Stan documentation. https://mc-stan.org/docs/reference-manual/mcmc.html
 #'
@@ -4813,7 +5537,13 @@ mantra_commands <- function(
 #'
 #' Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
 #'
+#' Tierney, Luke; Kadane, Joseph B. (1986). Accurate Approximations for Posterior Moments and Marginal Densities. Journal of the American Statistical Association 81(393):82-86. https://doi.org/10.1080/01621459.1986.10478240
+#'
+#' Tierney, Luke; Kass, Robert E.; Kadane, Joseph B. (1989). Fully Exponential Laplace Approximations to Expectations and Variances of Nonpositive Functions. Journal of the American Statistical Association 84(407):710-716. https://doi.org/10.1080/01621459.1989.10478824
+#'
 #' Tierney, Luke (1994). Markov Chains for Exploring Posterior Distributions. The Annals of Statistics 22(4):1701-1728. https://doi.org/10.1214/aos/1176325750
+#'
+#' Tod, Michel; Aouimer, Azzedine; Petitjean, Olivier (2002). Estimation of pharmacokinetic parameters by orthogonal regression: comparison of four algorithms. Computer Methods and Programs in Biomedicine 67(1):13-26. https://doi.org/10.1016/S0169-2607(00)00148-6
 #'
 #' Transtrum, Mark K.; Qiu, Peng (2014). Model Reduction by Manifold Boundaries. Physical Review Letters 113(9):098701. https://doi.org/10.1103/PhysRevLett.113.098701
 #'
@@ -4829,13 +5559,31 @@ mantra_commands <- function(
 #'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' van der Laan, Mark J.; Rubin, Daniel (2006). Targeted Maximum Likelihood Learning. The International Journal of Biostatistics 2(1):Article 11. https://doi.org/10.2202/1557-4679.1043
+#'
+#' van der Laan, Mark J.; Gruber, Susan (2012). Targeted Minimum Loss Based Estimation of Causal Effects of Multiple Time Point Interventions. The International Journal of Biostatistics 8(1):Article 9. https://doi.org/10.1515/1557-4679.1370
+#'
+#' Van Loan, C. (1978). Computing integrals involving the matrix exponential. IEEE Transactions on Automatic Control 23(3):395-404. https://doi.org/10.1109/TAC.1978.1101743
+#'
 #' Vehtari, Aki; Gelman, Andrew; Simpson, Daniel; Carpenter, Bob; Bürkner, Paul-Christian (2021). Rank-Normalization, Folding, and Localization: An Improved Rˆ for Assessing Convergence of MCMC (with Discussion). Bayesian Analysis 16(2):667-718. https://doi.org/10.1214/20-BA1221
 #'
 #' Vehtari, Aki; Simpson, Daniel; Gelman, Andrew; Yao, Yuling; Gabry, Jonah (2024). Pareto Smoothed Importance Sampling. Journal of Machine Learning Research 25:1-58. https://jmlr.org/papers/v25/19-556.html
 #'
+#' Viterbi, A. (1967). Error bounds for convolutional codes and an asymptotically optimum decoding algorithm. IEEE Transactions on Information Theory 13(2):260-269. https://doi.org/10.1109/tit.1967.1054010
+#'
 #' Vong, Camille; Bergstrand, Martin; Nyberg, Joakim; Karlsson, Mats O. (2012). Rapid Sample Size Calculations for a Defined Likelihood Ratio Test-Based Power in Mixed-Effects Models. The AAPS Journal 14(2):176-186. https://doi.org/10.1208/s12248-012-9327-8
 #'
 #' Vuong, Quang H. (1989). Likelihood Ratio Tests for Model Selection and Non-Nested Hypotheses. Econometrica 57(2):307-333. https://doi.org/10.2307/1912557
+#'
+#' Wei, Greg C. G.; Tanner, Martin A. (1990). A Monte Carlo implementation of the EM algorithm and the poor man's data augmentation algorithms. Journal of the American Statistical Association 85(411):699-704. https://doi.org/10.1080/01621459.1990.10474930
+#'
+#' Wilks, S. S. (1938). The Large-Sample Distribution of the Likelihood Ratio for Testing Composite Hypotheses. The Annals of Mathematical Statistics 9(1):60-62. https://doi.org/10.1214/aoms/1177732360
+#'
+#' Wilson, Edwin B. (1927). Probable Inference, the Law of Succession, and Statistical Inference. Journal of the American Statistical Association 22(158):209-212. https://doi.org/10.1080/01621459.1927.10502953
+#'
+#' Wolfinger, Russ (1993). Laplace's approximation for nonlinear mixed models. Biometrika 80(4):791-795. https://doi.org/10.1093/biomet/80.4.791
+#'
+#' Wolfinger, Russell D.; Lin, Xihong (1997). Two Taylor-series approximation methods for nonlinear mixed models. Computational Statistics & Data Analysis 25(4):465-490. https://doi.org/10.1016/S0167-9473(97)00012-1
 #'
 #' Yamada, Walter M.; Neely, Michael N.; Bartroff, Jay; Bayard, David S.; Burke, James V.; van Guilder, Mike; Jelliffe, Roger W.; Kryshchenko, Alona; Leary, Robert; Tatarinova, Tatiana; Schumitzky, Alan (2021). An algorithm for nonparametric estimation of a multivariate mixing distribution with applications to population pharmacokinetics. Pharmaceutics 13(1):42. https://doi.org/10.3390/pharmaceutics13010042
 #'
@@ -4845,11 +5593,15 @@ mantra_commands <- function(
 #'
 #' Young, Jessica G.; Stensrud, Mats J.; Tchetgen Tchetgen, Eric J.; Hernán, Miguel A. (2020). A causal framework for classical statistical estimands in failure-time settings with competing events. Statistics in Medicine 39(8):1199-1236. https://doi.org/10.1002/sim.8471
 #'
+#' Yu, Lawrence X.; Amidon, Gordon L. (1999). A compartmental absorption and transit model for estimating oral drug absorption. International Journal of Pharmaceutics 186(2):119-125. https://doi.org/10.1016/S0378-5173(99)00147-7
+#'
 #' Yuan, Ming; Lin, Yi (2006). Model Selection and Estimation in Regression with Grouped Variables. Journal of the Royal Statistical Society Series B: Statistical Methodology 68(1):49-67. https://doi.org/10.1111/j.1467-9868.2005.00532.x
 #'
 #' Zhang, Liping; Beal, Stuart L.; Sheiner, Lewis B. (2003). Simultaneous vs. Sequential Analysis for Population PK/PD Data I: Best-Case Performance. Journal of Pharmacokinetics and Pharmacodynamics 30(6):387-404. https://doi.org/10.1023/B:JOPA.0000012998.04442.1f
 #'
 #' Zhang, Liping; Beal, Stuart L.; Sheiner, Lewis B. (2003). Simultaneous vs. Sequential Analysis for Population PK/PD Data II: Robustness of Methods. Journal of Pharmacokinetics and Pharmacodynamics 30(6):405-416. https://doi.org/10.1023/B:JOPA.0000012999.36063.4e
+#'
+#' Zou, Hui (2006). The Adaptive Lasso and Its Oracle Properties. Journal of the American Statistical Association 101(476):1418-1429. https://doi.org/10.1198/016214506000000735
 #' @export
 mantra_references <- function(
     query = NULL,
@@ -4886,9 +5638,13 @@ mantra_references <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_update_check <- function(
     format = NULL,
@@ -4924,9 +5680,13 @@ mantra_update_check <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_init <- function(
     dir,
@@ -4970,9 +5730,13 @@ mantra_project_init <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_add_model <- function(
     model,
@@ -5025,9 +5789,13 @@ mantra_project_add_model <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_add_build <- function(
     build,
@@ -5078,9 +5846,13 @@ mantra_project_add_build <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_add_data <- function(
     events,
@@ -5138,9 +5910,13 @@ mantra_project_add_data <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_add_view <- function(
     project,
@@ -5197,9 +5973,13 @@ mantra_project_add_view <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_new_step <- function(
     name,
@@ -5257,9 +6037,13 @@ mantra_project_new_step <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_submit <- function(
     step,
@@ -5312,9 +6096,13 @@ mantra_project_submit <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_tune <- function(
     project,
@@ -5361,9 +6149,13 @@ mantra_project_tune <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_tune_resume <- function(
     project,
@@ -5409,9 +6201,13 @@ mantra_project_tune_resume <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_tune_rerun <- function(
     project,
@@ -5453,9 +6249,13 @@ mantra_project_tune_rerun <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_tune_show <- function(
     id,
@@ -5494,9 +6294,13 @@ mantra_project_tune_show <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_tune_export <- function(
     project,
@@ -5539,9 +6343,13 @@ mantra_project_tune_export <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_record_attempt <- function(
     project,
@@ -5586,9 +6394,13 @@ mantra_project_record_attempt <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_materialize <- function(
     run,
@@ -5628,9 +6440,13 @@ mantra_project_materialize <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_verify <- function(
     project,
@@ -5668,9 +6484,13 @@ mantra_project_verify <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_find <- function(
     dir,
@@ -5708,9 +6528,13 @@ mantra_project_find <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_ls <- function(
     project,
@@ -5751,9 +6575,13 @@ mantra_project_ls <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_compare <- function(
     reference,
@@ -5804,9 +6632,13 @@ mantra_project_compare <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_decide <- function(
     project,
@@ -5857,9 +6689,13 @@ mantra_project_decide <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_runs <- function(
     project,
@@ -5897,9 +6733,13 @@ mantra_project_runs <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_export <- function(
     project,
@@ -5941,9 +6781,13 @@ mantra_project_export <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_import <- function(
     archive,
@@ -5984,9 +6828,13 @@ mantra_project_import <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_transform <- function(
     revision,
@@ -6033,9 +6881,13 @@ mantra_project_transform <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_compose <- function(
     composition,
@@ -6086,9 +6938,13 @@ mantra_project_compose <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_transfer <- function(
     project,
@@ -6141,9 +6997,13 @@ mantra_project_transfer <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_extract <- function(
     revision,
@@ -6183,9 +7043,13 @@ mantra_project_extract <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_lineage <- function(
     revision,
@@ -6222,9 +7086,13 @@ mantra_project_lineage <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_stale <- function(
     project,
@@ -6261,9 +7129,13 @@ mantra_project_stale <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_gc <- function(
     project,
@@ -6305,9 +7177,13 @@ mantra_project_gc <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_set_ref <- function(
     name,
@@ -6350,9 +7226,13 @@ mantra_project_set_ref <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_remove_ref <- function(
     name,
@@ -6396,9 +7276,13 @@ mantra_project_remove_ref <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_add_theme <- function(
     theme = NULL,
@@ -6444,9 +7328,13 @@ mantra_project_add_theme <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_validate_plotset <- function(
     plotset,
@@ -6486,9 +7374,13 @@ mantra_project_validate_plotset <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_add_plotset <- function(
     plotset,
@@ -6535,9 +7427,13 @@ mantra_project_add_plotset <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_render_plotset <- function(
     plotset,
@@ -6583,9 +7479,13 @@ mantra_project_render_plotset <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_starter_kinds <- function(
     solver = NULL,
@@ -6628,9 +7528,13 @@ mantra_project_starter_kinds <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_starter_plotset <- function(
     project,
@@ -6688,9 +7592,13 @@ mantra_project_starter_plotset <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_figures <- function(
     project,
@@ -6731,9 +7639,13 @@ mantra_project_figures <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_figure_status <- function(
     figure,
@@ -6778,9 +7690,13 @@ mantra_project_figure_status <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_verify_figure <- function(
     figure = NULL,
@@ -6821,9 +7737,13 @@ mantra_project_verify_figure <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_resolve_figure <- function(
     figure = NULL,
@@ -6865,9 +7785,13 @@ mantra_project_resolve_figure <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_export_figure <- function(
     figure,
@@ -6910,9 +7834,13 @@ mantra_project_export_figure <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_show <- function(
     id,
@@ -6954,9 +7882,13 @@ mantra_project_show <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_project_artifact <- function(
     id,
@@ -7000,9 +7932,13 @@ mantra_project_artifact <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_new <- function(
     model,
@@ -7048,9 +7984,13 @@ mantra_model_new <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_show <- function(
     model,
@@ -7095,9 +8035,13 @@ mantra_model_show <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_check <- function(
     model,
@@ -7133,9 +8077,13 @@ mantra_model_check <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_status <- function(
     model,
@@ -7174,9 +8122,13 @@ mantra_model_status <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_explain <- function(
     topic,
@@ -7219,9 +8171,13 @@ mantra_model_explain <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_review <- function(
     model,
@@ -7268,9 +8224,13 @@ mantra_model_review <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_coordinates <- function(
     model,
@@ -7312,9 +8272,13 @@ mantra_model_coordinates <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_kinds <- function(
     solver = NULL,
@@ -7345,9 +8309,13 @@ mantra_model_kinds <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_templates <- function(
     solver = NULL,
@@ -7381,9 +8349,13 @@ mantra_model_templates <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_expand <- function(
     source,
@@ -7430,9 +8402,13 @@ mantra_model_expand <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_apply <- function(
     model,
@@ -7491,9 +8467,13 @@ mantra_model_apply <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_patch <- function(
     model,
@@ -7556,9 +8536,13 @@ mantra_model_patch <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_parameter <- function(
     model,
@@ -7628,9 +8612,13 @@ mantra_model_add_parameter <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_set_parameter <- function(
     model,
@@ -7701,9 +8689,13 @@ mantra_model_set_parameter <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_relate <- function(
     model,
@@ -7774,9 +8766,13 @@ mantra_model_relate <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_relation <- function(
     model,
@@ -7839,9 +8835,13 @@ mantra_model_remove_relation <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_mixture <- function(
     model,
@@ -7917,11 +8917,15 @@ mantra_model_add_mixture <- function(
 #'
 #' - `glorot-uniform`: `glorot2010` (origin); `mantra_references("glorot-uniform")`.
 #' - `glorot-normal`: `glorot2010` (origin); `mantra_references("glorot-normal")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Glorot, Xavier; Bengio, Yoshua (2010). Understanding the difficulty of training deep feedforward neural networks. Proceedings of the Thirteenth International Conference on Artificial Intelligence and Statistics (PMLR 9) 9:249-256. https://proceedings.mlr.press/v9/glorot10a.html
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_network <- function(
     model,
@@ -7995,11 +8999,15 @@ mantra_model_add_network <- function(
 #' that supports the credit.
 #'
 #' - `programmed-network`: `mehta2026` (origin); `mantra_references("programmed-network")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Mehta, Yash; Singh, Chandan; Xu, Weijia; Antonello, Richard J.; Flinker, Adeen; Mesgarani, Nima; Bonner, Michael F.; Jojic, Nebojsa; Gao, Jianfeng (2026). Interpretable weight-space programming builds transparent transformers and brain encoding models. arXiv. https://arxiv.org/abs/2611.18114v1
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_apply_network <- function(
     model,
@@ -8058,9 +9066,13 @@ mantra_model_apply_network <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_mixture <- function(
     model,
@@ -8119,9 +9131,13 @@ mantra_model_remove_mixture <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_parameter <- function(
     model,
@@ -8183,9 +9199,13 @@ mantra_model_remove_parameter <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_effect <- function(
     model,
@@ -8250,9 +9270,13 @@ mantra_model_add_effect <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_effect <- function(
     model,
@@ -8314,9 +9338,13 @@ mantra_model_remove_effect <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_set_covariance <- function(
     model,
@@ -8390,9 +9418,13 @@ mantra_model_set_covariance <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_structural <- function(
     model,
@@ -8474,11 +9506,15 @@ mantra_model_add_structural <- function(
 #' that supports the credit.
 #'
 #' - `censored-likelihood`: `beal2001` (pharmacometric introduction); `mantra_references("censored-likelihood")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Beal, Stuart L. (2001). Ways to Fit a PK Model with Some Data Below the Quantification Limit. Journal of Pharmacokinetics and Pharmacodynamics 28(5):481-504. https://doi.org/10.1023/A:1012299115260
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_set_residual_error <- function(
     model,
@@ -8549,9 +9585,13 @@ mantra_model_set_residual_error <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_covariate_effect <- function(
     model,
@@ -8628,14 +9668,21 @@ mantra_model_add_covariate_effect <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
+#' - `fractional-polynomial`: `royston1994` (origin); `mantra_references("fractional-polynomial")`.
 #' - `restricted-cubic-spline`: `durrleman1989` (advocacy), `hmiscrcs` (software precedent); `mantra_references("restricted-cubic-spline")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Royston, Patrick; Altman, Douglas G. (1994). Regression Using Fractional Polynomials of Continuous Covariates: Parsimonious Parametric Modelling. Applied Statistics 43(3):429-467. https://doi.org/10.2307/2986270
+#'
 #' Durrleman, Sylvain; Simon, Richard (1989). Flexible regression models with cubic splines. Statistics in Medicine 8(5):551-561. https://doi.org/10.1002/sim.4780080504
 #'
 #' Hmisc (R package) (n.d.). rcspline.eval: Restricted Cubic Spline Design Matrix (R package Hmisc 5.1-3). CRAN reference manual. https://search.r-project.org/CRAN/refmans/Hmisc/html/rcspline.eval.html
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_covariate_term <- function(
     model,
@@ -8716,9 +9763,13 @@ mantra_model_add_covariate_term <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_individual <- function(
     model,
@@ -8782,9 +9833,13 @@ mantra_model_add_individual <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_set_expression <- function(
     model,
@@ -8845,9 +9900,13 @@ mantra_model_set_expression <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_individual <- function(
     model,
@@ -8913,15 +9972,21 @@ mantra_model_remove_individual <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `matrix-exponential`: `higham2005` (variant implemented); `mantra_references("matrix-exponential")`.
+#' - `matrix-exponential`: `higham2005` (variant implemented), `moler2003` (advocacy); `mantra_references("matrix-exponential")`.
 #' - `transit-absorption`: `savic2007` (pharmacometric introduction); `mantra_references("transit-absorption")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Higham, Nicholas J. (2005). The Scaling and Squaring Method for the Matrix Exponential Revisited. SIAM Journal on Matrix Analysis and Applications 26(4):1179-1193. https://doi.org/10.1137/04061101X
 #'
+#' Moler, Cleve; Van Loan, Charles (2003). Nineteen Dubious Ways to Compute the Exponential of a Matrix, Twenty-Five Years Later. SIAM Review 45(1):3-49. https://doi.org/10.1137/S00361445024180
+#'
 #' Savic, Radojka M.; Jonker, Daniël M.; Kerbusch, Thomas; Karlsson, Mats O. (2007). Implementation of a transit compartment model for describing drug absorption in pharmacokinetic studies. Journal of Pharmacokinetics and Pharmacodynamics 34(5):711-726. https://doi.org/10.1007/s10928-007-9066-0
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_component <- function(
     model,
@@ -9002,11 +10067,18 @@ mantra_model_add_component <- function(
 #' that supports the credit.
 #'
 #' - `censored-likelihood`: `beal2001` (pharmacometric introduction); `mantra_references("censored-likelihood")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `transform-both-sides`: `box1964` (variant implemented); `mantra_references("transform-both-sides")`.
 #' @references
 #' Beal, Stuart L. (2001). Ways to Fit a PK Model with Some Data Below the Quantification Limit. Journal of Pharmacokinetics and Pharmacodynamics 28(5):481-504. https://doi.org/10.1023/A:1012299115260
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Box, G. E. P.; Cox, D. R. (1964). An Analysis of Transformations. Journal of the Royal Statistical Society Series B: Statistical Methodology 26(2):211-243. https://doi.org/10.1111/j.2517-6161.1964.tb00553.x
 #' @export
 mantra_model_add_endpoint <- function(
     model,
@@ -9081,9 +10153,13 @@ mantra_model_add_endpoint <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_output <- function(
     model,
@@ -9146,9 +10222,13 @@ mantra_model_add_output <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_output <- function(
     model,
@@ -9209,9 +10289,13 @@ mantra_model_remove_output <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_input <- function(
     model,
@@ -9274,9 +10358,13 @@ mantra_model_add_input <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_input <- function(
     model,
@@ -9335,9 +10423,13 @@ mantra_model_remove_input <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_hidden_chain <- function(
     model,
@@ -9396,9 +10488,13 @@ mantra_model_add_hidden_chain <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_hidden_chain <- function(
     model,
@@ -9458,9 +10554,13 @@ mantra_model_remove_hidden_chain <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_reaction <- function(
     model,
@@ -9522,9 +10622,13 @@ mantra_model_add_reaction <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_reaction <- function(
     model,
@@ -9584,9 +10688,13 @@ mantra_model_remove_reaction <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_derive_derivatives <- function(
     model,
@@ -9643,9 +10751,13 @@ mantra_model_derive_derivatives <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_assignment <- function(
     model,
@@ -9704,9 +10816,13 @@ mantra_model_add_assignment <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_assignment <- function(
     model,
@@ -9765,9 +10881,13 @@ mantra_model_remove_assignment <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_model_event <- function(
     model,
@@ -9826,9 +10946,13 @@ mantra_model_add_model_event <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_model_event <- function(
     model,
@@ -9888,9 +11012,13 @@ mantra_model_remove_model_event <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_model_event_register <- function(
     model,
@@ -9951,9 +11079,13 @@ mantra_model_add_model_event_register <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_model_event_register <- function(
     model,
@@ -10014,9 +11146,13 @@ mantra_model_remove_model_event_register <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_set_block_structure <- function(
     model,
@@ -10080,9 +11216,13 @@ mantra_model_set_block_structure <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_set_imputation <- function(
     model,
@@ -10149,9 +11289,13 @@ mantra_model_set_imputation <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_set_level <- function(
     model,
@@ -10229,9 +11373,13 @@ mantra_model_set_level <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_occasion_effect <- function(
     model,
@@ -10313,9 +11461,13 @@ mantra_model_add_occasion_effect <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_iov_lumped <- function(
     model,
@@ -10392,9 +11544,13 @@ mantra_model_add_iov_lumped <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_remove_endpoint <- function(
     model,
@@ -10454,9 +11610,13 @@ mantra_model_remove_endpoint <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_set_dose_value <- function(
     model,
@@ -10535,9 +11695,13 @@ mantra_model_set_dose_value <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_add_trajectory <- function(
     model,
@@ -10634,9 +11798,13 @@ mantra_model_add_trajectory <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_model_rename <- function(
     model,
@@ -10698,13 +11866,17 @@ mantra_model_rename <- function(
 #' that supports the credit.
 #'
 #' - `frem`: `karlsson2012` (origin), `yngman2022` (variant implemented); `mantra_references("frem")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
 #'
 #' Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_frem_construct <- function(
     model,
@@ -10760,13 +11932,17 @@ mantra_frem_construct <- function(
 #' that supports the credit.
 #'
 #' - `frem`: `karlsson2012` (origin), `yngman2022` (variant implemented); `mantra_references("frem")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
 #'
 #' Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_frem_report <- function(
     model,
@@ -10825,13 +12001,17 @@ mantra_frem_report <- function(
 #' that supports the credit.
 #'
 #' - `frem`: `karlsson2012` (origin), `yngman2022` (variant implemented); `mantra_references("frem")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
 #'
 #' Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_frem_simulate <- function(
     model,
@@ -10886,13 +12066,17 @@ mantra_frem_simulate <- function(
 #' that supports the credit.
 #'
 #' - `frem`: `karlsson2012` (origin), `yngman2022` (variant implemented); `mantra_references("frem")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
 #'
 #' Yngman, Gunnar; Bjugård Nyberg, Henrik; Nyberg, Joakim; Jonsson, E. Niclas; Karlsson, Mats O. (2022). An introduction to the full random effects model. CPT: Pharmacometrics & Systems Pharmacology 11(2):149-160. https://doi.org/10.1002/psp4.12741
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_frem_predict <- function(
     model,
@@ -10964,9 +12148,11 @@ mantra_frem_predict <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -10976,9 +12162,19 @@ mantra_frem_predict <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_postre_bank <- function(
     model,
@@ -11056,9 +12252,13 @@ mantra_postre_bank <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_postre_surface <- function(
     bank,
@@ -11129,9 +12329,11 @@ mantra_postre_surface <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -11141,9 +12343,19 @@ mantra_postre_surface <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_postre_select <- function(
     model,
@@ -11256,9 +12468,11 @@ mantra_postre_select <- function(
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `scm`: `jonsson1998` (pharmacometric introduction), `psnscm2020` (software precedent); `mantra_references("scm")`.
 #' - `scm-plus`: `svensson2022` (variant implemented), `psnscmplus2020` (software precedent); `mantra_references("scm-plus")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -11276,9 +12490,19 @@ mantra_postre_select <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_postre_stepwise <- function(
     model,
@@ -11391,11 +12615,13 @@ mantra_postre_stepwise <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `postre-lasso`: `tibshirani1996` (origin), `yuan2006` (variant implemented), `ribbing2007` (pharmacometric introduction); `mantra_references("postre-lasso")`.
-#' - `aalasso`: `haem2017` (variant implemented), `psnlasso` (software precedent); `mantra_references("aalasso")`.
-#' - `alasso`: `psnlasso` (software precedent); `mantra_references("alasso")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `aalasso`: `zou2006` (origin), `haem2017` (variant implemented), `psnlasso` (software precedent); `mantra_references("aalasso")`.
+#' - `alasso`: `zou2006` (origin), `psnlasso` (software precedent); `mantra_references("alasso")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Yuan, Ming; Lin, Yi (2006). Model Selection and Estimation in Regression with Grouped Variables. Journal of the Royal Statistical Society Series B: Statistical Methodology 68(1):49-67. https://doi.org/10.1111/j.1467-9868.2005.00532.x
 #'
@@ -11411,15 +12637,27 @@ mantra_postre_stepwise <- function(
 #'
 #' Ribbing, Jakob; Nyberg, Joakim; Caster, Ola; Jonsson, E. Niclas (2007). The lasso—a novel method for predictive covariate model building in nonlinear mixed effects models. Journal of Pharmacokinetics and Pharmacodynamics 34(4):485-517. https://doi.org/10.1007/s10928-007-9057-1
 #'
+#' Zou, Hui (2006). The Adaptive Lasso and Its Oracle Properties. Journal of the American Statistical Association 101(476):1418-1429. https://doi.org/10.1198/016214506000000735
+#'
 #' Haem, Elham; Harling, Kajsa; Ayatollahi, Seyyed Mohammad Taghi; Zare, Najaf; Karlsson, Mats O. (2017). Adjusted adaptive Lasso for covariate model-building in nonlinear mixed-effect pharmacokinetic models. Journal of Pharmacokinetics and Pharmacodynamics 44(1):55-66. https://doi.org/10.1007/s10928-017-9504-6
 #'
 #' PsN (Perl-speaks-NONMEM) (n.d.). lasso user guide, PsN 5.7.2. Perl-speaks-NONMEM (PsN) documentation. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/lasso_userguide.pdf
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_postre_lasso <- function(
     model,
@@ -11530,9 +12768,11 @@ mantra_postre_lasso <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `full-model`: `gastonguay2011` (advocacy); `mantra_references("full-model")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -11544,9 +12784,19 @@ mantra_postre_lasso <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_postre_full_model <- function(
     model,
@@ -11655,9 +12905,11 @@ mantra_postre_full_model <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Karlsson, Mats O. (2012). A full model approach based on the covariance matrix of parameters and covariates. PAGE 21 (2012), Abstract 2455, Venice, Italy. https://www.page-meeting.org/?abstract=2455
 #'
@@ -11671,9 +12923,19 @@ mantra_postre_full_model <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_postre_frem <- function(
     model,
@@ -11784,9 +13046,11 @@ mantra_postre_frem <- function(
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `cossac`: `ayral2021` (origin), `monolix2024` (software precedent); `mantra_references("cossac")`.
 #' - `samba`: `prague2022` (origin); `mantra_references("samba")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -11802,9 +13066,19 @@ mantra_postre_frem <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_postre_search <- function(
     model,
@@ -11916,12 +13190,14 @@ mantra_postre_search <- function(
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `nuts`: `hoffman2014` (origin), `hoffman2014` (variant implemented), `betancourt2017` (variant implemented), `betancourt2016` (variant implemented), `stan2026` (software precedent); `mantra_references("nuts")`.
 #' - `chain-diagnostics`: `vehtari2021` (variant implemented), `gelman1992` (origin), `geyer1992` (origin), `stanposterior2026` (software precedent); `mantra_references("chain-diagnostics")`.
-#' - `regularized-horseshoe`: `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
-#' - `bayesian-group-lasso`: `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
-#' - `projpred`: `piironen2020` (variant implemented); `mantra_references("projpred")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `regularized-horseshoe`: `carvalho2010` (origin), `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
+#' - `bayesian-group-lasso`: `park2008` (variant implemented), `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
+#' - `projpred`: `goutis1998` (origin), `piironen2020` (variant implemented); `mantra_references("projpred")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -11945,19 +13221,35 @@ mantra_postre_search <- function(
 #'
 #' Stan Development Team (2026). posterior: Tools for Working with Posterior Distributions (R package reference: rhat, ess_bulk, ess_tail, mcse_sd, pareto_khat). mc-stan.org. https://mc-stan.org/posterior/reference/rhat.html
 #'
+#' Carvalho, C. M.; Polson, N. G.; Scott, J. G. (2010). The horseshoe estimator for sparse signals. Biometrika 97(2):465-480. https://doi.org/10.1093/biomet/asq017
+#'
 #' Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
 #'
 #' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
 #'
+#' Park, Trevor; Casella, George (2008). The Bayesian Lasso. Journal of the American Statistical Association 103(482):681-686. https://doi.org/10.1198/016214508000000337
+#'
 #' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
+#'
+#' Goutis, Constantinos; Robert, Christian P. (1998). Model choice in generalised linear models: a Bayesian approach via Kullback-Leibler projections. Biometrika 85(1):29-37. https://doi.org/10.1093/biomet/85.1.29
 #'
 #' Piironen, Juho; Paasiniemi, Markus; Vehtari, Aki (2020). Projective inference in high-dimensional problems: Prediction and feature selection. Electronic Journal of Statistics 14(1):2155-2197. https://doi.org/10.1214/20-EJS1711
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_postre_projpred <- function(
     model,
@@ -12064,9 +13356,11 @@ mantra_postre_projpred <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `stlsq`: `brunton2016` (origin); `mantra_references("stlsq")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -12078,9 +13372,19 @@ mantra_postre_projpred <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_postre_library <- function(
     model,
@@ -12183,9 +13487,11 @@ mantra_postre_library <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -12195,9 +13501,19 @@ mantra_postre_library <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_postre_refit <- function(
     model,
@@ -12284,17 +13600,25 @@ mantra_postre_refit <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `regularized-horseshoe`: `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
-#' - `bayesian-group-lasso`: `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `regularized-horseshoe`: `carvalho2010` (origin), `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
+#' - `bayesian-group-lasso`: `park2008` (variant implemented), `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Carvalho, C. M.; Polson, N. G.; Scott, J. G. (2010). The horseshoe estimator for sparse signals. Biometrika 97(2):465-480. https://doi.org/10.1093/biomet/asq017
+#'
 #' Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
 #'
 #' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
 #'
+#' Park, Trevor; Casella, George (2008). The Bayesian Lasso. Journal of the American Statistical Association 103(482):681-686. https://doi.org/10.1198/016214508000000337
+#'
 #' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_postre_export <- function(
     model,
@@ -12359,11 +13683,15 @@ mantra_postre_export <- function(
 #' that supports the credit.
 #'
 #' - `postre-decide`: `pourzanjani2026` (variant implemented); `mantra_references("postre-decide")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_postre_decide <- function(
     model,
@@ -12419,9 +13747,13 @@ mantra_postre_decide <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_postre_check <- function(
     bank,
@@ -12466,9 +13798,13 @@ mantra_postre_check <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_propose_effect_folds <- function(
     events,
@@ -12538,9 +13874,11 @@ mantra_propose_effect_folds <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -12550,9 +13888,19 @@ mantra_propose_effect_folds <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_propose_effect_sample <- function(
     model,
@@ -12631,11 +13979,15 @@ mantra_propose_effect_sample <- function(
 #' that supports the credit.
 #'
 #' - `stlsq`: `brunton2016` (origin); `mantra_references("stlsq")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Brunton, Steven L.; Proctor, Joshua L.; Kutz, J. Nathan (2016). Discovering governing equations from data by sparse identification of nonlinear dynamical systems. Proceedings of the National Academy of Sciences 113(15):3932-3937. https://doi.org/10.1073/pnas.1517384113
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_propose_effect_propose <- function(
     samples,
@@ -12683,9 +14035,13 @@ mantra_propose_effect_propose <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_propose_effect_lower <- function(
     model,
@@ -12763,9 +14119,11 @@ mantra_propose_effect_lower <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -12775,9 +14133,19 @@ mantra_propose_effect_lower <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_propose_effect_refit <- function(
     model,
@@ -12886,9 +14254,11 @@ mantra_propose_effect_refit <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `programmed-network`: `mehta2026` (origin); `mantra_references("programmed-network")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -12900,9 +14270,19 @@ mantra_propose_effect_refit <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_propose_effect_replay <- function(
     model,
@@ -13007,9 +14387,11 @@ mantra_propose_effect_replay <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -13019,9 +14401,19 @@ mantra_propose_effect_replay <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_aggregate_check <- function(
     model,
@@ -13121,9 +14513,11 @@ mantra_aggregate_check <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `aggregate-moments`: `ravva2014` (pharmacometric introduction); `mantra_references("aggregate-moments")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -13135,9 +14529,19 @@ mantra_aggregate_check <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_aggregate_moments <- function(
     model,
@@ -13237,9 +14641,11 @@ mantra_aggregate_moments <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `aggregate-moments`: `ravva2014` (pharmacometric introduction); `mantra_references("aggregate-moments")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -13251,9 +14657,19 @@ mantra_aggregate_moments <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_aggregate_evaluate <- function(
     model,
@@ -13353,9 +14769,11 @@ mantra_aggregate_evaluate <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `aggregate-moments`: `ravva2014` (pharmacometric introduction); `mantra_references("aggregate-moments")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -13367,9 +14785,19 @@ mantra_aggregate_evaluate <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_aggregate_fit <- function(
     model,
@@ -13469,9 +14897,11 @@ mantra_aggregate_fit <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -13481,9 +14911,19 @@ mantra_aggregate_fit <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_aggregate_simulate <- function(
     model,
@@ -13562,9 +15002,13 @@ mantra_aggregate_simulate <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_qsp_compile <- function(
     model,
@@ -13645,9 +15089,11 @@ mantra_qsp_compile <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -13657,9 +15103,19 @@ mantra_qsp_compile <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_qsp_simulate <- function(
     model,
@@ -13782,10 +15238,12 @@ mantra_qsp_simulate <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `qsp-virtual-population`: `allen2016` (pharmacometric introduction), `hainmueller2012` (origin); `mantra_references("qsp-virtual-population")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `qsp-virtual-population`: `klinke2008` (variant implemented), `allen2016` (pharmacometric introduction), `hainmueller2012` (origin); `mantra_references("qsp-virtual-population")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -13793,15 +15251,27 @@ mantra_qsp_simulate <- function(
 #'
 #' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
 #'
+#' Klinke, David J., II (2008). Integrating Epidemiological Data into a Mechanistic Model of Type 2 Diabetes: Validating the Prevalence of Virtual Patients. Annals of Biomedical Engineering 36(2):321-334. https://doi.org/10.1007/s10439-007-9410-y
+#'
 #' Allen, RJ; Rieger, TR; Musante, CJ (2016). Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models. CPT: Pharmacometrics & Systems Pharmacology 5(3):140-146. https://doi.org/10.1002/psp4.12063
 #'
 #' Hainmueller, Jens (2012). Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies. Political Analysis 20(1):25-46. https://doi.org/10.1093/pan/mpr025
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_qsp_cohort <- function(
     model,
@@ -13900,10 +15370,12 @@ mantra_qsp_cohort <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' - `gp-surrogate-screen`: `rasmussen2005` (variant implemented); `mantra_references("gp-surrogate-screen")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -13913,11 +15385,21 @@ mantra_qsp_cohort <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
 #'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
 #'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
 #' Rasmussen, Carl Edward; Williams, Christopher K. I. (2005). Gaussian Processes for Machine Learning. The MIT Press. https://doi.org/10.7551/mitpress/3206.001.0001
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_qsp_surrogate_cohort <- function(
     model,
@@ -14016,10 +15498,12 @@ mantra_qsp_surrogate_cohort <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' - `abc-smc`: `beaumont2009` (variant implemented); `mantra_references("abc-smc")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -14029,11 +15513,21 @@ mantra_qsp_surrogate_cohort <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
 #'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
 #'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
 #' Beaumont, M. A.; Cornuet, J.-M.; Marin, J.-M.; Robert, C. P. (2009). Adaptive approximate Bayesian computation. Biometrika 96(4):983-990. https://doi.org/10.1093/biomet/asp052
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_qsp_abc <- function(
     model,
@@ -14134,9 +15628,11 @@ mantra_qsp_abc <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `nuts`: `hoffman2014` (origin), `hoffman2014` (variant implemented), `betancourt2017` (variant implemented), `betancourt2016` (variant implemented), `stan2026` (software precedent); `mantra_references("nuts")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -14154,9 +15650,19 @@ mantra_qsp_abc <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_qsp_posterior <- function(
     model,
@@ -14257,10 +15763,12 @@ mantra_qsp_posterior <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `pareto-epsilon-constraint`: `tandar2026` (pharmacometric introduction); `mantra_references("pareto-epsilon-constraint")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `pareto-epsilon-constraint`: `hestenes1969` (origin), `tandar2026` (pharmacometric introduction); `mantra_references("pareto-epsilon-constraint")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -14268,13 +15776,25 @@ mantra_qsp_posterior <- function(
 #'
 #' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
 #'
+#' Hestenes, Magnus R. (1969). Multiplier and gradient methods. Journal of Optimization Theory and Applications 4(5):303-320. https://doi.org/10.1007/BF00927673
+#'
 #' Tandar, Sebastian T.; Beldjenna, Massinissa; Nicholl-Morris, Kieran; van Wijk, Rob C.; Guo, Tingjie; Aulin, Linda B. S.; van Hasselt, J. G. Coen (2026). Multi-Objective Optimization of Population-Level Dosing Regimens. Clinical Pharmacokinetics. https://doi.org/10.1007/s40262-026-01714-5
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_qsp_pareto <- function(
     model,
@@ -14379,10 +15899,13 @@ mantra_qsp_pareto <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `sobol-indices`: `saltelli2010` (variant implemented); `mantra_references("sobol-indices")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `sobol-indices`: `sobol2001` (advocacy), `saltelli2010` (variant implemented), `jansen1999` (variant implemented); `mantra_references("sobol-indices")`.
+#' - `morris-elementary-effects`: `morris1991` (origin), `campolongo2007` (variant implemented), `campolongo2011` (variant implemented); `mantra_references("morris-elementary-effects")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -14390,13 +15913,33 @@ mantra_qsp_pareto <- function(
 #'
 #' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
 #'
+#' Sobol′, I.M (2001). Global sensitivity indices for nonlinear mathematical models and their Monte Carlo estimates. Mathematics and Computers in Simulation 55(1-3):271-280. https://doi.org/10.1016/s0378-4754(00)00270-6
+#'
 #' Saltelli, Andrea; Annoni, Paola; Azzini, Ivano; Campolongo, Francesca; Ratto, Marco; Tarantola, Stefano (2010). Variance based sensitivity analysis of model output. Design and estimator for the total sensitivity index. Computer Physics Communications 181(2):259-270. https://doi.org/10.1016/j.cpc.2009.09.018
+#'
+#' Jansen, Michiel J.W. (1999). Analysis of variance designs for model output. Computer Physics Communications 117(1-2):35-43. https://doi.org/10.1016/s0010-4655(98)00154-4
+#'
+#' Morris, Max D. (1991). Factorial Sampling Plans for Preliminary Computational Experiments. Technometrics 33(2):161-174. https://doi.org/10.1080/00401706.1991.10484804
+#'
+#' Campolongo, Francesca; Cariboni, Jessica; Saltelli, Andrea (2007). An effective screening design for sensitivity analysis of large models. Environmental Modelling & Software 22(10):1509-1518. https://doi.org/10.1016/j.envsoft.2006.10.004
+#'
+#' Campolongo, Francesca; Saltelli, Andrea; Cariboni, Jessica (2011). From screening to quantitative sensitivity analysis. A unified approach. Computer Physics Communications 182(4):978-988. https://doi.org/10.1016/j.cpc.2010.12.039
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_qsp_sensitivity <- function(
     model,
@@ -14483,14 +16026,20 @@ mantra_qsp_sensitivity <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `qsp-virtual-population`: `allen2016` (pharmacometric introduction), `hainmueller2012` (origin); `mantra_references("qsp-virtual-population")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `qsp-virtual-population`: `klinke2008` (variant implemented), `allen2016` (pharmacometric introduction), `hainmueller2012` (origin); `mantra_references("qsp-virtual-population")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Klinke, David J., II (2008). Integrating Epidemiological Data into a Mechanistic Model of Type 2 Diabetes: Validating the Prevalence of Virtual Patients. Annals of Biomedical Engineering 36(2):321-334. https://doi.org/10.1007/s10439-007-9410-y
+#'
 #' Allen, RJ; Rieger, TR; Musante, CJ (2016). Efficient Generation and Selection of Virtual Populations in Quantitative Systems Pharmacology Models. CPT: Pharmacometrics & Systems Pharmacology 5(3):140-146. https://doi.org/10.1002/psp4.12063
 #'
 #' Hainmueller, Jens (2012). Entropy Balancing for Causal Effects: A Multivariate Reweighting Method to Produce Balanced Samples in Observational Studies. Political Analysis 20(1):25-46. https://doi.org/10.1093/pan/mpr025
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_qsp_vpop <- function(
     ledger,
@@ -14556,11 +16105,13 @@ mantra_qsp_vpop <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `coleman-li-trust-region`: `coleman1996` (origin), `frohlich2022` (software precedent), `fides2026` (software precedent); `mantra_references("coleman-li-trust-region")`.
+#' - `coleman-li-trust-region`: `coleman1996` (origin), `coleman1994` (variant implemented), `byrd1988` (variant implemented), `frohlich2022` (software precedent), `fides2026` (software precedent); `mantra_references("coleman-li-trust-region")`.
 #' - `deterministic-mechanistic-likelihood`: `raue2013` (advocacy); `mantra_references("deterministic-mechanistic-likelihood")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -14570,6 +16121,10 @@ mantra_qsp_vpop <- function(
 #'
 #' Coleman, Thomas F.; Li, Yuying (1996). An Interior Trust Region Approach for Nonlinear Minimization Subject to Bounds. SIAM Journal on Optimization 6(2):418-445. https://doi.org/10.1137/0806023
 #'
+#' Coleman, Thomas F.; Li, Yuying (1994). On the convergence of interior-reflective Newton methods for nonlinear minimization subject to bounds. Mathematical Programming 67(1-3):189-224. https://doi.org/10.1007/BF01582221
+#'
+#' Byrd, Richard H.; Schnabel, Robert B.; Shultz, Gerald A. (1988). Approximate solution of the trust region problem by minimization over two-dimensional subspaces. Mathematical Programming 40(1-3):247-263. https://doi.org/10.1007/BF01580735
+#'
 #' Fröhlich, Fabian; Sorger, Peter K. (2022). Fides: Reliable trust-region optimization for parameter estimation of ordinary differential equation models. PLOS Computational Biology 18(7):e1010322. https://doi.org/10.1371/journal.pcbi.1010322
 #'
 #' The fides developers (2026). fides: python-based Trust Region Optimization toolbox, version 0.8.2. https://github.com/fides-dev/fides/tree/0.8.2
@@ -14578,9 +16133,19 @@ mantra_qsp_vpop <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_qsp_fit <- function(
     model,
@@ -14685,9 +16250,11 @@ mantra_qsp_fit <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `deterministic-mechanistic-likelihood`: `raue2013` (advocacy); `mantra_references("deterministic-mechanistic-likelihood")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -14699,9 +16266,19 @@ mantra_qsp_fit <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_qsp_profile <- function(
     model,
@@ -14784,9 +16361,24 @@ mantra_qsp_profile <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `pbpk-compile`: `pang1977` (variant implemented), `yu1999` (origin), `poulin2002` (variant implemented), `rodgers2005` (variant implemented), `rodgers2006` (variant implemented); `mantra_references("pbpk-compile")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Pang, K. Sandy; Rowland, Malcolm (1977). Hepatic clearance of drugs. I. Theoretical considerations of a "well-stirred" model and a "parallel tube" model. Influence of hepatic blood flow, plasma and blood cell binding, and the hepatocellular enzymatic activity on hepatic drug clearance. Journal of Pharmacokinetics and Biopharmaceutics 5(6):625-653. https://doi.org/10.1007/BF01059688
+#'
+#' Yu, Lawrence X.; Amidon, Gordon L. (1999). A compartmental absorption and transit model for estimating oral drug absorption. International Journal of Pharmaceutics 186(2):119-125. https://doi.org/10.1016/S0378-5173(99)00147-7
+#'
+#' Poulin, Patrick; Theil, Frank-Peter (2002). Prediction of pharmacokinetics prior to in vivo studies. 1. Mechanism-based prediction of volume of distribution. Journal of Pharmaceutical Sciences 91(1):129-156. https://doi.org/10.1002/jps.10005
+#'
+#' Rodgers, Trudy; Leahy, David; Rowland, Malcolm (2005). Physiologically based pharmacokinetic modeling 1: predicting the tissue distribution of moderate-to-strong bases. Journal of Pharmaceutical Sciences 94(6):1259-1276. https://doi.org/10.1002/jps.20322
+#'
+#' Rodgers, Trudy; Rowland, Malcolm (2006). Physiologically based pharmacokinetic modelling 2: predicting the tissue distribution of acids, very weak bases, neutrals and zwitterions. Journal of Pharmaceutical Sciences 95(6):1238-1257. https://doi.org/10.1002/jps.20502
 #' @export
 mantra_pbpk_compile <- function(
     system,
@@ -14856,9 +16448,11 @@ mantra_pbpk_compile <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -14868,9 +16462,19 @@ mantra_pbpk_compile <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_pbpk_audit <- function(
     system,
@@ -14972,9 +16576,11 @@ mantra_pbpk_audit <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -14984,9 +16590,19 @@ mantra_pbpk_audit <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_pbpk_trial <- function(
     system,
@@ -15089,9 +16705,11 @@ mantra_pbpk_trial <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -15101,9 +16719,19 @@ mantra_pbpk_trial <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_pbpk_population <- function(
     system,
@@ -15208,9 +16836,11 @@ mantra_pbpk_population <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -15220,9 +16850,19 @@ mantra_pbpk_population <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_pbpk_calibrate <- function(
     system,
@@ -15326,9 +16966,11 @@ mantra_pbpk_calibrate <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -15338,9 +16980,19 @@ mantra_pbpk_calibrate <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_pbpk_credibility <- function(
     system,
@@ -15440,10 +17092,12 @@ mantra_pbpk_credibility <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' - `mbam`: `transtrum2014` (origin), `transtrum2016` (variant implemented); `mantra_references("mbam")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -15453,13 +17107,23 @@ mantra_pbpk_credibility <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #'
 #' Transtrum, Mark K.; Qiu, Peng (2014). Model Reduction by Manifold Boundaries. Physical Review Letters 113(9):098701. https://doi.org/10.1103/PhysRevLett.113.098701
 #'
 #' Transtrum, Mark K.; Qiu, Peng (2016). Bridging Mechanistic and Phenomenological Models of Complex Biological Systems. PLOS Computational Biology 12(5):e1004915. https://doi.org/10.1371/journal.pcbi.1004915
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_reduce_trace <- function(
     model,
@@ -15559,10 +17223,12 @@ mantra_reduce_trace <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' - `mbam`: `transtrum2014` (origin), `transtrum2016` (variant implemented); `mantra_references("mbam")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -15572,13 +17238,23 @@ mantra_reduce_trace <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #'
 #' Transtrum, Mark K.; Qiu, Peng (2014). Model Reduction by Manifold Boundaries. Physical Review Letters 113(9):098701. https://doi.org/10.1103/PhysRevLett.113.098701
 #'
 #' Transtrum, Mark K.; Qiu, Peng (2016). Bridging Mechanistic and Phenomenological Models of Complex Biological Systems. PLOS Computational Biology 12(5):e1004915. https://doi.org/10.1371/journal.pcbi.1004915
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_reduce_limit <- function(
     model,
@@ -15661,9 +17337,13 @@ mantra_reduce_limit <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_mmf_check <- function(
     request,
@@ -15710,9 +17390,13 @@ mantra_mmf_check <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_mmf_build <- function(
     request,
@@ -15757,9 +17441,13 @@ mantra_mmf_build <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_mmf_verify <- function(
     dir,
@@ -15804,9 +17492,13 @@ mantra_mmf_verify <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_exchange_sbml_import <- function(
     sbml,
@@ -15856,9 +17548,13 @@ mantra_exchange_sbml_import <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_exchange_sbml_export <- function(
     model,
@@ -15905,9 +17601,13 @@ mantra_exchange_sbml_export <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_exchange_petab_import <- function(
     problem,
@@ -15961,9 +17661,13 @@ mantra_exchange_petab_import <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_exchange_omex_export <- function(
     model,
@@ -16038,9 +17742,11 @@ mantra_exchange_omex_export <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -16050,9 +17756,19 @@ mantra_exchange_omex_export <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_discriminate_check <- function(
     model_a,
@@ -16154,10 +17870,14 @@ mantra_discriminate_check <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `vuong`: `vuong1989` (origin); `mantra_references("vuong")`.
+#' - `likelihood-ratio`: `wilks1938` (origin); `mantra_references("likelihood-ratio")`.
+#' - `aic`: `akaike1974` (variant implemented); `mantra_references("aic")`.
 #' - `bic`: `schwarz1978` (origin); `mantra_references("bic")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -16167,13 +17887,27 @@ mantra_discriminate_check <- function(
 #'
 #' Vuong, Quang H. (1989). Likelihood Ratio Tests for Model Selection and Non-Nested Hypotheses. Econometrica 57(2):307-333. https://doi.org/10.2307/1912557
 #'
+#' Wilks, S. S. (1938). The Large-Sample Distribution of the Likelihood Ratio for Testing Composite Hypotheses. The Annals of Mathematical Statistics 9(1):60-62. https://doi.org/10.1214/aoms/1177732360
+#'
+#' Akaike, H. (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19(6):716-723. https://doi.org/10.1109/tac.1974.1100705
+#'
 #' Schwarz, Gideon (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. https://doi.org/10.1214/aos/1176344136
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_discriminate_apply <- function(
     model_a,
@@ -16277,11 +18011,16 @@ mantra_discriminate_apply <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
+#' - `clopper-pearson`: `clopper1934` (origin); `mantra_references("clopper-pearson")`.
 #' - `vuong`: `vuong1989` (origin); `mantra_references("vuong")`.
+#' - `likelihood-ratio`: `wilks1938` (origin); `mantra_references("likelihood-ratio")`.
+#' - `aic`: `akaike1974` (variant implemented); `mantra_references("aic")`.
 #' - `bic`: `schwarz1978` (origin); `mantra_references("bic")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -16289,15 +18028,31 @@ mantra_discriminate_apply <- function(
 #'
 #' Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
 #'
+#' Clopper, C. J.; Pearson, E. S. (1934). The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial. Biometrika 26(4):404-413. https://doi.org/10.1093/biomet/26.4.404
+#'
 #' Vuong, Quang H. (1989). Likelihood Ratio Tests for Model Selection and Non-Nested Hypotheses. Econometrica 57(2):307-333. https://doi.org/10.2307/1912557
+#'
+#' Wilks, S. S. (1938). The Large-Sample Distribution of the Likelihood Ratio for Testing Composite Hypotheses. The Annals of Mathematical Statistics 9(1):60-62. https://doi.org/10.1214/aoms/1177732360
+#'
+#' Akaike, H. (1974). A new look at the statistical model identification. IEEE Transactions on Automatic Control 19(6):716-723. https://doi.org/10.1109/tac.1974.1100705
 #'
 #' Schwarz, Gideon (1978). Estimating the Dimension of a Model. The Annals of Statistics 6(2):461-464. https://doi.org/10.1214/aos/1176344136
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_discriminate_study <- function(
     model_a,
@@ -16401,9 +18156,11 @@ mantra_discriminate_study <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `discriminate-mapped`: `vong2012` (origin); `mantra_references("discriminate-mapped")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -16415,9 +18172,19 @@ mantra_discriminate_study <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_discriminate_mapped <- function(
     model_a,
@@ -16524,9 +18291,11 @@ mantra_discriminate_mapped <- function(
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
 #' - `discriminate-parametric`: `ueckert2016` (origin); `mantra_references("discriminate-parametric")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -16538,9 +18307,19 @@ mantra_discriminate_mapped <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_discriminate_parametric <- function(
     model_a,
@@ -16645,9 +18424,11 @@ mantra_discriminate_parametric <- function(
 #' - `damped-newton`: `armijo1966` (variant implemented); `mantra_references("damped-newton")`.
 #' - `fisher-scoring`: `fisher1925` (origin), `armijo1966` (variant implemented); `mantra_references("fisher-scoring")`.
 #' - `trust-region`: `steihaug1983` (origin); `mantra_references("trust-region")`.
-#' - `factored-joint-pass`: `hardy2006` (variant implemented); `mantra_references("factored-joint-pass")`.
+#' - `factored-joint-pass`: `hardy2006` (variant implemented), `constantine1996` (origin); `mantra_references("factored-joint-pass")`.
+#' - `checkpointed-adjoint`: `cao2003` (variant implemented); `mantra_references("checkpointed-adjoint")`.
 #' - `contracted-adjoint`: `vandebeek2026` (origin); `mantra_references("contracted-adjoint")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `kalman-information`: `cavanaugh1996` (variant implemented); `mantra_references("kalman-information")`.
 #' @references
 #' Armijo, Larry (1966). Minimization of functions having Lipschitz continuous first partial derivatives. Pacific Journal of Mathematics 16(1):1-3. https://doi.org/10.2140/pjm.1966.16.1
 #'
@@ -16657,9 +18438,19 @@ mantra_discriminate_parametric <- function(
 #'
 #' Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 #'
+#' Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+#'
+#' Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+#'
 #' van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+#'
+#' Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 #' @export
 mantra_discriminate_geometry <- function(
     model_a,
@@ -16736,9 +18527,9 @@ mantra_discriminate_geometry <- function(
 #' that supports the credit.
 #'
 #' - `population-prior`: `gisleskog2002` (pharmacometric introduction), `nmhelpnwpri` (software precedent), `bauer2022` (software precedent), `johnston2024` (advocacy), `gelman2006` (advocacy); `mantra_references("population-prior")`.
-#' - `regularized-horseshoe`: `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
-#' - `bayesian-group-lasso`: `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `regularized-horseshoe`: `carvalho2010` (origin), `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
+#' - `bayesian-group-lasso`: `park2008` (variant implemented), `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Gisleskog, Per O.; Karlsson, Mats O.; Beal, Stuart L. (2002). Use of Prior Information to Stabilize a Population Data Analysis. Journal of Pharmacokinetics and Pharmacodynamics 29(5-6):473-505. https://doi.org/10.1023/a:1022972420004
 #'
@@ -16750,13 +18541,21 @@ mantra_discriminate_geometry <- function(
 #'
 #' Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
 #'
+#' Carvalho, C. M.; Polson, N. G.; Scott, J. G. (2010). The horseshoe estimator for sparse signals. Biometrika 97(2):465-480. https://doi.org/10.1093/biomet/asq017
+#'
 #' Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
 #'
 #' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
 #'
+#' Park, Trevor; Casella, George (2008). The Bayesian Lasso. Journal of the American Statistical Association 103(482):681-686. https://doi.org/10.1198/016214508000000337
+#'
 #' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_prior_check <- function(
     model,
@@ -16805,9 +18604,9 @@ mantra_prior_check <- function(
 #' that supports the credit.
 #'
 #' - `population-prior`: `gisleskog2002` (pharmacometric introduction), `nmhelpnwpri` (software precedent), `bauer2022` (software precedent), `johnston2024` (advocacy), `gelman2006` (advocacy); `mantra_references("population-prior")`.
-#' - `regularized-horseshoe`: `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
-#' - `bayesian-group-lasso`: `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `regularized-horseshoe`: `carvalho2010` (origin), `piironen2017` (origin), `pourzanjani2026` (pharmacometric introduction); `mantra_references("regularized-horseshoe")`.
+#' - `bayesian-group-lasso`: `park2008` (variant implemented), `kyung2010` (variant implemented); `mantra_references("bayesian-group-lasso")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Gisleskog, Per O.; Karlsson, Mats O.; Beal, Stuart L. (2002). Use of Prior Information to Stabilize a Population Data Analysis. Journal of Pharmacokinetics and Pharmacodynamics 29(5-6):473-505. https://doi.org/10.1023/a:1022972420004
 #'
@@ -16819,13 +18618,21 @@ mantra_prior_check <- function(
 #'
 #' Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
 #'
+#' Carvalho, C. M.; Polson, N. G.; Scott, J. G. (2010). The horseshoe estimator for sparse signals. Biometrika 97(2):465-480. https://doi.org/10.1093/biomet/asq017
+#'
 #' Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
 #'
 #' Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
 #'
+#' Park, Trevor; Casella, George (2008). The Bayesian Lasso. Journal of the American Statistical Association 103(482):681-686. https://doi.org/10.1198/016214508000000337
+#'
 #' Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_prior_predictive <- function(
     model,
@@ -16889,7 +18696,7 @@ mantra_prior_predictive <- function(
 #' that supports the credit.
 #'
 #' - `population-prior`: `gisleskog2002` (pharmacometric introduction), `nmhelpnwpri` (software precedent), `bauer2022` (software precedent), `johnston2024` (advocacy), `gelman2006` (advocacy); `mantra_references("population-prior")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Gisleskog, Per O.; Karlsson, Mats O.; Beal, Stuart L. (2002). Use of Prior Information to Stabilize a Population Data Analysis. Journal of Pharmacokinetics and Pharmacodynamics 29(5-6):473-505. https://doi.org/10.1023/a:1022972420004
 #'
@@ -16901,7 +18708,11 @@ mantra_prior_predictive <- function(
 #'
 #' Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_prior_from_fit <- function(
     bundle = NULL,
@@ -16969,9 +18780,13 @@ mantra_prior_from_fit <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_prior_policy <- function(
     base,
@@ -17018,9 +18833,13 @@ mantra_prior_policy <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_schemas <- function(
     role = NULL,
@@ -17067,9 +18886,13 @@ mantra_document_schemas <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_show <- function(
     schema = NULL,
@@ -17124,9 +18947,13 @@ mantra_document_show <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_check <- function(
     file,
@@ -17171,9 +18998,13 @@ mantra_document_check <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_new <- function(
     schema,
@@ -17215,9 +19046,13 @@ mantra_document_new <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_open <- function(
     file,
@@ -17269,9 +19104,13 @@ mantra_document_open <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_set <- function(
     draft,
@@ -17332,9 +19171,13 @@ mantra_document_set <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_unset <- function(
     draft,
@@ -17383,9 +19226,13 @@ mantra_document_unset <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_choose <- function(
     draft,
@@ -17443,9 +19290,13 @@ mantra_document_choose <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_insert <- function(
     draft,
@@ -17506,9 +19357,13 @@ mantra_document_insert <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_remove <- function(
     draft,
@@ -17556,9 +19411,13 @@ mantra_document_remove <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_move <- function(
     draft,
@@ -17608,9 +19467,13 @@ mantra_document_move <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_import <- function(
     draft,
@@ -17659,9 +19522,13 @@ mantra_document_import <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_apply <- function(
     draft,
@@ -17706,9 +19573,13 @@ mantra_document_apply <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_status <- function(
     draft,
@@ -17752,9 +19623,13 @@ mantra_document_status <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_export <- function(
     draft,
@@ -17802,9 +19677,13 @@ mantra_document_export <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_prompt <- function(
     draft,
@@ -17848,9 +19727,13 @@ mantra_document_prompt <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_document_migrate <- function(
     file,
@@ -17893,9 +19776,13 @@ mantra_document_migrate <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_timeline <- function(
     events,
@@ -17956,9 +19843,13 @@ mantra_plot_timeline <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_observations <- function(
     events,
@@ -18050,13 +19941,20 @@ mantra_plot_observations <- function(
 #' that supports the credit.
 #'
 #' - `npde`: `brendel2006` (origin), `comets2008` (variant implemented); `mantra_references("npde")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `cwres`: `hooker2007` (origin), `hooker2007` (variant implemented); `mantra_references("cwres")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
 #'
 #' Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
 #'
+#' Hooker, Andrew C.; Staatz, Christine E.; Karlsson, Mats O. (2007). Conditional Weighted Residuals (CWRES): A Model Diagnostic for the FOCE Method. Pharmaceutical Research 24(12):2187-2197. https://doi.org/10.1007/s11095-007-9361-x
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_residuals <- function(
     source,
@@ -18129,9 +20027,16 @@ mantra_plot_residuals <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `cwres`: `hooker2007` (origin), `hooker2007` (variant implemented); `mantra_references("cwres")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Hooker, Andrew C.; Staatz, Christine E.; Karlsson, Mats O. (2007). Conditional Weighted Residuals (CWRES): A Model Diagnostic for the FOCE Method. Pharmaceutical Research 24(12):2187-2197. https://doi.org/10.1007/s11095-007-9361-x
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_goodness_of_fit <- function(
     source,
@@ -18210,11 +20115,18 @@ mantra_plot_goodness_of_fit <- function(
 #' that supports the credit.
 #'
 #' - `shrinkage`: `savic2009` (origin); `mantra_references("shrinkage")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `shash-check`: `jones2009` (origin); `mantra_references("shash-check")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Savic, Radojka M.; Karlsson, Mats O. (2009). Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions. The AAPS Journal 11(3):558-569. https://doi.org/10.1208/s12248-009-9133-0
 #'
+#' Jones, M. C.; Pewsey, A. (2009). Sinh-arcsinh distributions. Biometrika 96(4):761-780. https://doi.org/10.1093/biomet/asp053
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_random_effects <- function(
     source,
@@ -18288,11 +20200,15 @@ mantra_plot_random_effects <- function(
 #' that supports the credit.
 #'
 #' - `shrinkage`: `savic2009` (origin); `mantra_references("shrinkage")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Savic, Radojka M.; Karlsson, Mats O. (2009). Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions. The AAPS Journal 11(3):558-569. https://doi.org/10.1208/s12248-009-9133-0
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_shrinkage <- function(
     source,
@@ -18355,9 +20271,13 @@ mantra_plot_shrinkage <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_simulation <- function(
     source,
@@ -18417,9 +20337,13 @@ mantra_plot_simulation <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_trace <- function(
     source,
@@ -18464,9 +20388,13 @@ mantra_plot_trace <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_posterior_trace <- function(
     source,
@@ -18528,13 +20456,20 @@ mantra_plot_posterior_trace <- function(
 #' that supports the credit.
 #'
 #' - `npde`: `brendel2006` (origin), `comets2008` (variant implemented); `mantra_references("npde")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `cwres`: `hooker2007` (origin), `hooker2007` (variant implemented); `mantra_references("cwres")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
 #'
 #' Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
 #'
+#' Hooker, Andrew C.; Staatz, Christine E.; Karlsson, Mats O. (2007). Conditional Weighted Residuals (CWRES): A Model Diagnostic for the FOCE Method. Pharmaceutical Research 24(12):2187-2197. https://doi.org/10.1007/s11095-007-9361-x
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_residual_histogram <- function(
     source,
@@ -18600,13 +20535,20 @@ mantra_plot_residual_histogram <- function(
 #' that supports the credit.
 #'
 #' - `npde`: `brendel2006` (origin), `comets2008` (variant implemented); `mantra_references("npde")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `cwres`: `hooker2007` (origin), `hooker2007` (variant implemented); `mantra_references("cwres")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentré, France (2006). Metrics for External Model Evaluation with an Application to the Population Pharmacokinetics of Gliclazide. Pharmaceutical Research 23(9):2036-2049. https://doi.org/10.1007/s11095-006-9067-5
 #'
 #' Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
 #'
+#' Hooker, Andrew C.; Staatz, Christine E.; Karlsson, Mats O. (2007). Conditional Weighted Residuals (CWRES): A Model Diagnostic for the FOCE Method. Pharmaceutical Research 24(12):2187-2197. https://doi.org/10.1007/s11095-007-9361-x
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_residual_qq <- function(
     source,
@@ -18674,9 +20616,13 @@ mantra_plot_residual_qq <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_forest <- function(
     sources = NULL,
@@ -18754,11 +20700,15 @@ mantra_plot_forest <- function(
 #' that supports the credit.
 #'
 #' - `sample-quantiles`: `hyndman1996` (origin), `hyndman1996` (variant implemented), `hyndman1996` (advocacy); `mantra_references("sample-quantiles")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. The American Statistician 50(4):361-365. https://doi.org/10.1080/00031305.1996.10473566
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_exposure_forest <- function(
     sources,
@@ -18827,9 +20777,13 @@ mantra_plot_exposure_forest <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_correlation <- function(
     source,
@@ -18869,9 +20823,13 @@ mantra_plot_correlation <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_spectrum <- function(
     source,
@@ -18912,9 +20870,13 @@ mantra_plot_spectrum <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_comparison <- function(
     comparison,
@@ -18984,9 +20946,13 @@ mantra_plot_comparison <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_slice <- function(
     source,
@@ -19092,9 +21058,13 @@ mantra_plot_slice <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_vectors <- function(
     source,
@@ -19172,9 +21142,13 @@ mantra_plot_vectors <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_covariate_effects <- function(
     sources,
@@ -19231,9 +21205,13 @@ mantra_plot_covariate_effects <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_frem_variability <- function(
     source,
@@ -19278,9 +21256,13 @@ mantra_plot_frem_variability <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_covariate_search <- function(
     source,
@@ -19323,9 +21305,13 @@ mantra_plot_covariate_search <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_decision <- function(
     source,
@@ -19371,9 +21357,13 @@ mantra_plot_decision <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_covariate_correlation <- function(
     source,
@@ -19452,9 +21442,13 @@ mantra_plot_covariate_correlation <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_surface <- function(
     source,
@@ -19571,9 +21565,13 @@ mantra_plot_surface <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_frames <- function(
     spec,
@@ -19626,9 +21624,13 @@ mantra_plot_frames <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_sensitivity <- function(
     source,
@@ -19683,9 +21685,13 @@ mantra_plot_sensitivity <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_qsp_fit <- function(
     source,
@@ -19747,9 +21753,13 @@ mantra_plot_qsp_fit <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_trajectories <- function(
     source,
@@ -19820,11 +21830,15 @@ mantra_plot_trajectories <- function(
 #' that supports the credit.
 #'
 #' - `sample-quantiles`: `hyndman1996` (origin), `hyndman1996` (variant implemented), `hyndman1996` (advocacy); `mantra_references("sample-quantiles")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. The American Statistician 50(4):361-365. https://doi.org/10.1080/00031305.1996.10473566
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_envelope <- function(
     source,
@@ -19898,9 +21912,13 @@ mantra_plot_envelope <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_ridgeline <- function(
     sources,
@@ -19980,8 +21998,9 @@ mantra_plot_ridgeline <- function(
 #'
 #' - `vpc`: `holford2005` (pharmacometric introduction), `karlsson2008` (advocacy), `karlsson2008` (variant implemented); `mantra_references("vpc")`.
 #' - `categorical-vpc`: `tidyvpc` (software precedent); `mantra_references("categorical-vpc")`.
-#' - `event-process-vpc`: `turnbull1976` (origin); `mantra_references("event-process-vpc")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `survival-vpc`: `kaplan1958` (variant implemented); `mantra_references("survival-vpc")`.
+#' - `event-process-vpc`: `turnbull1976` (origin), `lawless1995` (variant implemented), `aalen1978` (origin), `kaplan1958` (variant implemented); `mantra_references("event-process-vpc")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Holford, Nick (2005). The Visual Predictive Check – Superiority to Standard Diagnostic (Rorschach) Plots. PAGE 14 (2005) Abstr 738. https://www.page-meeting.org/?abstract=738
 #'
@@ -19989,9 +22008,19 @@ mantra_plot_ridgeline <- function(
 #'
 #' Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvpc: VPC Percentiles and Prediction Intervals. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.tidyvpc
 #'
+#' Kaplan, E. L.; Meier, Paul (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481. https://doi.org/10.1080/01621459.1958.10501452
+#'
 #' Turnbull, Bruce W. (1976). The Empirical Distribution Function with Arbitrarily Grouped, Censored and Truncated Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 38(3):290-295. https://doi.org/10.1111/j.2517-6161.1976.tb01597.x
 #'
+#' Lawless, J. F.; Nadeau, C. (1995). Some Simple Robust Methods for the Analysis of Recurrent Events. Technometrics 37(2):158-168. https://doi.org/10.1080/00401706.1995.10484300
+#'
+#' Aalen, Odd O.; Johansen, Søren (1978). An Empirical Transition Matrix for Non-homogeneous Markov Chains Based on Censored Observations. Scandinavian Journal of Statistics 5(3):141-150. https://www.jstor.org/stable/4615704
+#'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_vpc <- function(
     source,
@@ -20064,16 +22093,22 @@ mantra_plot_vpc <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `nca-check`: `acharya2016` (software precedent), `pknca` (software precedent), `opnca` (software precedent); `mantra_references("nca-check")`.
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `nca-check`: `acharya2016` (software precedent), `pknca` (software precedent), `denney2015` (software precedent), `opnca` (software precedent); `mantra_references("nca-check")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
 #' Acharya, Chayan; Hooker, Andrew C.; Türkyılmaz, Gülbeyaz Yıldız; Jönsson, Siv; Karlsson, Mats O. (2016). A diagnostic tool for population models using non-compartmental analysis: The ncappc package for R. Computer Methods and Programs in Biomedicine 127:83-93. https://doi.org/10.1016/j.cmpb.2016.01.013
 #'
 #' Denney, Bill; Buckeridge, Clare; Rodriguez, Gerardo Jose (2015). PKNCA: Perform Pharmacokinetic Non-Compartmental Analysis. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.pknca
 #'
+#' Denney, William S.; Duvvuri, Sridhar; Buckeridge, Clare (2015). Simple, Automatic Noncompartmental Analysis: The PKNCA R Package. Journal of Pharmacokinetics and Pharmacodynamics (ACoP6 abstracts, supplement S1) 42(S1):S11-S107 (abstract T-51, p. S65). https://doi.org/10.1007/s10928-015-9432-2
+#'
 #' Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
 #'
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_nca_check <- function(
     source,
@@ -20119,9 +22154,13 @@ mantra_plot_nca_check <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_model_map <- function(
     model,
@@ -20173,9 +22212,13 @@ mantra_plot_model_map <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_render <- function(
     spec,
@@ -20232,9 +22275,13 @@ mantra_plot_render <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_validate <- function(
     spec,
@@ -20270,9 +22317,13 @@ mantra_plot_validate <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_migrate <- function(
     spec,
@@ -20310,9 +22361,13 @@ mantra_plot_migrate <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_plot_theme <- function(
     name,
@@ -20354,9 +22409,13 @@ mantra_plot_theme <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_job_submit <- function(
     command,
@@ -20402,9 +22461,13 @@ mantra_job_submit <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_job_list <- function(
     jobs_root = NULL,
@@ -20443,9 +22506,13 @@ mantra_job_list <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_job_status <- function(
     job,
@@ -20487,9 +22554,13 @@ mantra_job_status <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_job_attach <- function(
     job,
@@ -20533,9 +22604,13 @@ mantra_job_attach <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_job_cancel <- function(
     job,
@@ -20580,9 +22655,13 @@ mantra_job_cancel <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_job_reconcile <- function(
     job,
@@ -20628,9 +22707,13 @@ mantra_job_reconcile <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_job_sync <- function(
     job,
@@ -20674,9 +22757,13 @@ mantra_job_sync <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_job_retrieve <- function(
     job,
@@ -20717,9 +22804,13 @@ mantra_job_retrieve <- function(
 #' Published methods this command runs. [mantra_references()] gives the passage of each work
 #' that supports the credit.
 #'
-#' - `sparse-lu`: `demmel1999` (variant implemented); `mantra_references("sparse-lu")`.
+#' - `sparse-lu`: `gilbert1988` (variant implemented), `demmel1999` (variant implemented), `davis2004colamd` (variant implemented); `mantra_references("sparse-lu")`.
 #' @references
+#' Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+#'
 #' Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+#'
+#' Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 #' @export
 mantra_site_check <- function(
     profile,

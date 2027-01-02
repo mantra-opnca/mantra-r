@@ -108,10 +108,13 @@ that supports the credit.
 \item \code{damped-newton}: \code{armijo1966} (variant implemented); \code{mantra_references("damped-newton")}.
 \item \code{fisher-scoring}: \code{fisher1925} (origin), \code{armijo1966} (variant implemented); \code{mantra_references("fisher-scoring")}.
 \item \code{trust-region}: \code{steihaug1983} (origin); \code{mantra_references("trust-region")}.
-\item \code{first-order-fisher-rao}: \code{stromberg2016} (variant implemented), \code{hooker2014} (software precedent), \code{leroux2022} (software precedent); \code{mantra_references("first-order-fisher-rao")}.
-\item \code{factored-joint-pass}: \code{hardy2006} (variant implemented); \code{mantra_references("factored-joint-pass")}.
+\item \code{first-order-fisher-rao}: \code{mentre1997} (pharmacometric introduction), \code{retout2001} (variant implemented), \code{stromberg2016} (variant implemented), \code{hooker2014} (software precedent), \code{leroux2022} (software precedent), \code{foracchia2004} (software precedent), \code{nyberg2012} (software precedent); \code{mantra_references("first-order-fisher-rao")}.
+\item \code{weighted-chi-square}: \code{kent1982} (origin), \code{ruben1962} (variant implemented), \code{farebrother1984} (variant implemented); \code{mantra_references("weighted-chi-square")}.
+\item \code{factored-joint-pass}: \code{hardy2006} (variant implemented), \code{constantine1996} (origin); \code{mantra_references("factored-joint-pass")}.
+\item \code{checkpointed-adjoint}: \code{cao2003} (variant implemented); \code{mantra_references("checkpointed-adjoint")}.
 \item \code{contracted-adjoint}: \code{vandebeek2026} (origin); \code{mantra_references("contracted-adjoint")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{kalman-information}: \code{cavanaugh1996} (variant implemented); \code{mantra_references("kalman-information")}.
 }
 }
 
@@ -122,17 +125,41 @@ Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings
 
 Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large Scale Optimization. SIAM Journal on Numerical Analysis 20(3):626-637. https://doi.org/10.1137/0720042
 
+Mentré, France; Mallet, Alain; Baccar, Doha (1997). Optimal design in random-effects regression models. Biometrika 84(2):429-442. https://doi.org/10.1093/biomet/84.2.429
+
+Retout, Sylvie; Duffull, Stephen; Mentré, France (2001). Development and implementation of the population Fisher information matrix for the evaluation of population pharmacokinetic designs. Computer Methods and Programs in Biomedicine 65(2):141-151. https://doi.org/10.1016/s0169-2607(00)00117-6
+
 Strömberg, Eric A.; Nyberg, Joakim; Hooker, Andrew C. (2016). The effect of Fisher information matrix approximation methods in population optimal design calculations. Journal of Pharmacokinetics and Pharmacodynamics 43(6):609-619. https://doi.org/10.1007/s10928-016-9499-4
 
 Hooker, Andrew C.; Foracchia, Marco; Ueckert, Sebastian; Nyberg, Joakim (2014). PopED: Population (and Individual) Optimal Experimental Design. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.poped
 
 Leroux, Romain (2022). PFIM: Population Fisher Information Matrix. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.pfim
 
+Foracchia, Marco; Hooker, Andrew; Vicini, Paolo; Ruggeri, Alfredo (2004). poped, a software for optimal experiment design in population kinetics. Computer Methods and Programs in Biomedicine 74(1):29-46. https://doi.org/10.1016/s0169-2607(03)00073-7
+
+Nyberg, Joakim; Ueckert, Sebastian; Strömberg, Eric A.; Hennig, Stefanie; Karlsson, Mats O.; Hooker, Andrew C. (2012). PopED: An extended, parallelized, nonlinear mixed effects models optimal design tool. Computer Methods and Programs in Biomedicine 108(2):789-805. https://doi.org/10.1016/j.cmpb.2012.05.005
+
+Kent, John T. (1982). Robust properties of likelihood ratio tests. Biometrika 69(1):19-27. https://doi.org/10.1093/biomet/69.1.19
+
+Ruben, Harold (1962). Probability Content of Regions Under Spherical Normal Distributions, IV: The Distribution of Homogeneous and Non-Homogeneous Quadratic Functions of Normal Variables. The Annals of Mathematical Statistics 33(2):542-570. https://doi.org/10.1214/aoms/1177704580
+
+Farebrother, R. W. (1984). Algorithm AS 204: The Distribution of a Positive Linear Combination of χ 2 Random Variables. Applied Statistics 33(3):332-339. https://doi.org/10.2307/2347721
+
 Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
+
+Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+
+Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
 
 van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+
+Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 }
 \seealso{
 \code{mantra_cli_help("screen-covariates")} prints the command line help.

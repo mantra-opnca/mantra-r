@@ -69,13 +69,16 @@ Published methods this command runs. \code{\link[=mantra_references]{mantra_refe
 that supports the credit.
 \itemize{
 \item \code{complete-data-louis}: \code{louis1982} (origin); \code{mantra_references("complete-data-louis")}.
-\item \code{d-ofv}: \code{niebecker2013} (origin), \code{dosne2016b} (variant implemented), \code{dosne2016a} (variant implemented); \code{mantra_references("d-ofv")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{uncertainty}: \code{efron1978} (variant implemented); \code{mantra_references("uncertainty")}.
+\item \code{d-ofv}: \code{niebecker2013} (origin), \code{dosne2016b} (variant implemented), \code{dosne2016a} (variant implemented), \code{dvoretzky1956} (origin), \code{massart1990} (variant implemented); \code{mantra_references("d-ofv")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
 }
 }
 
 \references{
 Louis, Thomas A. (1982). Finding the observed information matrix when using the EM algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 44(2):226-233. https://doi.org/10.1111/j.2517-6161.1982.tb01203.x
+
+Efron, Bradley; Hinkley, David V. (1978). Assessing the accuracy of the maximum likelihood estimator: Observed versus expected Fisher information. Biometrika 65(3):457-483. https://doi.org/10.1093/biomet/65.3.457
 
 Niebecker, Ronald; Karlsson, Mats O. (2013). Are datasets for NLME models large enough for a bootstrap to provide reliable parameter uncertainty distributions? PAGE 22 (2013) Abstr 2899. https://www.page-meeting.org/?abstract=2899
 
@@ -83,7 +86,15 @@ Dosne, Anne-Gaëlle; Niebecker, Ronald; Karlsson, Mats O. (2016). dOFV distribut
 
 Dosne, Anne-Gaëlle; Bergstrand, Martin; Harling, Kajsa; Karlsson, Mats O. (2016). Improving the estimation of parameter uncertainty distributions in nonlinear mixed effects models using sampling importance resampling. Journal of Pharmacokinetics and Pharmacodynamics 43(6):583-596. https://doi.org/10.1007/s10928-016-9487-8
 
+Dvoretzky, A.; Kiefer, J.; Wolfowitz, J. (1956). Asymptotic Minimax Character of the Sample Distribution Function and of the Classical Multinomial Estimator. The Annals of Mathematical Statistics 27(3):642-669. https://doi.org/10.1214/aoms/1177728174
+
+Massart, P. (1990). The Tight Constant in the Dvoretzky-Kiefer-Wolfowitz Inequality. The Annals of Probability 18(3):1269-1283. https://doi.org/10.1214/aop/1176990746
+
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 }
 \seealso{
 \code{mantra_cli_help("uncertainty")} prints the command line help.

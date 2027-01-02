@@ -68,9 +68,9 @@ input objects and output files work in every command function.
 Published methods this command runs. \code{\link[=mantra_references]{mantra_references()}} gives the passage of each work
 that supports the credit.
 \itemize{
-\item \code{d-ofv}: \code{niebecker2013} (origin), \code{dosne2016b} (variant implemented), \code{dosne2016a} (variant implemented); \code{mantra_references("d-ofv")}.
-\item \code{sir}: \code{dosne2013} (pharmacometric introduction), \code{dosne2016a} (pharmacometric introduction), \code{dosne2017} (variant implemented), \code{psn2024} (software precedent); \code{mantra_references("sir")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{d-ofv}: \code{niebecker2013} (origin), \code{dosne2016b} (variant implemented), \code{dosne2016a} (variant implemented), \code{dvoretzky1956} (origin), \code{massart1990} (variant implemented); \code{mantra_references("d-ofv")}.
+\item \code{sir}: \code{rubin1987} (variant implemented), \code{dosne2013} (pharmacometric introduction), \code{dosne2016a} (pharmacometric introduction), \code{dosne2017} (variant implemented), \code{psn2024} (software precedent); \code{mantra_references("sir")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
 }
 }
 
@@ -81,13 +81,23 @@ Dosne, Anne-Gaëlle; Niebecker, Ronald; Karlsson, Mats O. (2016). dOFV distribut
 
 Dosne, Anne-Gaëlle; Bergstrand, Martin; Harling, Kajsa; Karlsson, Mats O. (2016). Improving the estimation of parameter uncertainty distributions in nonlinear mixed effects models using sampling importance resampling. Journal of Pharmacokinetics and Pharmacodynamics 43(6):583-596. https://doi.org/10.1007/s10928-016-9487-8
 
+Dvoretzky, A.; Kiefer, J.; Wolfowitz, J. (1956). Asymptotic Minimax Character of the Sample Distribution Function and of the Classical Multinomial Estimator. The Annals of Mathematical Statistics 27(3):642-669. https://doi.org/10.1214/aoms/1177728174
+
+Massart, P. (1990). The Tight Constant in the Dvoretzky-Kiefer-Wolfowitz Inequality. The Annals of Probability 18(3):1269-1283. https://doi.org/10.1214/aop/1176990746
+
+Rubin, Donald B. (1987). The Calculation of Posterior Distributions by Data Augmentation: Comment: A Noniterative Sampling/Importance Resampling Alternative to the Data Augmentation Algorithm for Creating a Few Imputations When Fractions of Missing Information Are Modest: The SIR Algorithm. Journal of the American Statistical Association 82(398):543-546. https://doi.org/10.2307/2289460
+
 Dosne, Anne-Gaëlle; Bergstrand, Martin; Karlsson, Mats O. (2013). Application of Sampling Importance Resampling to estimate parameter uncertainty distributions. PAGE 22 (2013) Abstr 2907. https://www.page-meeting.org/?abstract=2907
 
 Dosne, Anne-Gaëlle; Bergstrand, Martin; Karlsson, Mats O. (2017). An automated sampling importance resampling procedure for estimating parameter uncertainty. Journal of Pharmacokinetics and Pharmacodynamics 44(6):509-520. https://doi.org/10.1007/s10928-017-9542-0
 
 PsN (Perl-speaks-NONMEM) (2024). SIR user guide, PsN 5.7.2 (revised 2024-06-19). PsN (Perl-speaks-NONMEM) documentation, Uppsala University Pharmacometrics. https://github.com/UUPharmacometrics/PsN/releases/download/v5.7.2/sir_userguide.pdf
 
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 }
 \seealso{
 \code{mantra_cli_help("sir")} prints the command line help.

@@ -92,22 +92,51 @@ input objects and output files work in every command function.
 Published methods this command runs. \code{\link[=mantra_references]{mantra_references()}} gives the passage of each work
 that supports the credit.
 \itemize{
-\item \code{marginal-integral}: \code{bauer2019} (advocacy); \code{mantra_references("marginal-integral")}.
-\item \code{agq-nodes}: \code{golub1969} (variant implemented), \code{ferx2026} (software precedent); \code{mantra_references("agq-nodes")}.
-\item \code{expected-curvature}: \code{bauer2019} (advocacy); \code{mantra_references("expected-curvature")}.
-\item \code{first-order-gaussian-continuous}: \code{bauer2019} (advocacy); \code{mantra_references("first-order-gaussian-continuous")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{marginal-integral}: \code{laplace1986} (origin), \code{tierney1986} (advocacy), \code{wolfinger1993} (advocacy), \code{pinheiro1995} (variant implemented), \code{bauer2019} (advocacy); \code{mantra_references("marginal-integral")}.
+\item \code{agq-nodes}: \code{liu1994} (variant implemented), \code{pinheiro1995} (variant implemented), \code{golub1969} (variant implemented), \code{ferx2026} (software precedent); \code{mantra_references("agq-nodes")}.
+\item \code{expected-curvature}: \code{pinheiro1995} (variant implemented), \code{bauer2019} (advocacy); \code{mantra_references("expected-curvature")}.
+\item \code{first-order-gaussian-continuous}: \code{sheiner1977} (pharmacometric introduction), \code{bauer2019} (advocacy); \code{mantra_references("first-order-gaussian-continuous")}.
+\item \code{first-order-conditional-gaussian-continuous}: \code{lindstrom1990} (variant implemented), \code{wolfinger1997} (variant implemented); \code{mantra_references("first-order-conditional-gaussian-continuous")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{delay-method-of-steps}: \code{shampine2001} (variant implemented); \code{mantra_references("delay-method-of-steps")}.
+\item \code{kalman-innovation}: \code{vanloan1978} (variant implemented), \code{overgaard2005} (pharmacometric introduction); \code{mantra_references("kalman-innovation")}.
 }
 }
 
 \references{
+Laplace, Pierre Simon (1986). Memoir on the Probability of the Causes of Events. Statistical Science 1(3):364-378. https://doi.org/10.1214/ss/1177013621
+
+Tierney, Luke; Kadane, Joseph B. (1986). Accurate Approximations for Posterior Moments and Marginal Densities. Journal of the American Statistical Association 81(393):82-86. https://doi.org/10.1080/01621459.1986.10478240
+
+Wolfinger, Russ (1993). Laplace's approximation for nonlinear mixed models. Biometrika 80(4):791-795. https://doi.org/10.1093/biomet/80.4.791
+
+Pinheiro, José C.; Bates, Douglas M. (1995). Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model. Journal of Computational and Graphical Statistics 4(1):12-35. https://doi.org/10.1080/10618600.1995.10474663
+
 Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+
+Liu, Qing; Pierce, Donald A. (1994). A note on Gauss—Hermite quadrature. Biometrika 81(3):624-629. https://doi.org/10.1093/biomet/81.3.624
 
 Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
 
 FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
 
+Sheiner, Lewis B.; Rosenberg, Barr; Marathe, Vinay V. (1977). Estimation of population characteristics of pharmacokinetic parameters from routine clinical data. Journal of Pharmacokinetics and Biopharmaceutics 5(5):445-479. https://doi.org/10.1007/BF01061728
+
+Lindstrom, Mary J.; Bates, Douglas M. (1990). Nonlinear Mixed Effects Models for Repeated Measures Data. Biometrics 46(3):673-687. https://doi.org/10.2307/2532087
+
+Wolfinger, Russell D.; Lin, Xihong (1997). Two Taylor-series approximation methods for nonlinear mixed models. Computational Statistics & Data Analysis 25(4):465-490. https://doi.org/10.1016/S0167-9473(97)00012-1
+
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+
+Shampine, L. F.; Thompson, S. (2001). Solving DDEs in Matlab. Applied Numerical Mathematics 37(4):441-458. https://doi.org/10.1016/S0168-9274(00)00055-6
+
+Van Loan, C. (1978). Computing integrals involving the matrix exponential. IEEE Transactions on Automatic Control 23(3):395-404. https://doi.org/10.1109/TAC.1978.1101743
+
+Overgaard, Rune V.; Jonsson, Niclas; Tornøe, Christoffer W.; Madsen, Henrik (2005). Non-Linear Mixed-Effects Models with Stochastic Differential Equations: Implementation of an Estimation Algorithm. Journal of Pharmacokinetics and Pharmacodynamics 32(1):85-107. https://doi.org/10.1007/s10928-005-2104-x
 }
 \seealso{
 \code{mantra_cli_help("evaluate-population")} prints the command line help.

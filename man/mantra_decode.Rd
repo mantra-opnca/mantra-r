@@ -48,15 +48,25 @@ Published methods this command runs. \code{\link[=mantra_references]{mantra_refe
 that supports the credit.
 \itemize{
 \item \code{randomized-quantile-residuals}: \code{dunn1996} (origin); \code{mantra_references("randomized-quantile-residuals")}.
-\item \code{decode}: \code{dunn1996} (variant implemented); \code{mantra_references("decode")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{decode}: \code{baum1970} (variant implemented), \code{viterbi1967} (origin), \code{rabiner1989} (advocacy), \code{dunn1996} (variant implemented); \code{mantra_references("decode")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
 }
 }
 
 \references{
 Dunn, Peter K.; Smyth, Gordon K. (1996). Randomized Quantile Residuals. Journal of Computational and Graphical Statistics 5(3):236-244. https://doi.org/10.1080/10618600.1996.10474708
 
+Baum, Leonard E.; Petrie, Ted; Soules, George; Weiss, Norman (1970). A Maximization Technique Occurring in the Statistical Analysis of Probabilistic Functions of Markov Chains. The Annals of Mathematical Statistics 41(1):164-171. https://doi.org/10.1214/aoms/1177697196
+
+Viterbi, A. (1967). Error bounds for convolutional codes and an asymptotically optimum decoding algorithm. IEEE Transactions on Information Theory 13(2):260-269. https://doi.org/10.1109/tit.1967.1054010
+
+Rabiner, L.R. (1989). A tutorial on hidden Markov models and selected applications in speech recognition. Proceedings of the IEEE 77(2):257-286. https://doi.org/10.1109/5.18626
+
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 }
 \seealso{
 \code{mantra_cli_help("decode")} prints the command line help.

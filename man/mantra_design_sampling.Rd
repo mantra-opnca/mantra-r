@@ -59,17 +59,27 @@ input objects and output files work in every command function.
 Published methods this command runs. \code{\link[=mantra_references]{mantra_references()}} gives the passage of each work
 that supports the credit.
 \itemize{
-\item \code{agq-nodes}: \code{golub1969} (variant implemented), \code{ferx2026} (software precedent); \code{mantra_references("agq-nodes")}.
-\item \code{first-order-fisher-rao}: \code{stromberg2016} (variant implemented), \code{hooker2014} (software precedent), \code{leroux2022} (software precedent); \code{mantra_references("first-order-fisher-rao")}.
+\item \code{agq-nodes}: \code{liu1994} (variant implemented), \code{pinheiro1995} (variant implemented), \code{golub1969} (variant implemented), \code{ferx2026} (software precedent); \code{mantra_references("agq-nodes")}.
+\item \code{first-order-fisher-rao}: \code{mentre1997} (pharmacometric introduction), \code{retout2001} (variant implemented), \code{stromberg2016} (variant implemented), \code{hooker2014} (software precedent), \code{leroux2022} (software precedent), \code{foracchia2004} (software precedent), \code{nyberg2012} (software precedent); \code{mantra_references("first-order-fisher-rao")}.
+\item \code{design-analysis-prior}: \code{chaloner1995} (advocacy); \code{mantra_references("design-analysis-prior")}.
+\item \code{efficient-rounding}: \code{pukelsheim1992} (origin); \code{mantra_references("efficient-rounding")}.
 \item \code{robust-cvar}: \code{rockafellar2000} (origin); \code{mantra_references("robust-cvar")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
 }
 }
 
 \references{
+Liu, Qing; Pierce, Donald A. (1994). A note on Gauss—Hermite quadrature. Biometrika 81(3):624-629. https://doi.org/10.1093/biomet/81.3.624
+
+Pinheiro, José C.; Bates, Douglas M. (1995). Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model. Journal of Computational and Graphical Statistics 4(1):12-35. https://doi.org/10.1080/10618600.1995.10474663
+
 Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
 
 FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
+
+Mentré, France; Mallet, Alain; Baccar, Doha (1997). Optimal design in random-effects regression models. Biometrika 84(2):429-442. https://doi.org/10.1093/biomet/84.2.429
+
+Retout, Sylvie; Duffull, Stephen; Mentré, France (2001). Development and implementation of the population Fisher information matrix for the evaluation of population pharmacokinetic designs. Computer Methods and Programs in Biomedicine 65(2):141-151. https://doi.org/10.1016/s0169-2607(00)00117-6
 
 Strömberg, Eric A.; Nyberg, Joakim; Hooker, Andrew C. (2016). The effect of Fisher information matrix approximation methods in population optimal design calculations. Journal of Pharmacokinetics and Pharmacodynamics 43(6):609-619. https://doi.org/10.1007/s10928-016-9499-4
 
@@ -77,9 +87,21 @@ Hooker, Andrew C.; Foracchia, Marco; Ueckert, Sebastian; Nyberg, Joakim (2014). 
 
 Leroux, Romain (2022). PFIM: Population Fisher Information Matrix. CRAN: Contributed Packages. The R Foundation. https://doi.org/10.32614/cran.package.pfim
 
+Foracchia, Marco; Hooker, Andrew; Vicini, Paolo; Ruggeri, Alfredo (2004). poped, a software for optimal experiment design in population kinetics. Computer Methods and Programs in Biomedicine 74(1):29-46. https://doi.org/10.1016/s0169-2607(03)00073-7
+
+Nyberg, Joakim; Ueckert, Sebastian; Strömberg, Eric A.; Hennig, Stefanie; Karlsson, Mats O.; Hooker, Andrew C. (2012). PopED: An extended, parallelized, nonlinear mixed effects models optimal design tool. Computer Methods and Programs in Biomedicine 108(2):789-805. https://doi.org/10.1016/j.cmpb.2012.05.005
+
+Chaloner, Kathryn; Verdinelli, Isabella (1995). Bayesian Experimental Design: A Review. Statistical Science 10(3):273-304. https://doi.org/10.1214/ss/1177009939
+
+Pukelsheim, Friedrich; Rieder, Sabine (1992). Efficient rounding of approximate designs. Biometrika 79(4):763-770. https://doi.org/10.1093/biomet/79.4.763
+
 Rockafellar, R. Tyrrell; Uryasev, Stanislav (2000). Optimization of conditional value-at-risk. The Journal of Risk 2(3):21-41. https://doi.org/10.21314/jor.2000.038
 
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 }
 \seealso{
 \code{mantra_cli_help("design-sampling")} prints the command line help.

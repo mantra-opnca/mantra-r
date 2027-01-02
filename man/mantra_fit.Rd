@@ -303,19 +303,20 @@ input objects and output files work in every command function.
 Published methods this command runs. \code{\link[=mantra_references]{mantra_references()}} gives the passage of each work
 that supports the credit.
 \itemize{
-\item \code{marginal-integral}: \code{bauer2019} (advocacy); \code{mantra_references("marginal-integral")}.
-\item \code{agq-nodes}: \code{golub1969} (variant implemented), \code{ferx2026} (software precedent); \code{mantra_references("agq-nodes")}.
-\item \code{expected-curvature}: \code{bauer2019} (advocacy); \code{mantra_references("expected-curvature")}.
-\item \code{first-order-gaussian-continuous}: \code{bauer2019} (advocacy); \code{mantra_references("first-order-gaussian-continuous")}.
-\item \code{iterative-two-stage}: \code{steimer1984} (pharmacometric introduction), \code{dempster1977} (origin), \code{bauer2019} (advocacy); \code{mantra_references("iterative-two-stage")}.
-\item \code{saem}: \code{delyon1999} (origin), \code{kuhn2004} (variant implemented), \code{nlmixr2est_saem} (software precedent); \code{mantra_references("saem")}.
+\item \code{marginal-integral}: \code{laplace1986} (origin), \code{tierney1986} (advocacy), \code{wolfinger1993} (advocacy), \code{pinheiro1995} (variant implemented), \code{bauer2019} (advocacy); \code{mantra_references("marginal-integral")}.
+\item \code{agq-nodes}: \code{liu1994} (variant implemented), \code{pinheiro1995} (variant implemented), \code{golub1969} (variant implemented), \code{ferx2026} (software precedent); \code{mantra_references("agq-nodes")}.
+\item \code{expected-curvature}: \code{pinheiro1995} (variant implemented), \code{bauer2019} (advocacy); \code{mantra_references("expected-curvature")}.
+\item \code{first-order-gaussian-continuous}: \code{sheiner1977} (pharmacometric introduction), \code{bauer2019} (advocacy); \code{mantra_references("first-order-gaussian-continuous")}.
+\item \code{first-order-conditional-gaussian-continuous}: \code{lindstrom1990} (variant implemented), \code{wolfinger1997} (variant implemented); \code{mantra_references("first-order-conditional-gaussian-continuous")}.
+\item \code{iterative-two-stage}: \code{steimer1984} (pharmacometric introduction), \code{dempster1977} (origin), \code{meng1993} (variant implemented), \code{liu1998} (variant implemented), \code{bauer2019} (advocacy); \code{mantra_references("iterative-two-stage")}.
+\item \code{saem}: \code{delyon1999} (origin), \code{kuhn2004} (variant implemented), \code{kuhn2005} (pharmacometric introduction), \code{nlmixr2est_saem} (software precedent); \code{mantra_references("saem")}.
 \item \code{importance-sampling}: \code{bauer2019} (software precedent); \code{mantra_references("importance-sampling")}.
-\item \code{importance-em}: \code{caffo2005} (variant implemented), \code{bauer2019} (software precedent); \code{mantra_references("importance-em")}.
+\item \code{importance-em}: \code{wei1990} (origin), \code{caffo2005} (variant implemented), \code{bauer2019} (software precedent); \code{mantra_references("importance-em")}.
 \item \code{variational}: \code{kucukelbir2016} (variant implemented), \code{ong2017} (variant implemented), \code{lin2020} (advocacy), \code{kingma2014} (variant implemented), \code{baaz2026} (variant implemented), \code{goyal2026} (pharmacometric introduction); \code{mantra_references("variational")}.
-\item \code{npag}: \code{lindsay1983} (origin), \code{yamada2021} (variant implemented), \code{neely2012} (software precedent), \code{pharmsol2026} (software precedent); \code{mantra_references("npag")}.
+\item \code{npag}: \code{lindsay1983} (origin), \code{mallet1986} (variant implemented), \code{yamada2021} (variant implemented), \code{neely2012} (software precedent), \code{pharmsol2026} (software precedent); \code{mantra_references("npag")}.
 \item \code{natural-gradient}: \code{amari1998} (origin); \code{mantra_references("natural-gradient")}.
 \item \code{fisher}: \code{fisher1925} (origin); \code{mantra_references("fisher")}.
-\item \code{bfgs}: \code{goldfarb1970} (origin), \code{shanno1970} (origin), \code{liu1989} (variant implemented); \code{mantra_references("bfgs")}.
+\item \code{bfgs}: \code{broyden1970} (origin), \code{goldfarb1970} (origin), \code{shanno1970} (origin), \code{liu1989} (variant implemented); \code{mantra_references("bfgs")}.
 \item \code{lbfgs}: \code{nocedal1980} (origin), \code{liu1989} (variant implemented); \code{mantra_references("lbfgs")}.
 \item \code{rbfgs}: \code{gabay1982} (origin), \code{ringwirth2012} (variant implemented), \code{huang2015} (variant implemented); \code{mantra_references("rbfgs")}.
 \item \code{rtr}: \code{absil2004} (origin), \code{absil2007} (variant implemented), \code{absil2008} (variant implemented), \code{steihaug1983} (origin); \code{mantra_references("rtr")}.
@@ -328,37 +329,65 @@ that supports the credit.
 \item \code{damped-newton}: \code{armijo1966} (variant implemented); \code{mantra_references("damped-newton")}.
 \item \code{fisher-scoring}: \code{fisher1925} (origin), \code{armijo1966} (variant implemented); \code{mantra_references("fisher-scoring")}.
 \item \code{trust-region}: \code{steihaug1983} (origin); \code{mantra_references("trust-region")}.
-\item \code{coleman-li-trust-region}: \code{coleman1996} (origin), \code{frohlich2022} (software precedent), \code{fides2026} (software precedent); \code{mantra_references("coleman-li-trust-region")}.
+\item \code{coleman-li-trust-region}: \code{coleman1996} (origin), \code{coleman1994} (variant implemented), \code{byrd1988} (variant implemented), \code{frohlich2022} (software precedent), \code{fides2026} (software precedent); \code{mantra_references("coleman-li-trust-region")}.
 \item \code{armijo-line-search}: \code{armijo1966} (origin); \code{mantra_references("armijo-line-search")}.
 \item \code{saddle-audit}: \code{bjugardnyberg2020} (pharmacometric introduction); \code{mantra_references("saddle-audit")}.
 \item \code{nuts}: \code{hoffman2014} (origin), \code{hoffman2014} (variant implemented), \code{betancourt2017} (variant implemented), \code{betancourt2016} (variant implemented), \code{stan2026} (software precedent); \code{mantra_references("nuts")}.
 \item \code{metropolis-gibbs}: \code{tierney1994} (advocacy), \code{roberts2009} (variant implemented), \code{bauer2019} (software precedent); \code{mantra_references("metropolis-gibbs")}.
 \item \code{chain-diagnostics}: \code{vehtari2021} (variant implemented), \code{gelman1992} (origin), \code{geyer1992} (origin), \code{stanposterior2026} (software precedent); \code{mantra_references("chain-diagnostics")}.
 \item \code{population-prior}: \code{gisleskog2002} (pharmacometric introduction), \code{nmhelpnwpri} (software precedent), \code{bauer2022} (software precedent), \code{johnston2024} (advocacy), \code{gelman2006} (advocacy); \code{mantra_references("population-prior")}.
-\item \code{regularized-horseshoe}: \code{piironen2017} (origin), \code{pourzanjani2026} (pharmacometric introduction); \code{mantra_references("regularized-horseshoe")}.
-\item \code{bayesian-group-lasso}: \code{kyung2010} (variant implemented); \code{mantra_references("bayesian-group-lasso")}.
-\item \code{factored-joint-pass}: \code{hardy2006} (variant implemented); \code{mantra_references("factored-joint-pass")}.
+\item \code{regularized-horseshoe}: \code{carvalho2010} (origin), \code{piironen2017} (origin), \code{pourzanjani2026} (pharmacometric introduction); \code{mantra_references("regularized-horseshoe")}.
+\item \code{bayesian-group-lasso}: \code{park2008} (variant implemented), \code{kyung2010} (variant implemented); \code{mantra_references("bayesian-group-lasso")}.
+\item \code{factored-joint-pass}: \code{hardy2006} (variant implemented), \code{constantine1996} (origin); \code{mantra_references("factored-joint-pass")}.
+\item \code{checkpointed-adjoint}: \code{cao2003} (variant implemented); \code{mantra_references("checkpointed-adjoint")}.
 \item \code{contracted-adjoint}: \code{vandebeek2026} (origin); \code{mantra_references("contracted-adjoint")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{delay-method-of-steps}: \code{shampine2001} (variant implemented); \code{mantra_references("delay-method-of-steps")}.
+\item \code{kalman-innovation}: \code{vanloan1978} (variant implemented), \code{overgaard2005} (pharmacometric introduction); \code{mantra_references("kalman-innovation")}.
+\item \code{kalman-information}: \code{cavanaugh1996} (variant implemented); \code{mantra_references("kalman-information")}.
 }
 }
 
 \references{
+Laplace, Pierre Simon (1986). Memoir on the Probability of the Causes of Events. Statistical Science 1(3):364-378. https://doi.org/10.1214/ss/1177013621
+
+Tierney, Luke; Kadane, Joseph B. (1986). Accurate Approximations for Posterior Moments and Marginal Densities. Journal of the American Statistical Association 81(393):82-86. https://doi.org/10.1080/01621459.1986.10478240
+
+Wolfinger, Russ (1993). Laplace's approximation for nonlinear mixed models. Biometrika 80(4):791-795. https://doi.org/10.1093/biomet/80.4.791
+
+Pinheiro, José C.; Bates, Douglas M. (1995). Approximations to the Log-Likelihood Function in the Nonlinear Mixed-Effects Model. Journal of Computational and Graphical Statistics 4(1):12-35. https://doi.org/10.1080/10618600.1995.10474663
+
 Bauer, Robert J. (2019). NONMEM Tutorial Part II: Estimation Methods and Advanced Examples. CPT: Pharmacometrics & Systems Pharmacology 8(8):538-556. https://doi.org/10.1002/psp4.12422
+
+Liu, Qing; Pierce, Donald A. (1994). A note on Gauss—Hermite quadrature. Biometrika 81(3):624-629. https://doi.org/10.1093/biomet/81.3.624
 
 Golub, Gene H.; Welsch, John H. (1969). Calculation of Gauss quadrature rules. Mathematics of Computation 23(106):221-230. https://doi.org/10.1090/S0025-5718-69-99647-1
 
 FeRx-NLME contributors (2026). ferx-core documentation: docs/estimation/agq.qmd. GitHub repository FeRx-NLME/ferx-core. https://github.com/FeRx-NLME/ferx-core/blob/c50608ed395df81163eed71108e82b9f2054ffd7/docs/estimation/agq.qmd
 
+Sheiner, Lewis B.; Rosenberg, Barr; Marathe, Vinay V. (1977). Estimation of population characteristics of pharmacokinetic parameters from routine clinical data. Journal of Pharmacokinetics and Biopharmaceutics 5(5):445-479. https://doi.org/10.1007/BF01061728
+
+Lindstrom, Mary J.; Bates, Douglas M. (1990). Nonlinear Mixed Effects Models for Repeated Measures Data. Biometrics 46(3):673-687. https://doi.org/10.2307/2532087
+
+Wolfinger, Russell D.; Lin, Xihong (1997). Two Taylor-series approximation methods for nonlinear mixed models. Computational Statistics & Data Analysis 25(4):465-490. https://doi.org/10.1016/S0167-9473(97)00012-1
+
 Steimer, Jean-Louis; Mallet, Alain; Golmard, Jean-Louis; Boisvieux, Jean-François (1984). Alternative Approaches to Estimation of Population Pharmacokinetic Parameters: Comparison with the Nonlinear Mixed-Effect Model. Drug Metabolism Reviews 15(1-2):265-292. https://doi.org/10.3109/03602538409015066
 
 Dempster, A. P.; Laird, N. M.; Rubin, D. B. (1977). Maximum Likelihood from Incomplete Data Via the EM Algorithm. Journal of the Royal Statistical Society Series B: Statistical Methodology 39(1):1-22. https://doi.org/10.1111/j.2517-6161.1977.tb01600.x
+
+Meng, Xiao-Li; Rubin, Donald B. (1993). Maximum likelihood estimation via the ECM algorithm: A general framework. Biometrika 80(2):267-278. https://doi.org/10.1093/biomet/80.2.267
+
+Liu, C.; Rubin, D. B.; Wu, Y. N. (1998). Parameter expansion to accelerate EM: the PX-EM algorithm. Biometrika 85(4):755-770. https://doi.org/10.1093/biomet/85.4.755
 
 Delyon, Bernard; Lavielle, Marc; Moulines, Eric (1999). Convergence of a stochastic approximation version of the EM algorithm. The Annals of Statistics 27(1):94-128. https://doi.org/10.1214/aos/1018031103
 
 Kuhn, Estelle; Lavielle, Marc (2004). Coupling a stochastic approximation version of EM with an MCMC procedure. ESAIM: Probability and Statistics 8:115-131. https://doi.org/10.1051/ps:2004007
 
+Kuhn, E.; Lavielle, M. (2005). Maximum likelihood estimation in nonlinear mixed effects models. Computational Statistics & Data Analysis 49(4):1020-1038. https://doi.org/10.1016/j.csda.2004.07.002
+
 nlmixr2est (R package) (n.d.). nlmixr2est 7.0.2: src/saem.cpp. GitHub: nlmixr2/nlmixr2est. https://github.com/nlmixr2/nlmixr2est
+
+Wei, Greg C. G.; Tanner, Martin A. (1990). A Monte Carlo implementation of the EM algorithm and the poor man's data augmentation algorithms. Journal of the American Statistical Association 85(411):699-704. https://doi.org/10.1080/01621459.1990.10474930
 
 Caffo, Brian S.; Jank, Wolfgang; Jones, Galin L. (2005). Ascent-based Monte Carlo expectation-maximization. Journal of the Royal Statistical Society Series B: Statistical Methodology 67(2):235-251. https://doi.org/10.1111/j.1467-9868.2005.00499.x
 
@@ -376,6 +405,8 @@ Goyal, Rahul K.; Mensing, Sven; Fröhlich, Holger; Stodtmann, Sven (2026). Paral
 
 Lindsay, Bruce G. (1983). The geometry of mixture likelihoods: a general theory. The Annals of Statistics 11(1):86-94. https://doi.org/10.1214/aos/1176346059
 
+Mallet, A. (1986). A maximum likelihood estimation method for random coefficient regression models. Biometrika 73(3):645-656. https://doi.org/10.1093/biomet/73.3.645
+
 Yamada, Walter M.; Neely, Michael N.; Bartroff, Jay; Bayard, David S.; Burke, James V.; van Guilder, Mike; Jelliffe, Roger W.; Kryshchenko, Alona; Leary, Robert; Tatarinova, Tatiana; Schumitzky, Alan (2021). An algorithm for nonparametric estimation of a multivariate mixing distribution with applications to population pharmacokinetics. Pharmaceutics 13(1):42. https://doi.org/10.3390/pharmaceutics13010042
 
 Neely, Michael N.; van Guilder, Michael G.; Yamada, Walter M.; Schumitzky, Alan; Jelliffe, Roger W. (2012). Accurate detection of outliers and subpopulations with Pmetrics, a nonparametric and parametric pharmacometric modeling and simulation package for R. Therapeutic Drug Monitoring 34(4):467-476. https://doi.org/10.1097/ftd.0b013e31825c4ba6
@@ -385,6 +416,8 @@ LAPKB (pharmsol) (2026). pharmsol (Rust library; source file src/data/error_mode
 Amari, Shun-ichi (1998). Natural Gradient Works Efficiently in Learning. Neural Computation 10(2):251-276. https://doi.org/10.1162/089976698300017746
 
 Fisher, R. A. (1925). Theory of Statistical Estimation. Mathematical Proceedings of the Cambridge Philosophical Society 22(5):700-725. https://doi.org/10.1017/S0305004100009580
+
+Broyden, C. G. (1970). The Convergence of a Class of Double-rank Minimization Algorithms 1. General Considerations. Journal of the Institute of Mathematics and its Applications 6(1):76-90. https://doi.org/10.1093/imamat/6.1.76
 
 Goldfarb, Donald (1970). A family of variable-metric methods derived by variational means. Mathematics of Computation 24(109):23-26. https://doi.org/10.1090/S0025-5718-1970-0258249-6
 
@@ -440,6 +473,10 @@ Armijo, Larry (1966). Minimization of functions having Lipschitz continuous firs
 
 Coleman, Thomas F.; Li, Yuying (1996). An Interior Trust Region Approach for Nonlinear Minimization Subject to Bounds. SIAM Journal on Optimization 6(2):418-445. https://doi.org/10.1137/0806023
 
+Coleman, Thomas F.; Li, Yuying (1994). On the convergence of interior-reflective Newton methods for nonlinear minimization subject to bounds. Mathematical Programming 67(1-3):189-224. https://doi.org/10.1007/BF01582221
+
+Byrd, Richard H.; Schnabel, Robert B.; Shultz, Gerald A. (1988). Approximate solution of the trust region problem by minimization over two-dimensional subspaces. Mathematical Programming 40(1-3):247-263. https://doi.org/10.1007/BF01580735
+
 Fröhlich, Fabian; Sorger, Peter K. (2022). Fides: Reliable trust-region optimization for parameter estimation of ordinary differential equation models. PLOS Computational Biology 18(7):e1010322. https://doi.org/10.1371/journal.pcbi.1010322
 
 The fides developers (2026). fides: python-based Trust Region Optimization toolbox, version 0.8.2. https://github.com/fides-dev/fides/tree/0.8.2
@@ -476,17 +513,37 @@ Johnston, Curtis K.; Waterhouse, Timothy; Wiens, Matthew; Mondick, John; French,
 
 Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
 
+Carvalho, C. M.; Polson, N. G.; Scott, J. G. (2010). The horseshoe estimator for sparse signals. Biometrika 97(2):465-480. https://doi.org/10.1093/biomet/asq017
+
 Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
 
 Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
+
+Park, Trevor; Casella, George (2008). The Bayesian Lasso. Journal of the American Statistical Association 103(482):681-686. https://doi.org/10.1198/016214508000000337
 
 Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
 
 Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 
+Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+
+Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+
 van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+
+Shampine, L. F.; Thompson, S. (2001). Solving DDEs in Matlab. Applied Numerical Mathematics 37(4):441-458. https://doi.org/10.1016/S0168-9274(00)00055-6
+
+Van Loan, C. (1978). Computing integrals involving the matrix exponential. IEEE Transactions on Automatic Control 23(3):395-404. https://doi.org/10.1109/TAC.1978.1101743
+
+Overgaard, Rune V.; Jonsson, Niclas; Tornøe, Christoffer W.; Madsen, Henrik (2005). Non-Linear Mixed-Effects Models with Stochastic Differential Equations: Implementation of an Estimation Algorithm. Journal of Pharmacokinetics and Pharmacodynamics 32(1):85-107. https://doi.org/10.1007/s10928-005-2104-x
+
+Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 }
 \seealso{
 \code{mantra_cli_help("fit")} prints the command line help.

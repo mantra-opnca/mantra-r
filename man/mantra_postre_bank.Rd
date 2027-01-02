@@ -102,9 +102,11 @@ that supports the credit.
 \item \code{damped-newton}: \code{armijo1966} (variant implemented); \code{mantra_references("damped-newton")}.
 \item \code{fisher-scoring}: \code{fisher1925} (origin), \code{armijo1966} (variant implemented); \code{mantra_references("fisher-scoring")}.
 \item \code{trust-region}: \code{steihaug1983} (origin); \code{mantra_references("trust-region")}.
-\item \code{factored-joint-pass}: \code{hardy2006} (variant implemented); \code{mantra_references("factored-joint-pass")}.
+\item \code{factored-joint-pass}: \code{hardy2006} (variant implemented), \code{constantine1996} (origin); \code{mantra_references("factored-joint-pass")}.
+\item \code{checkpointed-adjoint}: \code{cao2003} (variant implemented); \code{mantra_references("checkpointed-adjoint")}.
 \item \code{contracted-adjoint}: \code{vandebeek2026} (origin); \code{mantra_references("contracted-adjoint")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{kalman-information}: \code{cavanaugh1996} (variant implemented); \code{mantra_references("kalman-information")}.
 }
 }
 
@@ -117,9 +119,19 @@ Steihaug, Trond (1983). The Conjugate Gradient Method and Trust Regions in Large
 
 Hardy, Michael (2006). Combinatorics of Partial Derivatives. The Electronic Journal of Combinatorics 13(1):R1. https://doi.org/10.37236/1027
 
+Constantine, G.; Savits, T. (1996). A Multivariate Faa di Bruno Formula with Applications. Transactions of the American Mathematical Society 348(2):503-520. https://doi.org/10.1090/S0002-9947-96-01501-2
+
+Cao, Yang; Li, Shengtai; Petzold, Linda; Serban, Radu (2003). Adjoint Sensitivity Analysis for Differential-Algebraic Equations: The Adjoint DAE System and Its Numerical Solution. SIAM Journal on Scientific Computing 24(3):1076-1089. https://doi.org/10.1137/S1064827501380630
+
 van de Beek, H.; Beldjenna, M.; Almquist, J.; Fidler, M. L.; van Hasselt, J. G. C.; Välitalo, P. A. J.; Zwep, L. B. (2026). Efficient adjoint contraction of higher-order sensitivities for the Laplacian population likelihood family. bioRxiv. https://doi.org/10.64898/2026.12.17.774778
 
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+
+Cavanaugh, Joseph E.; Shumway, Robert H. (1996). On computing the expected Fisher information matrix for state-space model parameters. Statistics & Probability Letters 26(4):347-355. https://doi.org/10.1016/0167-7152(95)00031-3
 }
 \seealso{
 \code{mantra_cli_help("postre bank")} prints the command line help.

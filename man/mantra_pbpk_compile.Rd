@@ -47,12 +47,27 @@ input objects and output files work in every command function.
 Published methods this command runs. \code{\link[=mantra_references]{mantra_references()}} gives the passage of each work
 that supports the credit.
 \itemize{
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{pbpk-compile}: \code{pang1977} (variant implemented), \code{yu1999} (origin), \code{poulin2002} (variant implemented), \code{rodgers2005} (variant implemented), \code{rodgers2006} (variant implemented); \code{mantra_references("pbpk-compile")}.
 }
 }
 
 \references{
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+
+Pang, K. Sandy; Rowland, Malcolm (1977). Hepatic clearance of drugs. I. Theoretical considerations of a "well-stirred" model and a "parallel tube" model. Influence of hepatic blood flow, plasma and blood cell binding, and the hepatocellular enzymatic activity on hepatic drug clearance. Journal of Pharmacokinetics and Biopharmaceutics 5(6):625-653. https://doi.org/10.1007/BF01059688
+
+Yu, Lawrence X.; Amidon, Gordon L. (1999). A compartmental absorption and transit model for estimating oral drug absorption. International Journal of Pharmaceutics 186(2):119-125. https://doi.org/10.1016/S0378-5173(99)00147-7
+
+Poulin, Patrick; Theil, Frank-Peter (2002). Prediction of pharmacokinetics prior to in vivo studies. 1. Mechanism-based prediction of volume of distribution. Journal of Pharmaceutical Sciences 91(1):129-156. https://doi.org/10.1002/jps.10005
+
+Rodgers, Trudy; Leahy, David; Rowland, Malcolm (2005). Physiologically based pharmacokinetic modeling 1: predicting the tissue distribution of moderate-to-strong bases. Journal of Pharmaceutical Sciences 94(6):1259-1276. https://doi.org/10.1002/jps.20322
+
+Rodgers, Trudy; Rowland, Malcolm (2006). Physiologically based pharmacokinetic modelling 2: predicting the tissue distribution of acids, very weak bases, neutrals and zwitterions. Journal of Pharmaceutical Sciences 95(6):1238-1257. https://doi.org/10.1002/jps.20502
 }
 \seealso{
 \code{mantra_cli_help("pbpk compile")} prints the command line help.

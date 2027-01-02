@@ -85,10 +85,13 @@ that supports the credit.
 \itemize{
 \item \code{classify}: \code{krzyzanski2026} (variant implemented), \code{bauer2019} (software precedent); \code{mantra_references("classify")}.
 \item \code{npde}: \code{brendel2006} (origin), \code{comets2008} (variant implemented); \code{mantra_references("npde")}.
+\item \code{cwres}: \code{hooker2007} (origin), \code{hooker2007} (variant implemented); \code{mantra_references("cwres")}.
 \item \code{shrinkage}: \code{savic2009} (origin); \code{mantra_references("shrinkage")}.
+\item \code{shash-check}: \code{jones2009} (origin); \code{mantra_references("shash-check")}.
 \item \code{randomized-quantile-residuals}: \code{dunn1996} (origin); \code{mantra_references("randomized-quantile-residuals")}.
-\item \code{decode}: \code{dunn1996} (variant implemented); \code{mantra_references("decode")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{decode}: \code{baum1970} (variant implemented), \code{viterbi1967} (origin), \code{rabiner1989} (advocacy), \code{dunn1996} (variant implemented); \code{mantra_references("decode")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{kalman-innovation}: \code{vanloan1978} (variant implemented), \code{overgaard2005} (pharmacometric introduction); \code{mantra_references("kalman-innovation")}.
 \item \code{geometric-distance}: \code{pihajoki2017} (variant implemented); \code{mantra_references("geometric-distance")}.
 }
 }
@@ -102,11 +105,29 @@ Brendel, Karl; Comets, Emmanuelle; Laffont, Céline; Laveille, Christian; Mentr�
 
 Comets, Emmanuelle; Brendel, Karl; Mentré, France (2008). Computing normalised prediction distribution errors to evaluate nonlinear mixed-effect models: The npde add-on package for R. Computer Methods and Programs in Biomedicine 90(2):154-166. https://doi.org/10.1016/j.cmpb.2007.12.002
 
+Hooker, Andrew C.; Staatz, Christine E.; Karlsson, Mats O. (2007). Conditional Weighted Residuals (CWRES): A Model Diagnostic for the FOCE Method. Pharmaceutical Research 24(12):2187-2197. https://doi.org/10.1007/s11095-007-9361-x
+
 Savic, Radojka M.; Karlsson, Mats O. (2009). Importance of Shrinkage in Empirical Bayes Estimates for Diagnostics: Problems and Solutions. The AAPS Journal 11(3):558-569. https://doi.org/10.1208/s12248-009-9133-0
+
+Jones, M. C.; Pewsey, A. (2009). Sinh-arcsinh distributions. Biometrika 96(4):761-780. https://doi.org/10.1093/biomet/asp053
 
 Dunn, Peter K.; Smyth, Gordon K. (1996). Randomized Quantile Residuals. Journal of Computational and Graphical Statistics 5(3):236-244. https://doi.org/10.1080/10618600.1996.10474708
 
+Baum, Leonard E.; Petrie, Ted; Soules, George; Weiss, Norman (1970). A Maximization Technique Occurring in the Statistical Analysis of Probabilistic Functions of Markov Chains. The Annals of Mathematical Statistics 41(1):164-171. https://doi.org/10.1214/aoms/1177697196
+
+Viterbi, A. (1967). Error bounds for convolutional codes and an asymptotically optimum decoding algorithm. IEEE Transactions on Information Theory 13(2):260-269. https://doi.org/10.1109/tit.1967.1054010
+
+Rabiner, L.R. (1989). A tutorial on hidden Markov models and selected applications in speech recognition. Proceedings of the IEEE 77(2):257-286. https://doi.org/10.1109/5.18626
+
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+
+Van Loan, C. (1978). Computing integrals involving the matrix exponential. IEEE Transactions on Automatic Control 23(3):395-404. https://doi.org/10.1109/TAC.1978.1101743
+
+Overgaard, Rune V.; Jonsson, Niclas; Tornøe, Christoffer W.; Madsen, Henrik (2005). Non-Linear Mixed-Effects Models with Stochastic Differential Equations: Implementation of an Estimation Algorithm. Journal of Pharmacokinetics and Pharmacodynamics 32(1):85-107. https://doi.org/10.1007/s10928-005-2104-x
 
 Pihajoki, Pauli (2017). A geometric approach to non-linear correlations with intrinsic scatter. Monthly Notices of the Royal Astronomical Society 472(3):3407-3424. https://doi.org/10.1093/mnras/stx2179
 }

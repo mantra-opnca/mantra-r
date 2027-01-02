@@ -125,15 +125,34 @@ input objects and output files work in every command function.
 Published methods this command runs. \code{\link[=mantra_references]{mantra_references()}} gives the passage of each work
 that supports the credit.
 \itemize{
-\item \code{posterior-predictive}: \code{gelman1996} (variant implemented); \code{mantra_references("posterior-predictive")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{posterior-predictive}: \code{rubin1984} (variant implemented), \code{gelman1996} (variant implemented); \code{mantra_references("posterior-predictive")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{index-one-dae-elimination}: \code{pantelides1988} (variant implemented), \code{kuhn1955} (variant implemented); \code{mantra_references("index-one-dae-elimination")}.
+\item \code{delay-method-of-steps}: \code{shampine2001} (variant implemented); \code{mantra_references("delay-method-of-steps")}.
+\item \code{euler-maruyama}: \code{higham2001} (advocacy), \code{gaines1997} (variant implemented); \code{mantra_references("euler-maruyama")}.
 }
 }
 
 \references{
+Rubin, Donald B. (1984). Bayesianly Justifiable and Relevant Frequency Calculations for the Applied Statistician. The Annals of Statistics 12(4):1151-1172. https://doi.org/10.1214/aos/1176346785
+
 Gelman, Andrew; Meng, Xiao-Li; Stern, Hal (1996). Posterior predictive assessment of model fitness via realized discrepancies. Statistica Sinica 6(4):733-807. https://www3.stat.sinica.edu.tw/statistica/j6n4/j6n41/j6n41.htm
 
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
+
+Pantelides, Constantinos C. (1988). The Consistent Initialization of Differential-Algebraic Systems. SIAM Journal on Scientific and Statistical Computing 9(2):213-231. https://doi.org/10.1137/0909014
+
+Kuhn, H. W. (1955). The Hungarian method for the assignment problem. Naval Research Logistics Quarterly 2(1-2):83-97. https://doi.org/10.1002/nav.3800020109
+
+Shampine, L. F.; Thompson, S. (2001). Solving DDEs in Matlab. Applied Numerical Mathematics 37(4):441-458. https://doi.org/10.1016/S0168-9274(00)00055-6
+
+Higham, Desmond J. (2001). An Algorithmic Introduction to Numerical Simulation of Stochastic Differential Equations. SIAM Review 43(3):525-546. https://doi.org/10.1137/S0036144500378302
+
+Gaines, J. G.; Lyons, T. J. (1997). Variable Step Size Control in the Numerical Solution of Stochastic Differential Equations. SIAM Journal on Applied Mathematics 57(5):1455-1484. https://doi.org/10.1137/S0036139995286515
 }
 \seealso{
 \code{mantra_cli_help("simulate")} prints the command line help.

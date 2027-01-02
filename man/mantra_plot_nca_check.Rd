@@ -47,8 +47,8 @@ input objects and output files work in every command function.
 Published methods this command runs. \code{\link[=mantra_references]{mantra_references()}} gives the passage of each work
 that supports the credit.
 \itemize{
-\item \code{nca-check}: \code{acharya2016} (software precedent), \code{pknca} (software precedent), \code{opnca} (software precedent); \code{mantra_references("nca-check")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{nca-check}: \code{acharya2016} (software precedent), \code{pknca} (software precedent), \code{denney2015} (software precedent), \code{opnca} (software precedent); \code{mantra_references("nca-check")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
 }
 }
 
@@ -57,9 +57,15 @@ Acharya, Chayan; Hooker, Andrew C.; Türkyılmaz, Gülbeyaz Yıldız; Jönsson, 
 
 Denney, Bill; Buckeridge, Clare; Rodriguez, Gerardo Jose (2015). PKNCA: Perform Pharmacokinetic Non-Compartmental Analysis. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.pknca
 
+Denney, William S.; Duvvuri, Sridhar; Buckeridge, Clare (2015). Simple, Automatic Noncompartmental Analysis: The PKNCA R Package. Journal of Pharmacokinetics and Pharmacodynamics (ACoP6 abstracts, supplement S1) 42(S1):S11-S107 (abstract T-51, p. S65). https://doi.org/10.1007/s10928-015-9432-2
+
 Prybylski, John (2026). opnca: Batch Tensor Noncompartmental Pharmacokinetic Analysis in Rust. https://doi.org/10.5281/zenodo.25209795
 
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 }
 \seealso{
 \code{mantra_cli_help("plot nca-check")} prints the command line help.

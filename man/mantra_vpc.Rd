@@ -60,14 +60,16 @@ that supports the credit.
 \item \code{pcvpc}: \code{bergstrand2011} (origin), \code{bergstrand2011} (variant implemented), \code{karlsson2008} (advocacy); \code{mantra_references("pcvpc")}.
 \item \code{reference-corrected-vpc}: \code{ibrahim2024} (origin), \code{ibrahim2025} (variant implemented); \code{mantra_references("reference-corrected-vpc")}.
 \item \code{kernel-quantile}: \code{hyndman1996} (variant implemented), \code{rcoreteam_bandwidth} (software precedent); \code{mantra_references("kernel-quantile")}.
-\item \code{binless-quantile-regression}: \code{quantreg} (software precedent), \code{jamsen2018} (pharmacometric introduction), \code{jamsen2018} (variant implemented), \code{tidyvpc} (software precedent); \code{mantra_references("binless-quantile-regression")}.
+\item \code{binless-quantile-regression}: \code{koenker1994} (variant implemented), \code{quantreg} (software precedent), \code{jamsen2018} (pharmacometric introduction), \code{jamsen2018} (variant implemented), \code{tidyvpc} (software precedent); \code{mantra_references("binless-quantile-regression")}.
 \item \code{categorical-vpc}: \code{tidyvpc} (software precedent); \code{mantra_references("categorical-vpc")}.
 \item \code{kernel-proportion}: \code{rcoreteam_bandwidth} (software precedent); \code{mantra_references("kernel-proportion")}.
 \item \code{penalized-multinomial-logit}: \code{eilers1996} (origin), \code{tidyvpc} (software precedent); \code{mantra_references("penalized-multinomial-logit")}.
-\item \code{event-process-vpc}: \code{turnbull1976} (origin); \code{mantra_references("event-process-vpc")}.
+\item \code{survival-vpc}: \code{kaplan1958} (variant implemented); \code{mantra_references("survival-vpc")}.
+\item \code{event-process-vpc}: \code{turnbull1976} (origin), \code{lawless1995} (variant implemented), \code{aalen1978} (origin), \code{kaplan1958} (variant implemented); \code{mantra_references("event-process-vpc")}.
+\item \code{cumulative-incidence}: \code{aalen1978} (variant implemented), \code{kaplan1958} (variant implemented); \code{mantra_references("cumulative-incidence")}.
 \item \code{derived-metric-comparison}: \code{acharya2016} (software precedent); \code{mantra_references("derived-metric-comparison")}.
 \item \code{sample-quantiles}: \code{hyndman1996} (origin), \code{hyndman1996} (variant implemented), \code{hyndman1996} (advocacy); \code{mantra_references("sample-quantiles")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
 \item \code{composite-score}: \code{ueckert2014} (pharmacometric introduction), \code{ueckert2014} (advocacy), \code{ueckert2018} (pharmacometric introduction); \code{mantra_references("composite-score")}.
 }
 }
@@ -87,6 +89,8 @@ Hyndman, Rob J.; Fan, Yanan (1996). Sample Quantiles in Statistical Packages. Th
 
 R Core Team (n.d.). Bandwidth Selectors for Kernel Density Estimation (stats::bandwidth help page, R-devel). R: A Language and Environment for Statistical Computing. https://stat.ethz.ch/R-manual/R-devel/library/stats/html/bandwidth.html
 
+Koenker, Roger; Ng, Pin; Portnoy, Stephen (1994). Quantile smoothing splines. Biometrika 81(4):673-680. https://doi.org/10.1093/biomet/81.4.673
+
 Koenker, Roger (1999). quantreg: Quantile Regression. CRAN: Contributed Packages. https://doi.org/10.32614/cran.package.quantreg
 
 Jamsen, Kris M.; Patel, Kashyap; Nieforth, Keith; Kirkpatrick, Carl M. J. (2018). A Regression Approach to Visual Predictive Checks for Population Pharmacometric Models. CPT: Pharmacometrics & Systems Pharmacology 7(10):678-686. https://doi.org/10.1002/psp4.12319
@@ -95,11 +99,21 @@ Barriere, Olivier; Rich, Benjamin; Craig, James; Mouksassi, Samer (2020). tidyvp
 
 Eilers, Paul H. C.; Marx, Brian D. (1996). Flexible smoothing with B-splines and penalties. Statistical Science 11(2):89-121. https://doi.org/10.1214/ss/1038425655
 
+Kaplan, E. L.; Meier, Paul (1958). Nonparametric Estimation from Incomplete Observations. Journal of the American Statistical Association 53(282):457-481. https://doi.org/10.1080/01621459.1958.10501452
+
 Turnbull, Bruce W. (1976). The Empirical Distribution Function with Arbitrarily Grouped, Censored and Truncated Data. Journal of the Royal Statistical Society Series B: Statistical Methodology 38(3):290-295. https://doi.org/10.1111/j.2517-6161.1976.tb01597.x
+
+Lawless, J. F.; Nadeau, C. (1995). Some Simple Robust Methods for the Analysis of Recurrent Events. Technometrics 37(2):158-168. https://doi.org/10.1080/00401706.1995.10484300
+
+Aalen, Odd O.; Johansen, Søren (1978). An Empirical Transition Matrix for Non-homogeneous Markov Chains Based on Censored Observations. Scandinavian Journal of Statistics 5(3):141-150. https://www.jstor.org/stable/4615704
 
 Acharya, Chayan; Hooker, Andrew C.; Türkyılmaz, Gülbeyaz Yıldız; Jönsson, Siv; Karlsson, Mats O. (2016). A diagnostic tool for population models using non-compartmental analysis: The ncappc package for R. Computer Methods and Programs in Biomedicine 127:83-93. https://doi.org/10.1016/j.cmpb.2016.01.013
 
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 
 Ueckert, Sebastian; Plan, Elodie L.; Ito, Kaori; Karlsson, Mats O.; Corrigan, Brian; Hooker, Andrew C. (2014). Improved Utilization of ADAS-Cog Assessment Data Through Item Response Theory Based Pharmacometric Modeling. Pharmaceutical Research 31(8):2152-2165. https://doi.org/10.1007/s11095-014-1315-5
 

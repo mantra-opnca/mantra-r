@@ -45,9 +45,9 @@ Published methods this command runs. \code{\link[=mantra_references]{mantra_refe
 that supports the credit.
 \itemize{
 \item \code{population-prior}: \code{gisleskog2002} (pharmacometric introduction), \code{nmhelpnwpri} (software precedent), \code{bauer2022} (software precedent), \code{johnston2024} (advocacy), \code{gelman2006} (advocacy); \code{mantra_references("population-prior")}.
-\item \code{regularized-horseshoe}: \code{piironen2017} (origin), \code{pourzanjani2026} (pharmacometric introduction); \code{mantra_references("regularized-horseshoe")}.
-\item \code{bayesian-group-lasso}: \code{kyung2010} (variant implemented); \code{mantra_references("bayesian-group-lasso")}.
-\item \code{sparse-lu}: \code{demmel1999} (variant implemented); \code{mantra_references("sparse-lu")}.
+\item \code{regularized-horseshoe}: \code{carvalho2010} (origin), \code{piironen2017} (origin), \code{pourzanjani2026} (pharmacometric introduction); \code{mantra_references("regularized-horseshoe")}.
+\item \code{bayesian-group-lasso}: \code{park2008} (variant implemented), \code{kyung2010} (variant implemented); \code{mantra_references("bayesian-group-lasso")}.
+\item \code{sparse-lu}: \code{gilbert1988} (variant implemented), \code{demmel1999} (variant implemented), \code{davis2004colamd} (variant implemented); \code{mantra_references("sparse-lu")}.
 }
 }
 
@@ -62,13 +62,21 @@ Johnston, Curtis K.; Waterhouse, Timothy; Wiens, Matthew; Mondick, John; French,
 
 Gelman, Andrew (2006). Prior distributions for variance parameters in hierarchical models (comment on article by Browne and Draper). Bayesian Analysis 1(3):515-534. https://doi.org/10.1214/06-BA117A
 
+Carvalho, C. M.; Polson, N. G.; Scott, J. G. (2010). The horseshoe estimator for sparse signals. Biometrika 97(2):465-480. https://doi.org/10.1093/biomet/asq017
+
 Piironen, Juho; Vehtari, Aki (2017). Sparsity information and regularization in the horseshoe and other shrinkage priors. Electronic Journal of Statistics 11(2):5018-5051. https://doi.org/10.1214/17-EJS1337SI
 
 Pourzanjani, Arya; Davis, Casey (2026). The Regularized Horseshoe for Covariate Selection Improves Convenience and Predictive Performance in Population PK/PD Models. CPT: Pharmacometrics & Systems Pharmacology 15(2):e70198. https://doi.org/10.1002/psp4.70198
 
+Park, Trevor; Casella, George (2008). The Bayesian Lasso. Journal of the American Statistical Association 103(482):681-686. https://doi.org/10.1198/016214508000000337
+
 Kyung, Minjung; Gill, Jeff; Ghosh, Malay; Casella, George (2010). Penalized regression, standard errors, and Bayesian lassos. Bayesian Analysis 5(2):369-411. https://doi.org/10.1214/10-BA607
 
+Gilbert, John R.; Peierls, Tim (1988). Sparse Partial Pivoting in Time Proportional to Arithmetic Operations. SIAM Journal on Scientific and Statistical Computing 9(5):862-874. https://doi.org/10.1137/0909058
+
 Demmel, James W.; Eisenstat, Stanley C.; Gilbert, John R.; Li, Xiaoye S.; Liu, Joseph W. H. (1999). A Supernodal Approach to Sparse Partial Pivoting. SIAM Journal on Matrix Analysis and Applications 20(3):720-755. https://doi.org/10.1137/S0895479895291765
+
+Davis, Timothy A.; Gilbert, John R.; Larimore, Stefan I.; Ng, Esmond G. (2004). A column approximate minimum degree ordering algorithm. ACM Transactions on Mathematical Software 30(3):353-376. https://doi.org/10.1145/1024074.1024079
 }
 \seealso{
 \code{mantra_cli_help("prior check")} prints the command line help.

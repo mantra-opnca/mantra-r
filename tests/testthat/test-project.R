@@ -110,6 +110,18 @@ test_that("a project R built reopens in the CLI and records what the CLI records
     expect_identical(record$output, path)
     expect_gt(file.size(path), 1000)
   }
+  # The two documents the figure was drawn from (MANTRA issue #517) draw it again.
+  sources <- vapply(c("spec", "theme"), function(part) {
+    path <- tempfile(fileext = ".json")
+    record <- mantra_project_export_figure(figure, r_dir, format = part, output = path)
+    expect_identical(record$format, part)
+    path
+  }, "")
+  expect_match(jsonlite::fromJSON(sources[["spec"]])$schema_version, "^mantra.plot-spec/")
+  expect_match(jsonlite::fromJSON(sources[["theme"]])$schema_version, "^mantra.plot-theme/")
+  again <- tempfile(fileext = ".svg")
+  mantra_plot_render(sources[["spec"]], theme = sources[["theme"]], format = "svg", output = again)
+  expect_gt(file.size(again), 1000)
 
   # A stored artifact that is one JSON document is read as it was.
   estimates <- mantra_project_artifact(attempt$attempt_id, r_dir, kind = "fit_estimates")
